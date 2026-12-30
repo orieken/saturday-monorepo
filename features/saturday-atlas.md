@@ -91,14 +91,18 @@ page then knows which site owns it.
 - Fixing smells. The atlas reports; `golden-*` work orders and agents fix.
 - A hosted server. The output is a static file a CI job can keep as an artifact.
 
+## Decisions
+
+Oscar decided 2026-12-30:
+
+1. **Name.** The package is `@orieken/saturday-atlas`, with the CLI `saturday-atlas`.
+2. **Amber.** Keep amber for sideways page → page edges, next to green and red.
+3. **Element nodes.** Show element **classes** (`ButtonElement`) as nodes, and list element
+   **instances** in the page's panel. Revisit when a suite with many custom elements needs instances.
+
 ## Open decisions
 
-1. **Name.** `@orieken/saturday-atlas` is a placeholder.
-2. **Element nodes.** The prototype shows element **classes** (`ButtonElement`) as nodes and lists
-   element **instances** in the page's panel. A suite with many custom elements may want instances.
-3. **Amber.** The request asks for red and green only. The prototype adds amber for sideways
-   page → page edges, because those are a smell but not a reversed dependency.
-4. **Resolution.** The prototype matches classes by name across the scanned files and follows
+1. **Resolution.** The prototype matches classes by name across the scanned files and follows
    `registerPage`/`getPage` names. A type-checker-backed resolver (`ts.Program`) is more exact and
    slower; the real package SHOULD use it.
 
