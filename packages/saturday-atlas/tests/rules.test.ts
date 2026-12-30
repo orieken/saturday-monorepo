@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+import { AtlasNode, NodeKind } from '../src/domain/model';
+import { buildEdges, godPageFindings, judgeDirection, stronglyConnected, unusedPageFindings } from '../src/domain/rules';
+
+function node(id: string, kind: NodeKind, extra: Partial<AtlasNode> = {}): AtlasNode {
+  return { id, name: id, kind, file: `${id}.ts`, line: 1, isExternal: false, elements: [], lineCount: 10, publicMemberCount: 1, ...extra };
+}
+
+describe('judgeDirection', () => {
+  it.each([
+    ['test', 'site', 'good'],
+    ['site', 'page', 'good'],
+    ['flow', 'page', 'good'],
+    ['page', 'element', 'good'],
+    ['partial', 'element', 'good'],
+    ['flow', 'flow', 'good'],
+    ['page', 'page', 'sideways'],
+    ['element', 'filter', 'sideways'],
+    ['page', 'flow', 'wrong'],
+    ['page', 'site', 'wrong'],
+    ['element', 'page', 'wrong'],
+    ['partial', 'page', 'wrong'],
+    ['page', 'test', 'wrong'],
+    ['test', 'test', 'wrong'],
+  ] as const)('%s -> %s is %s', (from, to, verdict) => {
+    expect(judgeDirection(from, to)).toBe(verdict);
+  });
+});
+
+describe('buildEdges', () => {
+  const nodes = new Map([node('A', 'page'), node('B', 'flow')].map((n) => [n.id, n]));
+
+  it('merges repeated references and counts them', () => {
+    const edges = buildEdges([
+      { from: 'A', to: 'B', file: 'A.ts', line: 3, via: 'new' },
+      { from: 'A', to: 'B', file: 'A.ts', line: 9, via: 'type' },
+      { from: 'A', to: 'B', file: 'A.ts', line: 12, via: 'new' },
+    ], nodes);
+    expect(edges).toEqual([{ id: 'A->B', from: 'A', to: 'B', verdict: 'wrong', count: 3, file: 'A.ts', line: 3, via: ['new', 'type'] }]);
+  });
+
+  it('drops self references and unknown ends', () => {
+    const edges = buildEdges([
+      { from: 'A', to: 'A', file: 'A.ts', line: 1, via: 'reference' },
+      { from: 'A', to: 'missing', file: 'A.ts', line: 1, via: 'reference' },
+    ], nodes);
+    expect(edges).toEqual([]);
+  });
+});
+
+describe('stronglyConnected', () => {
+  it('finds a loop and leaves a chain as single nodes', () => {
+    const groups = stronglyConnected([
+      { from: 'a', to: 'b' }, { from: 'b', to: 'c' }, { from: 'c', to: 'a' }, { from: 'c', to: 'd' },
+    ]);
+    expect(groups.find((group) => group.length > 1)?.sort()).toEqual(['a', 'b', 'c']);
+    expect(groups.filter((group) => group.length === 1)).toEqual([['d']]);
+  });
+});
+
+describe('page rules', () => {
+  it('reports a page that only its site reaches', () => {
+    const nodes = new Map([node('S', 'site'), node('P', 'page'), node('Q', 'page'), node('F', 'flow')].map((n) => [n.id, n]));
+    const edges = buildEdges([
+      { from: 'S', to: 'P', file: 's', line: 1, via: 'reference' },
+      { from: 'S', to: 'Q', file: 's', line: 1, via: 'reference' },
+      { from: 'F', to: 'Q', file: 'f', line: 1, via: 'lookup' },
+    ], nodes);
+    expect(unusedPageFindings(edges, nodes).map((finding) => finding.nodeIds)).toEqual([['P']]);
+  });
+
+  it('reports a page over the member or line limit', () => {
+    const nodes = new Map([
+      node('Big', 'page', { publicMemberCount: 21 }),
+      node('Long', 'page', { lineCount: 201 }),
+      node('Fine', 'page', { publicMemberCount: 20, lineCount: 200 }),
+    ].map((n) => [n.id, n]));
+    expect(godPageFindings(nodes).map((finding) => finding.nodeIds[0])).toEqual(['Big', 'Long']);
+  });
+});
