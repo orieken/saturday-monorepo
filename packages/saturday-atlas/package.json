@@ -20,7 +20,8 @@
     "build": "tsup src/index.ts src/cli.ts --dts --format esm --out-dir dist",
     "clean": "rimraf dist",
     "test": "vitest run --coverage",
-    "atlas": "tsup src/index.ts src/cli.ts --format esm --out-dir dist --silent && node dist/cli.js"
+    "atlas": "tsup src/index.ts src/cli.ts --format esm --out-dir dist --silent && node dist/cli.js",
+    "demo:media": "bash scripts/make-demo-media.sh"
   },
   "dependencies": {
     "typescript": "^5.6.3"
@@ -28,6 +29,7 @@
   "devDependencies": {
     "@types/node": "^20.11.0",
     "@vitest/coverage-v8": "^4.0.16",
+    "playwright": "^1.65.1",
     "rimraf": "^6.0.1",
     "tsup": "^8.3.0",
     "vitest": "^4.0.16"

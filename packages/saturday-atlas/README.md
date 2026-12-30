@@ -2,6 +2,10 @@
 
 > Prototype. See `features/saturday-atlas.md` for the plan and the open decisions.
 
+![Saturday Atlas walking through a tangled suite: a page that runs a flow, an element that reaches into a page, a page that imports a step file](docs/atlas-demo.gif)
+
+[Watch the 30-second demo (MP4)](docs/atlas-demo.mp4). Regenerate both with `pnpm demo:media`.
+
 Saturday Atlas reads a Saturday suite's TypeScript source and draws its site model as a map: tests,
 sites, flows, pages, partials and elements in columns, left to right. It does not run the tests.
 
