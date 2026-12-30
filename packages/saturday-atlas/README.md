@@ -16,7 +16,7 @@ The side panel lists every smell with its file, line and the offending line of c
 ## Use
 
 ```bash
-pnpm --filter @orieken/saturday-atlas atlas scan $PWD/apps/ye-olde-magic-shop --out atlas.html --json atlas.json
+pnpm --filter @orieken/saturday-atlas atlas scan ../../apps/ye-olde-magic-shop --out atlas.html --json atlas.json
 ```
 
 | Flag | Effect |
