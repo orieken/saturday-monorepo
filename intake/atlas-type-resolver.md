@@ -61,3 +61,5 @@ The Playwright test of the page (`atlas-page-test`) and CI wiring (`atlas-ci`).
 ## Re-run
 
 2026-12-30: re-claimed after pre-ship check "ui-suite" failed with exit 3 because Docker was not running on the factory host. No change to the request.
+
+2026-12-30 (second): re-claimed alone after pre-ship ui-suite exit 1 (Chrome "Target crashed" while two orders ran the UI suite at once). golden-flows re-runs after this one ships.
