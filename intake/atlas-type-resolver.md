@@ -57,3 +57,7 @@ the spec lists.
 ## Out of Scope
 
 The Playwright test of the page (`atlas-page-test`) and CI wiring (`atlas-ci`).
+
+## Re-run
+
+2026-12-30: re-claimed after pre-ship check "ui-suite" failed with exit 3 because Docker was not running on the factory host. No change to the request.
