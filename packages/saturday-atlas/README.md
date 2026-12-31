@@ -87,3 +87,24 @@ pnpm exec playwright install chromium
 
 `playwright.config.ts` only picks up `tests/**/*.spec.ts`, so `test` and `test:page` never run
 each other's files.
+
+## Continuous integration
+
+`build-and-test` in `.github/workflows/packages.yml` runs `test` and `test:page` on every push to
+main and on every pull request.
+
+The CI step installs the bundled browser with `--with-deps`:
+
+```bash
+pnpm exec playwright install --with-deps chromium
+```
+
+A GitHub-hosted runner starts with no browser. The `--with-deps` flag adds the OS-level libraries
+the browser needs. A developer's own machine usually has these already, so the local prerequisite
+above omits the flag.
+
+After the tests pass, CI scans `apps/ye-olde-magic-shop` and uploads the result as a build
+artifact named `saturday-atlas-ye-olde-magic-shop` (`atlas.html` and `atlas.json`). The scan step
+carries no `--fail-on` flag: a finding appears in the artifact for review, but it does not fail
+the build. `@orieken/saturday-atlas` is not yet published to npm, so it does not appear in the
+workflow's publish job.
