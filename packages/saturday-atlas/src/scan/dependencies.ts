@@ -9,7 +9,9 @@ const LOOKUP_CALLS = new Set(['getPage', 'getFlow']);
 
 /**
  * Names a site gives its pages and flows: `registerPage('cartPage', CartPage)` and the
- * accessor `get cartPage()`. Flows and tests reach classes through these names.
+ * accessor `get cartPage()`. Flows and tests reach classes through these names. Both maps
+ * hold resolved node ids, not raw class-name text, so an aliased or re-exported registration
+ * target still resolves to the class it actually names.
  */
 export interface SiteRegistry {
   byRegisteredName: Map<string, string>;
@@ -19,25 +21,25 @@ export interface SiteRegistry {
 export function readSiteRegistry(index: ClassIndex): SiteRegistry {
   const registry: SiteRegistry = { byRegisteredName: new Map(), byAccessor: new Map() };
   const sites = index.modelClasses().filter((declared) => index.kindOf(declared.name) === 'site');
-  sites.forEach((site) => walk(site.declaration, (node) => recordRegistration(node, registry)));
+  sites.forEach((site) => walk(site.declaration, (node) => recordRegistration(node, registry, index)));
   sites.forEach((site) => recordAccessors(site, index, registry));
   return registry;
 }
 
-function recordRegistration(node: ts.Node, registry: SiteRegistry): void {
+function recordRegistration(node: ts.Node, registry: SiteRegistry, index: ClassIndex): void {
   const call = callNamed(node, REGISTER_CALLS);
   const [nameArgument, classArgument] = call?.arguments ?? [];
   if (!nameArgument || !classArgument) return;
-  if (ts.isStringLiteralLike(nameArgument) && ts.isIdentifier(classArgument)) {
-    registry.byRegisteredName.set(nameArgument.text, classArgument.text);
-  }
+  if (!ts.isStringLiteralLike(nameArgument) || !ts.isIdentifier(classArgument)) return;
+  const id = index.resolve(classArgument);
+  if (id) registry.byRegisteredName.set(nameArgument.text, id);
 }
 
 function recordAccessors(site: DeclaredClass, index: ClassIndex, registry: SiteRegistry): void {
   for (const member of site.declaration.members) {
     if (!ts.isGetAccessorDeclaration(member) || !ts.isIdentifier(member.name)) continue;
-    const target = accessorTarget(member, registry) ?? typeName(member.type);
-    if (target && index.kindOf(target)) registry.byAccessor.set(member.name.text, target);
+    const target = accessorTarget(member, registry) ?? typeReferenceId(member.type, index);
+    if (target) registry.byAccessor.set(member.name.text, target);
   }
 }
 
@@ -52,16 +54,16 @@ function accessorTarget(member: ts.GetAccessorDeclaration, registry: SiteRegistr
 
 /** Every reference from a site-model class to another site-model class. */
 export function classEdges(declared: DeclaredClass, index: ClassIndex, registry: SiteRegistry): RawEdge[] {
-  const from = index.resolve(declared.name)!;
+  const from = index.idOf(declared);
   const edges: RawEdge[] = [];
   const add = (to: string | undefined, node: ts.Node, via: string) => {
     if (to) edges.push({ from, to, file: declared.file.path, line: lineOf(declared.file, node), via });
   };
   declared.declaration.members.forEach((member) =>
     walk(member, (node) => {
-      if (ts.isIdentifier(node) && !isPropertyName(node)) add(index.resolve(node.text), node, referenceKind(node));
+      if (ts.isIdentifier(node) && !isPropertyName(node)) add(index.resolve(node), node, referenceKind(node));
       const looked = lookupName(node);
-      if (looked) add(resolveRegistered(looked, index, registry), node, 'lookup');
+      if (looked) add(resolveRegistered(looked, registry), node, 'lookup');
     }),
   );
   return edges;
@@ -77,8 +79,8 @@ export function testEdges(file: SourceFile, testNodeId: string, index: ClassInde
     .filter((statement) => !ts.isImportDeclaration(statement))
     .forEach((statement) =>
       walk(statement, (node) => {
-        if (ts.isIdentifier(node) && !isPropertyName(node)) add(index.resolve(node.text), node, referenceKind(node));
-        if (ts.isPropertyAccessExpression(node)) add(accessorTargetId(node.name.text, index, registry), node, `site.${node.name.text}`);
+        if (ts.isIdentifier(node) && !isPropertyName(node)) add(index.resolve(node), node, referenceKind(node));
+        if (ts.isPropertyAccessExpression(node)) add(accessorTargetId(node.name.text, registry), node, `site.${node.name.text}`);
       }),
     );
   return edges;
@@ -91,7 +93,7 @@ export function importsOfTests(file: SourceFile, index: ClassIndex, testIds: Map
     const target = resolveImport(file.path, statement.moduleSpecifier, testIds);
     if (!target) return [];
     const line = lineOf(file, statement);
-    return classes.map((declared) => ({ from: index.resolve(declared.name)!, to: target, file: file.path, line, via: 'import' }));
+    return classes.map((declared) => ({ from: index.idOf(declared), to: target, file: file.path, line, via: 'import' }));
   });
 }
 
@@ -116,14 +118,12 @@ export function registeredElements(declared: DeclaredClass, node: AtlasNode): vo
   });
 }
 
-function accessorTargetId(accessor: string, index: ClassIndex, registry: SiteRegistry): string | undefined {
-  const target = registry.byAccessor.get(accessor);
-  return target ? index.resolve(target) : undefined;
+function accessorTargetId(accessor: string, registry: SiteRegistry): string | undefined {
+  return registry.byAccessor.get(accessor);
 }
 
-function resolveRegistered(name: string, index: ClassIndex, registry: SiteRegistry): string | undefined {
-  const target = registry.byRegisteredName.get(name);
-  return target ? index.resolve(target) : undefined;
+function resolveRegistered(name: string, registry: SiteRegistry): string | undefined {
+  return registry.byRegisteredName.get(name);
 }
 
 function lookupName(node: ts.Node): string | undefined {
@@ -139,9 +139,9 @@ function callNamed(node: ts.Node, names: Set<string>): ts.CallExpression | undef
   return names.has(name) ? node : undefined;
 }
 
-function typeName(type: ts.TypeNode | undefined): string | undefined {
+function typeReferenceId(type: ts.TypeNode | undefined, index: ClassIndex): string | undefined {
   if (!type || !ts.isTypeReferenceNode(type)) return undefined;
-  return ts.isIdentifier(type.typeName) ? type.typeName.text : undefined;
+  return ts.isIdentifier(type.typeName) ? index.resolve(type.typeName) : undefined;
 }
 
 function referenceKind(node: ts.Identifier): string {

@@ -1,13 +1,15 @@
 # @orieken/saturday-atlas
 
-> Prototype. See `features/saturday-atlas.md` for the plan and the open decisions.
-
 ![Saturday Atlas walking through a tangled suite: a page that runs a flow, an element that reaches into a page, a page that imports a step file](docs/atlas-demo.gif)
 
 [Watch the 30-second demo (MP4)](docs/atlas-demo.mp4). Regenerate both with `pnpm demo:media`.
 
 Saturday Atlas reads a Saturday suite's TypeScript source and draws its site model as a map: tests,
 sites, flows, pages, partials and elements in columns, left to right. It does not run the tests.
+
+The scanner resolves every class reference through a `ts.Program` type checker, not by matching
+identifier text. Two classes with the same name in different files, an aliased import, and a class
+re-exported through a barrel `index.ts` each resolve to the class their own file actually imports.
 
 - A dependency that points **down** the layers (Test → Site → Flow → Page → Partial → Element) is
   green and flows in its direction.
@@ -30,6 +32,14 @@ pnpm --filter @orieken/saturday-atlas atlas scan ../../apps/ye-olde-magic-shop -
 | `--fail-on error\|warning` | Exit 1 when a finding has that severity or worse. |
 
 `fixtures/tangled-suite/` is a small suite with one of each smell. Scan it to see every colour.
+
+## Exit codes
+
+| Code | When |
+|---|---|
+| `0` | The scan completed, and no finding matched `--fail-on` (or `--fail-on` was not given). |
+| `1` | A finding's severity matched or exceeded `--fail-on`. |
+| `2` | The scanned directory does not exist, or `--fail-on` is not `error` or `warning`. Writes no file. |
 
 ## Layers
 

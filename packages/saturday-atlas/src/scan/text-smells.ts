@@ -21,7 +21,7 @@ export function textFindings(file: SourceFile, index: ClassIndex, testNodeId?: s
 
 function ownerIds(file: SourceFile, classes: DeclaredClass[], index: ClassIndex, testNodeId?: string): string[] {
   if (testNodeId) return [testNodeId];
-  return classes.map((declared) => index.resolve(declared.name)!);
+  return classes.map((declared) => index.idOf(declared));
 }
 
 function matchingLines(file: SourceFile, pattern: RegExp, from = 1, to = file.lines.length): { line: number; snippet: string }[] {
@@ -67,7 +67,7 @@ function rawLocatorFindings(declared: DeclaredClass, index: ClassIndex): Finding
     rule: 'raw-locator-in-page',
     severity: 'warning',
     message: `${declared.name} builds ${matches.length} locator(s) inline instead of registering elements (lines ${listLines(matches)}).`,
-    nodeIds: [index.resolve(declared.name)!],
+    nodeIds: [index.idOf(declared)],
     file: declared.file.path,
     line: matches[0].line,
     snippet: matches[0].snippet,
@@ -81,7 +81,7 @@ function assertionFindings(file: SourceFile, classes: DeclaredClass[], index: Cl
     rule: 'assertion-in-model',
     severity: 'warning' as const,
     message: 'The site model imports an assertion library. Return values, and assert in the test.',
-    nodeIds: classes.map((declared) => index.resolve(declared.name)!),
+    nodeIds: classes.map((declared) => index.idOf(declared)),
     file: file.path,
     line: lineOf(file, statement),
     snippet: statement.getText(file.ast),
