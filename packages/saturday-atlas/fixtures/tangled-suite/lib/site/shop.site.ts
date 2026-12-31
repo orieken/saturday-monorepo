@@ -4,6 +4,7 @@ import { HomePage } from './home.page';
 import { CartPage } from './cart.page';
 import { CheckoutPage } from './checkout.page';
 import { LegacyPromoPage } from './legacy-promo.page';
+import { KingdomWikiPage } from './kingdom-wiki.page';
 import { CheckoutFlow } from './flows/checkout.flow';
 import { LoginFlow } from './flows/login.flow';
 
@@ -17,6 +18,7 @@ export class Shop extends BaseSite {
     this.registerPage('cartPage', CartPage);
     this.registerPage('checkoutPage', CheckoutPage);
     this.registerPage('legacyPromoPage', LegacyPromoPage);
+    this.registerPage('wikiPage', KingdomWikiPage);
   }
 
   protected initializeFlows(): void {

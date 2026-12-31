@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "feature": "atlas-type-resolver",
+  "testFilesCreated": [],
+  "testFilesModified": [
+    "packages/saturday-atlas/tests/scanner.test.ts",
+    "packages/saturday-atlas/tests/cli.test.ts"
+  ],
+  "testFilesDeleted": [],
+  "coverage": {
+    "acceptanceCriteriaCovered": 22,
+    "acceptanceCriteriaTotal": 22,
+    "newTests": 18,
+    "statements": [
+      { "unit": "packages/saturday-atlas (overall)", "percent": 98.99 },
+      { "unit": "packages/saturday-atlas/src/domain", "percent": 100 },
+      { "unit": "packages/saturday-atlas/src/report", "percent": 100 },
+      { "unit": "packages/saturday-atlas/src/scan", "percent": 98.7 },
+      { "unit": "packages/saturday-atlas/src/scan/dependencies.ts", "percent": 95.95 }
+    ]
+  },
+  "testResults": {
+    "passed": 68,
+    "failed": 0,
+    "skipped": 0,
+    "skipReasons": []
+  },
+  "accessibilityCheck": [],
+  "bugsFound": [],
+  "knownGaps": [
+    {
+      "criterion": "Judge a dependency between two classes in one layer other than Flow as verdict `sideways`.",
+      "reason": "Verified at the verdict-logic unit level (rules.test.ts's judgeDirection table, e.g. element->filter) and at the scanner level for page->page. No fixture case exercises a non-Flow, non-page same-layer pair (e.g. two Partials or two Elements referencing each other) end-to-end through the resolver; the verdict rule itself is fully covered, the resolver path for that specific layer combination is not."
+    },
+    {
+      "criterion": "ClassIndex.kindOf()'s inheritance walk for custom (non-framework) intermediate base classes",
+      "reason": "Developer's own noted deviation: if two custom (non-BasePage/BaseSite/etc.) intermediate base classes shared a name, kindOf's layer classification walks by bare name, not checker-resolved symbol, and could pick the wrong one. No acceptance criterion exercises this scenario, so no test was added for it; flagging for awareness since the same-name-collision resolver fix did not extend to this one lookup."
+    }
+  ],
+  "notesForTechWriter": [
+    "README.md should document the validated --fail-on/exit-code contract: exit 0 (clean or no matching severity), exit 1 (a finding at or above --fail-on's severity), exit 2 (missing directory or an unrecognized --fail-on value, both with a usage message).",
+    "README.md should state resolution now goes through the ts.Program TypeChecker (symbol/declaration resolution), not bare identifier-name matching, so same-named classes in different files, aliased imports, and barrel re-exports all resolve correctly.",
+    "Measured performance: scanning apps/ye-olde-magic-shop took ~0.28-0.30s wall clock across repeated runs, against the 5-second budget in the spec — safe to cite as a concrete number if the README wants one.",
+    "The smell table is now complete against the fixture: fixtures/tangled-suite exercises all nine smells (wrong-direction, sideways, cycle, test-bypasses-model, raw-locator-in-page, assertion-in-model, hard-wait, unused-page, god-page), each verified by tests/scanner.test.ts's table-driven smell-table test."
+  ],
+  "retrieval": {
+    "domainTerms": ["Site Model", "Layer", "Dependency", "Edge", "Verdict", "Smell", "Finding", "Atlas"],
+    "issueRefs": [],
+    "linkedAdrs": [],
+    "linkedKis": []
+  }
+}

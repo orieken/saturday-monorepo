@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import ts from 'typescript';
 
@@ -19,7 +19,8 @@ export function isTestPath(path: string): boolean {
 }
 
 export function readSourceFiles(root: string): SourceFile[] {
-  return listTypeScriptFiles(root).map((absolute) => {
+  const realRoot = realpathSync(root);
+  return listTypeScriptFiles(root, realRoot).map((absolute) => {
     const path = relative(root, absolute).split(sep).join('/');
     const text = readFileSync(absolute, 'utf8');
     return parseSource(path, text);
@@ -31,14 +32,22 @@ export function parseSource(path: string, text: string): SourceFile {
   return { path, isTest: isTestPath(path), text, lines: text.split(/\r?\n/), ast };
 }
 
-function listTypeScriptFiles(directory: string): string[] {
+function listTypeScriptFiles(directory: string, realRoot: string): string[] {
   return readdirSync(directory).flatMap((entry) => {
     if (SKIPPED_DIRECTORIES.has(entry)) return [];
     const absolute = join(directory, entry);
-    if (statSync(absolute).isDirectory()) return listTypeScriptFiles(absolute);
+    if (escapesRoot(absolute, realRoot)) return [];
+    if (statSync(absolute).isDirectory()) return listTypeScriptFiles(absolute, realRoot);
     const isTypeScript = entry.endsWith('.ts') && !entry.endsWith('.d.ts');
     return isTypeScript ? [absolute] : [];
   });
+}
+
+/** True only for a symbolic link whose target resolves outside the scanned root; such a link is never followed. */
+function escapesRoot(absolute: string, realRoot: string): boolean {
+  if (!lstatSync(absolute).isSymbolicLink()) return false;
+  const real = realpathSync(absolute);
+  return real !== realRoot && !real.startsWith(realRoot + sep);
 }
 
 export function lineOf(file: SourceFile, node: ts.Node): number {

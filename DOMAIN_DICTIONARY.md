@@ -119,4 +119,22 @@ demo app, not in the framework.
 
 ---
 
+## 8. Product Domain: Saturday Atlas (Site Model Graph)
+
+Terms from `features/saturday-atlas.md`. `@orieken/saturday-atlas` reads a Saturday suite's
+TypeScript source and draws its site model as a map; these terms name the map's own domain, not the
+Saturday Framework terms in section 6 that the map visualizes.
+
+| Term | Description | Synonyms to AVOID |
+|---|---|---|
+| **Site Model** | The classes a Saturday suite builds on `@orieken/saturday-core` — sites, flows, pages, partials, elements and filters — that Saturday Atlas scans and graphs. | `page objects`, `test model` |
+| **Layer** | One rank in the site model's hierarchy: Test, Site, Flow, Page, Partial, or Element/Filter. A higher rank is closer to the test. | `tier`, `level` (too generic) |
+| **Dependency** (drawn as an **Edge**) | One class or test file that refers to another, drawn as a line on the Atlas map. | `link`, `connection`, `relationship` |
+| **Verdict** | Saturday Atlas's judgement of one Dependency's direction: `good` (green), `sideways` (amber), or `wrong` (red). | `grade`, `rating`, `score` |
+| **Smell** | A rule Saturday Atlas checks the graph or source text against: `wrong-direction`, `sideways`, `cycle`, `test-bypasses-model`, `raw-locator-in-page`, `assertion-in-model`, `hard-wait`, `unused-page`, or `god-page`. | `anti-pattern` (the general concept only, not a specific rule), `violation` |
+| **Finding** | One reported occurrence of a Smell, carrying that rule's id, severity, file and line. | `issue`, `warning` (reserved for the `warning` Severity value only) |
+| **Atlas** | The map Saturday Atlas generates for one suite: a self-contained HTML file, plus an optional JSON file with `meta`, `nodes`, `edges` and `findings`. | `graph`, `report` (too generic alone) |
+
+---
+
 *When designing a new agent, skill, or rule: if a new business concept is introduced, add it to this dictionary before merging.*

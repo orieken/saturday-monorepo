@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import { Severity } from './domain/model';
 import { renderAtlasPage } from './report/render';
 import { scanDirectory } from './scan/scanner';
@@ -14,7 +15,11 @@ function write(path: string, content: string): void {
   writeFileSync(path, content);
 }
 
-function main(argv: string[]): number {
+function isDirectory(path: string): boolean {
+  return existsSync(path) && statSync(path).isDirectory();
+}
+
+export function main(argv: string[]): number {
   const { values, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,
@@ -25,13 +30,24 @@ function main(argv: string[]): number {
     console.error(USAGE);
     return 2;
   }
+  if (!isDirectory(directory)) {
+    console.error(`${USAGE}\n'${directory}' is not a directory.`);
+    return 2;
+  }
+  const failOn = values['fail-on'];
+  if (failOn !== undefined && !(failOn in FAILING)) {
+    console.error(`${USAGE}\n--fail-on must be 'error' or 'warning', not '${failOn}'.`);
+    return 2;
+  }
   const atlas = scanDirectory(directory);
   write(values.out!, renderAtlasPage(atlas));
   if (values.json) write(values.json, JSON.stringify(atlas, null, 2));
   const wrong = atlas.edges.filter((edge) => edge.verdict === 'wrong').length;
   console.log(`${atlas.nodes.length} nodes, ${atlas.edges.length} dependencies (${wrong} pointing back up), ${atlas.findings.length} findings → ${values.out}`);
-  const failing = FAILING[values['fail-on'] ?? ''] ?? [];
+  const failing = FAILING[failOn ?? ''] ?? [];
   return atlas.findings.some((finding) => failing.includes(finding.severity)) ? 1 : 0;
 }
 
-process.exitCode = main(process.argv.slice(2));
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  process.exitCode = main(process.argv.slice(2));
+}

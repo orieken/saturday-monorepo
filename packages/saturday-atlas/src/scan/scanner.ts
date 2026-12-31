@@ -1,8 +1,10 @@
 import { basename, resolve } from 'node:path';
+import ts from 'typescript';
 import { Atlas, AtlasNode, Finding, RawEdge } from '../domain/model';
 import { buildEdges, graphFindings } from '../domain/rules';
 import { ClassIndex } from './class-index';
 import { classEdges, importsOfTests, readSiteRegistry, registeredElements, testEdges } from './dependencies';
+import { buildProgram } from './program';
 import { readSourceFiles, SourceFile } from './source-files';
 import { textFindings } from './text-smells';
 
@@ -14,13 +16,15 @@ export function scanDirectory(root: string): Atlas {
 
 /** Builds the graph and its findings from parsed files. Pure apart from the timestamp. */
 export function buildAtlas(files: SourceFile[], root: string): Atlas {
-  const index = new ClassIndex(files);
+  const { program, checker } = buildProgram(files);
+  reportSyntaxErrors(program, files);
+  const index = new ClassIndex(files, checker);
   const registry = readSiteRegistry(index);
   const testIds = new Map(files.filter((file) => file.isTest).map((file) => [file.path, `test:${file.path}`]));
   const testNodes = files.filter((file) => file.isTest).map(testNode);
   testNodes.forEach((node) => index.nodes.set(node.id, node));
 
-  index.modelClasses().forEach((declared) => registeredElements(declared, index.nodes.get(`class:${declared.name}`)!));
+  index.modelClasses().forEach((declared) => registeredElements(declared, index.nodes.get(index.idOf(declared))!));
   const rawEdges: RawEdge[] = [
     ...index.modelClasses().flatMap((declared) => classEdges(declared, index, registry)),
     ...files.filter((file) => file.isTest).flatMap((file) => testEdges(file, testIds.get(file.path)!, index, registry)),
@@ -36,6 +40,13 @@ export function buildAtlas(files: SourceFile[], root: string): Atlas {
     edges: edges.filter((edge) => nodes.some((node) => node.id === edge.from)),
     findings: sortFindings(findings),
   };
+}
+
+/** A file with a syntax error still contributes whatever the parser recovered; only its path is reported. */
+function reportSyntaxErrors(program: ts.Program, files: SourceFile[]): void {
+  files.forEach((file) => {
+    if (program.getSyntacticDiagnostics(file.ast).length > 0) console.error(`${file.path}: syntax error, continuing with the rest of the suite.`);
+  });
 }
 
 function testNode(file: SourceFile): AtlasNode {

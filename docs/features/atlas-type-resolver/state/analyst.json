@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 2,
+  "feature": "atlas-type-resolver",
+  "summary": "Saturday Atlas's prototype scanner resolves every class reference by matching identifier text against a single name-keyed map, so two classes that share a name in different files collide, an aliased import resolves to the alias instead of the real class, and a barrel re-export never reaches the declaring file. This slice replaces that name-matching resolver with a ts.Program-backed TypeChecker in packages/saturday-atlas/src/scan/, so every edge, verdict and smell finding in the generated Atlas points at the class the suite's own imports actually mean. It also closes the failure-mode gaps the prototype left open: an unknown --fail-on value and a missing scan directory both fall through silently today instead of exiting 2, and there is no god-page fixture case yet. The Playwright page test and CI wiring are separate, already-queued slices and are explicitly out of scope here. Re-analysis note: this run re-enters the analyst stage after a re-claim caused solely by two pre-ship infra failures (ui-suite exit 3, Docker not running; then exit 1, a Chrome crash from two orders running the UI suite at once) — the request, spec digest, and scope are unchanged, and the codebase already shows this analysis fully carried out, so this stage makes no new file changes and reaffirms the prior analysis.",
+  "acceptanceCriteria": [
+    {"statement": "Resolve two classes that share a name in different files so each reference links to the class its own file imports, not to the other file's class of the same name.", "examples": ["fixtures/tangled-suite gains two same-named classes in different files; each reference resolves to the class its own file imports."]},
+    {"statement": "Resolve an aliased import to the class it aliases.", "examples": ["`import { CartPage as Cart }` followed by a reference to `Cart` produces an edge that targets `CartPage`."]},
+    {"statement": "Resolve a class re-exported through an index.ts barrel to the file that declares it.", "examples": ["A barrel `index.ts` re-exports `CartPage` from `cart.page.ts`; the edge targets the `CartPage` declared in `cart.page.ts`."]},
+    {"statement": "Resolve a flow's `getPage('cartPage')` call to the page the site registers under that name.", "examples": ["`Shop.registerPage('cartPage', CartPage)` plus a flow calling `getPage('cartPage')` produces an edge from the flow to `CartPage`."]},
+    {"statement": "Judge a dependency from a higher layer to a lower layer as verdict `good`."},
+    {"statement": "Judge a flow that depends on another flow as verdict `good`."},
+    {"statement": "Judge a page that depends on another page as verdict `sideways`."},
+    {"statement": "Judge a dependency between two classes in one layer other than Flow as verdict `sideways`."},
+    {"statement": "Judge a dependency from a lower layer to a higher layer as verdict `wrong`."},
+    {"statement": "Report no edge for a page's `BaseSite`-typed constructor parameter, and report `wrong` for a page's reference to a concrete site class.", "examples": ["`CartPage(page, site: BaseSite)` produces no edge to `BaseSite`; a page referencing `Shop` directly produces a `wrong` edge to `Shop`."]},
+    {"statement": "Report a Finding with that smell's id, severity, file and line for every smell in the smell table, and add a `god-page` case to fixtures/tangled-suite so every smell has a fixture case.", "examples": ["A page fixture with more than 20 public members or more than 200 lines reports a `god-page` finding."]},
+    {"statement": "Run `saturday-atlas scan <dir> --out atlas.html`, write one HTML file, and exit 0."},
+    {"statement": "Given `--json <path>`, write a JSON file whose top-level keys are `meta`, `nodes`, `edges` and `findings`."},
+    {"statement": "Given `--fail-on error`, exit 1 when any finding has severity `error`."},
+    {"statement": "Given `--fail-on warning`, exit 1 when any finding has severity `error` or `warning`."},
+    {"statement": "Given an unknown `--fail-on` value, exit 2 with a usage message."},
+    {"statement": "Exit 2 with a message and write no file when the scanned directory does not exist."},
+    {"statement": "Write an empty map and exit 0 when the scanned directory holds no Saturday classes."},
+    {"statement": "Report a file with a syntax error on stderr and continue scanning the rest of the suite."},
+    {"statement": "Do not follow a symbolic link that points outside the scanned directory."},
+    {"statement": "Keep the Atlas HTML file free of any source line beyond the line each finding's snippet quotes, after the resolver change."},
+    {"statement": "Scan apps/ye-olde-magic-shop in under 5 seconds, and record the measured time."}
+  ],
+  "nonFunctionalRequirements": [
+    {"category": "performance", "requirement": "The tool MUST scan apps/ye-olde-magic-shop in under 5 seconds.", "threshold": {"metric": "scan duration for apps/ye-olde-magic-shop", "value": 5, "unit": "s"}},
+    {"category": "security", "requirement": "The scanner MUST NOT follow a symbolic link that resolves outside the directory the user names, since it reads only files under that directory and the generated page embeds the file paths it reads."}
+  ],
+  "proposedFitnessFunctions": [
+    {"property": "Class references resolve through the ts.Program TypeChecker, never by raw identifier-text match.", "verification": "Vitest: two same-named classes in different files resolve to two distinct nodes (tests/scanner.test.ts).", "owner": "developer"},
+    {"property": "An unknown --fail-on value exits 2 and a missing scan directory exits 2, both with no file written.", "verification": "Vitest/CLI test invoking cli.ts's main() with each bad input and asserting the exit code and that no output file exists (tests/cli.test.ts).", "owner": "developer"},
+    {"property": "The scanner does not follow a symlink that escapes the scanned root.", "verification": "Vitest test with a fixture symlink pointing outside the scan root, asserting the linked-to file's classes are absent from the Atlas (tests/source-files.test.ts).", "owner": "developer"},
+    {"property": "saturday-atlas scan apps/ye-olde-magic-shop completes in under 5 seconds.", "verification": "Measured manually by qa-engineer and recorded in qa-report.md; no CI timing gate exists yet, since CI wiring is slice 3's scope (atlas-ci).", "owner": "QA", "judgmentOnly": true}
+  ],
+  "outOfScope": [
+    "The Playwright test of the generated HTML page (atlas-page-test, slice 2 of 3).",
+    "CI wiring of saturday-atlas into .github/workflows/packages.yml (atlas-ci, slice 3 of 3).",
+    "Publishing @orieken/saturday-atlas to npm.",
+    "Element instances as graph nodes (Decision 3 — element classes only).",
+    "Fixing any smell the scanner reports — the atlas reports, it does not remediate.",
+    "Running tests, or reading coverage or trace data — the atlas reads source only."
+  ],
+  "surfaces": {"ui": false, "runtime": false},
+  "boundedContext": {
+    "owning": "Site Model Graph (Saturday Atlas)",
+    "crossings": [
+      "Test Automation — the Saturday Framework conventions the scanner analyzes (BaseSite/BaseFlow/BasePage/BasePartial/BaseElement/BaseFilter).",
+      "Feature Delivery — the JSON output is the planned acceptance check for intake/golden-steps-through-site.md, and the contract that slice 3's CI wiring (atlas-ci) will consume."
+    ]
+  },
+  "domainEvents": {
+    "commands": ["ScanDirectory"],
+    "eventsProduced": ["ClassReferenceResolved", "AtlasBuilt", "FindingReported"],
+    "owningAggregates": ["Atlas"],
+    "readModels": ["Atlas JSON (meta/nodes/edges/findings)", "Atlas HTML page"]
+  },
+  "affectedComponents": [
+    {"path": "packages/saturday-atlas/src/scan/source-files.ts", "reason": "Owns the directory walk and must expose each file's parsed ts.SourceFile for program.ts's CompilerHost; also owns the symlink-escape rule."},
+    {"path": "packages/saturday-atlas/src/scan/class-index.ts", "reason": "resolve() previously keyed a single Map by class name, so two same-named classes collided — this is the exact Resolution defect the slice fixes; resolve() is now TypeChecker-symbol-based and keys nodes by file+name."},
+    {"path": "packages/saturday-atlas/src/scan/dependencies.ts", "reason": "classEdges, testEdges, importsOfTests and the site-registry accessor lookups now resolve through the checker-backed index.resolve instead of the identifier's literal text, so aliases and barrel re-exports resolve correctly."},
+    {"path": "packages/saturday-atlas/src/scan/scanner.ts", "reason": "Orchestrates ClassIndex + SiteRegistry + edge-building; constructs and threads the ts.Program/TypeChecker from program.ts through to ClassIndex and dependencies.ts."},
+    {"path": "packages/saturday-atlas/src/scan/program.ts", "reason": "New module: builds the ts.Program/TypeChecker shared across the scan pipeline from the explicit scanned file list, with no tsconfig lookup and no node_modules pull-in."},
+    {"path": "packages/saturday-atlas/src/cli.ts", "reason": "Validates the scanned directory exists (exit 2, no file written) and validates --fail-on against the known severities (exit 2, usage message) before scanning."},
+    {"path": "packages/saturday-atlas/fixtures/tangled-suite", "reason": "Carries fixture cases for the same-name collision, aliased import, barrel re-export (elements/index.ts), and the kingdom-wiki.page.ts god-page case."},
+    {"path": "packages/saturday-atlas/tests/scanner.test.ts", "reason": "Carries test evidence for the four Resolution criteria, the Verdicts criteria, and the smell/god-page criteria against the updated fixtures."},
+    {"path": "packages/saturday-atlas/tests/program.test.ts", "reason": "New test file covering the ts.Program/TypeChecker construction and its scoping to the exact scanned file list."},
+    {"path": "packages/saturday-atlas/tests/cli.test.ts", "reason": "New test file covering the CLI exit-code and validation behavior for --fail-on and missing-directory cases."},
+    {"path": "packages/saturday-atlas/tests/source-files.test.ts", "reason": "New test file covering the directory walk and the symlink-escape rule."},
+    {"path": "packages/saturday-atlas/README.md", "reason": "Documents the resolver and the validated --fail-on/exit-code behavior, removing the prior 'Prototype' resolution caveat."},
+    {"path": "DOMAIN_DICTIONARY.md", "reason": "Already carries the Saturday Atlas domain terms (Site Model, Layer, Dependency/Edge, Verdict, Smell, Finding, Atlas) this slice's acceptance criteria rely on; verified consistent, no further edit needed."}
+  ],
+  "dataModelChanges": [],
+  "apiChanges": [
+    {"endpoint": "Atlas JSON output (meta/nodes/edges/findings)", "change": "Node identity for classes no longer collides by name: two same-named classes in different files now produce two distinct nodes with distinct ids (declaration-scoped, not bare-name). A suite that previously had such a collision will see additional nodes and edges that were previously silently merged. The JSON's top-level shape is unchanged."}
+  ],
+  "newDependencies": [],
+  "architecturalFlags": [
+    "Resolver identity scheme changes from name-keyed (`class:${name}`) to declaration-scoped (`class:${file.path}#${name}`) for every class declared inside the scanned suite, while external CORE_CLASS_KIND/BASE_CLASS_KIND classes keep the bare-name id — two id conventions now coexist in one namespace, which constrains how report/template.ts and future smell/verdict logic may assume node identity.",
+    "New module packages/saturday-atlas/src/scan/program.ts introduces a single shared ts.Program/TypeChecker per scan, built from an explicit file list rather than a real tsconfig — a structural decision that bounds the checker's universe to the symlink-protected root and that future scan/ features must not widen."
+  ],
+  "retrieval": {
+    "domainTerms": ["Site Model", "Layer", "Dependency", "Edge", "Verdict", "Smell", "Finding", "Atlas"],
+    "issueRefs": ["intake/atlas-type-resolver", "features/saturday-atlas.md"],
+    "linkedAdrs": [],
+    "linkedKis": []
+  },
+  "tasks": {
+    "developer": [
+      "Build a ts.Program from the scanned suite's file list in source-files.ts/program.ts, and expose its TypeChecker to the rest of the scan/ pipeline.",
+      "Rewrite ClassIndex.resolve() in class-index.ts to resolve an identifier through the TypeChecker's symbol/alias resolution, keyed by the resolved declaration rather than raw name text.",
+      "Update classEdges, testEdges, importsOfTests and the site-registry accessor lookups in dependencies.ts to resolve through the TypeChecker-backed resolve(), so aliased imports and barrel re-exports resolve to the declaring class.",
+      "Thread the TypeChecker through scanner.ts's buildAtlas/scanDirectory so ClassIndex and dependencies.ts share one Program per scan.",
+      "Validate the scanned directory exists in cli.ts before scanning; exit 2 with a usage message and write no file when it does not.",
+      "Validate --fail-on against the known severities (error, warning) in cli.ts; exit 2 with a usage message on any other value.",
+      "Handle a file with a TypeScript syntax error: report its path to stderr and continue scanning the remaining files instead of throwing.",
+      "Make the directory walk in source-files.ts skip (not follow) a symbolic link whose resolved path falls outside the scanned root.",
+      "Confirm fixtures/tangled-suite's existing cases (same-named classes, aliased import, barrel re-export via elements/index.ts, and the kingdom-wiki.page.ts god-page) still cover every Resolution and Smells acceptance criterion.",
+      "Confirm the HTML template still embeds no source line beyond each finding's snippet after the resolver change.",
+      "Run saturday-atlas scan against apps/ye-olde-magic-shop and record the measured wall-clock time against the under-5-second requirement."
+    ],
+    "qa": [
+      "Write Vitest cases for the four Resolution acceptance criteria: same-name collision, aliased import, barrel re-export, and getPage-by-registered-name.",
+      "Write Vitest cases for the Verdicts acceptance criteria, including the BaseSite-constructor-is-not-an-edge rule and the concrete-site-reference-is-wrong rule.",
+      "Write Vitest cases asserting every smell in the smell table, god-page included, produces a Finding with the correct id, severity, file and line against the updated fixtures/tangled-suite.",
+      "Write CLI tests for exit codes: 0 on success, 1 on a --fail-on match, 2 on an unknown --fail-on value, and 2 on a missing directory.",
+      "Write tests for the three remaining Edge Cases: no Saturday classes in the directory, a file with a syntax error, and a symlink pointing outside the directory.",
+      "Measure and record the scan time against apps/ye-olde-magic-shop in qa-report.md against the under-5-second requirement.",
+      "Run the full packages/saturday-atlas test suite and confirm coverage on changed lines is at least 85%."
+    ],
+    "techWriter": [
+      "Update packages/saturday-atlas/README.md to remove the 'Prototype' resolution caveat, and document the validated --fail-on values and the exit codes (0, 1, 2) for each case.",
+      "Persist analysis.md and the other pipeline artifacts to docs/features/atlas-type-resolver/ per the Documentation Persistence Convention."
+    ],
+    "devops": []
+  },
+  "edgeCases": [
+    {"case": "The scanned directory does not exist.", "handling": "cli.ts checks for the directory before calling scanDirectory; exits 2 with a usage-style message and writes no HTML or JSON file."},
+    {"case": "The directory has no Saturday classes.", "handling": "scanDirectory returns an Atlas with empty nodes, edges and findings; cli.ts writes that empty map and exits 0."},
+    {"case": "A file has a TypeScript syntax error.", "handling": "The scan step surfaces program.getSyntacticDiagnostics for that file, logs its path to stderr, and continues scanning the remaining files instead of throwing."},
+    {"case": "A symbolic link inside the scanned directory points outside it.", "handling": "The directory walk resolves each entry's real path via lstatSync/realpathSync and skips any entry whose resolved path falls outside the scanned root."},
+    {"case": "Two classes share a name in different files.", "handling": "ClassIndex resolves by TypeChecker symbol/declaration and keys nodes by file+name, not by name alone, so each reference links only to the class its own file imports."},
+    {"case": "A page's constructor parameter is typed BaseSite rather than a concrete site.", "handling": "classEdges in dependencies.ts treats a reference to the base class itself as not a dependency edge, while a reference to a concrete BaseSite subclass still produces a wrong edge."},
+    {"case": "ts.Program resolution could reach outside the scanned directory (via node_modules or a tsconfig 'extends').", "handling": "The Program is constructed from the explicit file list source-files.ts already enumerates, with a custom CompilerHost and compiler options that skip tsconfig lookup and node_modules resolution, keeping the checker scoped to the same root the symlink rule protects."}
+  ],
+  "definitionOfDone": [
+    "Every acceptance criterion listed above has a passing Vitest test, including the new fixtures/tangled-suite cases.",
+    "No class reference resolves by name text alone anywhere in src/scan/ — resolution goes through the ts.Program TypeChecker.",
+    "saturday-atlas scan apps/ye-olde-magic-shop completes in under 5 seconds; the measured time is recorded in qa-report.md.",
+    "code-reviewer has approved the implementation against ARCHITECTURE_RULES.md and shared/rules/design-principles.md.",
+    "Coverage on changed lines is at least 85%, and no function in the diff exceeds cyclomatic complexity 7.",
+    "packages/saturday-atlas/README.md reflects the validated resolver and the --fail-on/exit-code behavior.",
+    "DOMAIN_DICTIONARY.md's Saturday Atlas terms are consistent with the implementation's actual vocabulary."
+  ],
+  "openQuestions": []
+}
