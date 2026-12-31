@@ -15,7 +15,7 @@ autonomy: inherit
 depends-on: [atlas-type-resolver]
 budget:
   max-attempts: 2
-  max-usd: 20
+  max-usd: 40
   max-hours: 3
 scope:
   paths: [packages/saturday-atlas/**, pnpm-lock.yaml, docs/features/atlas-page-test/**]
