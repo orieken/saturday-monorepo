@@ -1,5 +1,6 @@
 import ts from 'typescript';
-import { AtlasNode, BASE_CLASS_KIND, CORE_CLASS_KIND, NodeKind } from '../domain/model';
+import { AtlasNode, NodeKind } from '../domain/model';
+import { LayerMap, ResolutionSubject } from '../config/layer-map';
 import { lineOf, SourceFile } from './source-files';
 
 export interface DeclaredClass {
@@ -9,7 +10,32 @@ export interface DeclaredClass {
   declaration: ts.ClassDeclaration;
 }
 
-/** Every class the suite declares, and the Saturday layer each one belongs to. */
+/** Every class declaration the suite's files hold, by name and by its ts.ClassDeclaration node. */
+export function collectDeclaredClasses(files: SourceFile[]): DeclaredClass[] {
+  return files.flatMap((file) => declarationsIn(file));
+}
+
+function declarationsIn(file: SourceFile): DeclaredClass[] {
+  const declared: DeclaredClass[] = [];
+  file.ast.forEachChild((statement) => {
+    if (!ts.isClassDeclaration(statement) || !statement.name) return;
+    declared.push({ name: statement.name.text, extendsName: extendsNameOf(statement), file, declaration: statement });
+  });
+  return declared;
+}
+
+/**
+ * A class's ancestor names, nearest first, following the suite's own `extends` chain only as far
+ * as each ancestor is itself declared locally. Stops at a cycle instead of recursing forever.
+ */
+export function extendsChainOf(name: string, byName: Map<string, DeclaredClass>, seen = new Set<string>()): string[] {
+  const declared = byName.get(name);
+  if (!declared?.extendsName || seen.has(name)) return [];
+  seen.add(name);
+  return [declared.extendsName, ...extendsChainOf(declared.extendsName, byName, seen)];
+}
+
+/** Every class the suite declares, and the layer the active LayerMap assigns each one. */
 export class ClassIndex {
   private readonly declared = new Map<ts.ClassDeclaration, DeclaredClass>();
   private readonly declaredByName = new Map<string, DeclaredClass>();
@@ -18,15 +44,19 @@ export class ClassIndex {
   constructor(
     files: SourceFile[],
     private readonly checker: ts.TypeChecker,
+    private readonly layerMap: LayerMap,
   ) {
-    files.forEach((file) => this.collect(file));
+    collectDeclaredClasses(files).forEach((declared) => {
+      this.declared.set(declared.declaration, declared);
+      this.declaredByName.set(declared.name, declared);
+    });
     this.declared.forEach((declared) => this.addModelNode(declared));
   }
 
   /**
    * The node id a reference node actually means: the checker's symbol at that location,
    * following an import alias or barrel re-export to its declaring class. Falls back to the
-   * bare identifier text only for a saturday-core class, which has no declaration in the suite.
+   * bare identifier text only for an external class, which has no declaration in the suite.
    */
   resolve(node: ts.Identifier): string | undefined {
     const declared = this.declaredClassAt(node);
@@ -38,29 +68,28 @@ export class ClassIndex {
     return declaredClassId(declared.file.path, declared.name);
   }
 
+  /** Every class the suite declares — each one always has a node now, mapped or unmapped. */
   modelClasses(): DeclaredClass[] {
-    return [...this.declared.values()].filter((declared) => this.nodes.has(this.idOf(declared)));
+    return [...this.declared.values()];
   }
 
   classesIn(file: SourceFile): DeclaredClass[] {
     return this.modelClasses().filter((declared) => declared.file === file);
   }
 
-  kindOf(name: string, seen = new Set<string>()): NodeKind | undefined {
-    const known = BASE_CLASS_KIND[name] ?? CORE_CLASS_KIND[name];
-    if (known) return known;
+  /** The layer a declared class's name, or an external class's bare name, currently resolves to. */
+  kindOf(name: string): NodeKind {
     const declared = this.declaredByName.get(name);
-    if (!declared?.extendsName || seen.has(name)) return undefined;
-    seen.add(name);
-    return this.kindOf(declared.extendsName, seen);
+    if (declared) return this.nodes.get(this.idOf(declared))?.kind ?? 'unmapped';
+    return this.layerMap.externalClasses[name] ?? 'unmapped';
   }
 
-  /** The node id for a saturday-core class by its bare name, adding its node on first use. */
+  /** The node id for an external class by its bare name, adding its node on first use. */
   private resolveExternal(name: string): string | undefined {
     if (this.nodes.has(classId(name))) return classId(name);
-    const coreKind = CORE_CLASS_KIND[name];
-    if (!coreKind) return undefined;
-    this.nodes.set(classId(name), externalNode(name, coreKind));
+    const kind = this.layerMap.externalClasses[name];
+    if (!kind) return undefined;
+    this.nodes.set(classId(name), externalNode(name, kind));
     return classId(name);
   }
 
@@ -73,38 +102,29 @@ export class ClassIndex {
     return declaration && this.declared.get(declaration);
   }
 
-  private collect(file: SourceFile): void {
-    file.ast.forEachChild((statement) => {
-      if (!ts.isClassDeclaration(statement) || !statement.name) return;
-      const name = statement.name.text;
-      const declared: DeclaredClass = { name, extendsName: extendsNameOf(statement), file, declaration: statement };
-      this.declared.set(statement, declared);
-      this.declaredByName.set(name, declared);
-    });
-  }
-
   private addModelNode(declared: DeclaredClass): void {
-    const kind = this.kindOf(declared.name);
-    if (!kind) return;
-    const { declaration, file } = declared;
+    const { declaration, file, name } = declared;
+    const subject: ResolutionSubject = { name, path: file.path, extendsChain: extendsChainOf(name, this.declaredByName) };
+    const resolution = this.layerMap.resolve(subject);
     const start = lineOf(file, declaration);
     const end = file.ast.getLineAndCharacterOfPosition(declaration.getEnd()).line + 1;
     const id = this.idOf(declared);
     this.nodes.set(id, {
       id,
-      name: declared.name,
-      kind,
+      name,
+      kind: resolution.layer,
       file: file.path,
       line: start,
       isExternal: false,
       elements: [],
       lineCount: end - start + 1,
       publicMemberCount: countPublicMembers(declaration),
+      placedBy: resolution.placedBy,
     });
   }
 }
 
-/** The id for a saturday-core class, which has no declaring file in the scanned suite. */
+/** The id for an external class, which has no declaring file in the scanned suite. */
 export function classId(name: string): string {
   return `class:${name}`;
 }
@@ -112,6 +132,11 @@ export function classId(name: string): string {
 /** The id for a class the scanned suite declares: scoped to its file, so two files can each declare a class with the same name. */
 export function declaredClassId(filePath: string, name: string): string {
   return `class:${filePath}#${name}`;
+}
+
+/** The id for a fixture entry a `test.extend({...})` call declares, scoped to its file. */
+export function fixtureNodeId(filePath: string, name: string): string {
+  return `fixture:${filePath}#${name}`;
 }
 
 function hasAliasFlag(symbol: ts.Symbol): boolean {

@@ -1,0 +1,388 @@
+{
+  "schemaVersion": 2,
+  "feature": "atlas-presets",
+  "scenarios": [
+    {
+      "criterion": "Atlas reads atlas.config.json from the scanned directory when the file exists.",
+      "name": "Atlas loads the configuration file from the scanned directory",
+      "given": ["The scanned directory contains an atlas.config.json file"],
+      "when": ["Atlas scans the directory"],
+      "then": ["Atlas applies the settings declared in atlas.config.json to the scan"]
+    },
+    {
+      "criterion": "atlas.config.json accepts preset (one preset name) and layers (a list of layer rules), where a rule MAY assign the test layer.",
+      "name": "Atlas accepts a preset name and Layer rules, including a rule that assigns the Test layer",
+      "given": [
+        "atlas.config.json declares one preset name and a list of layers rules",
+        "One of those Layer rules assigns the Test layer to a matching class"
+      ],
+      "when": ["Atlas scans the directory"],
+      "then": [
+        "Atlas accepts the configuration without error",
+        "Atlas places the matching class in the Test layer"
+      ]
+    },
+    {
+      "criterion": "Atlas applies layers rules first, then the preset's own rules, then the default test-path classification; the first matching rule wins.",
+      "name": "Layer rules from atlas.config.json are evaluated before the Preset's own rules and before the default test-path classification",
+      "given": [
+        "atlas.config.json declares a Layer rule matching one class",
+        "The active Preset's own rules would classify that same class differently",
+        "The default test-path classification would also classify that same class differently"
+      ],
+      "when": ["Atlas scans the directory"],
+      "then": [
+        "Atlas places the class in the Layer named by the Layer rule from atlas.config.json, not the Layer the Preset or the default classification would have chosen"
+      ]
+    },
+    {
+      "criterion": "A class matches both a layers rule and a preset rule: the layers rule wins and the detail panel names it.",
+      "name": "The Layer rule from atlas.config.json wins over a matching Preset rule, and the detail panel names it",
+      "given": [
+        "A class matches both a Layer rule declared in atlas.config.json and one of the active Preset's own rules"
+      ],
+      "when": ["Atlas scans the directory"],
+      "then": [
+        "Atlas places the class in the Layer named by the atlas.config.json Layer rule",
+        "The node's detail panel in the Atlas report names that Layer rule as the rule that placed it"
+      ]
+    },
+    {
+      "criterion": "Given atlas.config.json with an unknown key, layer, or preset name, scan MUST exit 2 and name the offending field.",
+      "name": "Scan fails on an unknown config key, Layer name, or Preset name",
+      "given": [
+        "atlas.config.json contains an unknown top-level key, an unknown Layer name, or an unknown Preset name"
+      ],
+      "when": ["Atlas scans the directory"],
+      "then": [
+        "Atlas exits with status code 2",
+        "Atlas's error message names the offending field"
+      ]
+    },
+    {
+      "criterion": "name and path matchers MUST be globs using only * and **, with no regular expression syntax accepted.",
+      "name": "Atlas accepts only glob syntax in name and path Matchers",
+      "given": [
+        "A Layer rule in atlas.config.json uses only * and ** wildcards in its name Matcher or path Matcher"
+      ],
+      "when": ["Atlas scans the directory"],
+      "then": ["Atlas accepts the Matcher and applies it as a glob"]
+    },
+    {
+      "criterion": "name and path matchers MUST be globs using only * and **, with no regular expression syntax accepted.",
+      "name": "Atlas rejects a regular-expression metacharacter in a name or path Matcher",
+      "given": [
+        "A Layer rule's name Matcher or path Matcher in atlas.config.json contains a regular-expression metacharacter such as [, ( or \\"
+      ],
+      "when": ["Atlas loads the configuration"],
+      "then": [
+        "Atlas exits with status code 2 at config-load time",
+        "Atlas's error message names the offending field"
+      ]
+    },
+    {
+      "criterion": "Given a path matcher that is absolute or contains .., scan MUST exit 2.",
+      "name": "Atlas rejects an absolute or path-traversal path Matcher",
+      "given": [
+        "A Layer rule's path Matcher in atlas.config.json is an absolute path or contains a .. segment"
+      ],
+      "when": ["Atlas loads the configuration"],
+      "then": [
+        "Atlas exits with status code 2 before any scanning begins",
+        "Atlas's error message names the offending field"
+      ]
+    },
+    {
+      "criterion": "The CLI accepts --preset <name>, which overrides the preset named in atlas.config.json.",
+      "name": "--preset on the command line overrides the Preset named in atlas.config.json",
+      "given": [
+        "atlas.config.json names one Preset",
+        "The CLI is invoked with --preset naming a different, valid Preset"
+      ],
+      "when": ["Atlas scans the directory"],
+      "then": [
+        "Atlas applies the Preset passed via --preset",
+        "Atlas does not apply the Preset named in atlas.config.json"
+      ]
+    },
+    {
+      "criterion": "saturday-atlas init <dir> writes atlas.config.json with the detected preset and one example layers rule, including a _comment string the schema accepts.",
+      "name": "init writes a starter config naming the detected Preset and one example Layer rule",
+      "given": ["A directory has no atlas.config.json file"],
+      "when": ["The user runs saturday-atlas init <dir>"],
+      "then": [
+        "Atlas writes atlas.config.json to the directory",
+        "The written file names the detected Preset",
+        "The written file includes one example Layer rule",
+        "The written file includes a _comment string that the config schema accepts"
+      ]
+    },
+    {
+      "criterion": "Given an existing atlas.config.json, init MUST exit 2 and leave the file byte-for-byte unchanged.",
+      "name": "init refuses to overwrite an existing config file",
+      "given": ["The target directory already has an atlas.config.json file"],
+      "when": ["The user runs saturday-atlas init <dir>"],
+      "then": [
+        "Atlas exits with status code 2",
+        "The existing atlas.config.json file is byte-for-byte unchanged"
+      ]
+    },
+    {
+      "criterion": "With no config file and no --preset flag, Atlas chooses a preset in this order: saturday when any class extends a Saturday base class; else playwright-fixtures when any file calls test.extend; else page-object when any class name ends in Page; else saturday.",
+      "name": "Atlas detects the saturday Preset when any class extends a Saturday base class",
+      "given": [
+        "No atlas.config.json exists in the scanned directory",
+        "No --preset flag is passed",
+        "At least one class in the suite extends a Saturday base class"
+      ],
+      "when": ["Atlas scans the directory"],
+      "then": ["Atlas selects the saturday Preset"]
+    },
+    {
+      "criterion": "With no config file and no --preset flag, Atlas chooses a preset in this order: saturday when any class extends a Saturday base class; else playwright-fixtures when any file calls test.extend; else page-object when any class name ends in Page; else saturday.",
+      "name": "Atlas detects the playwright-fixtures Preset when no Saturday base class is used but test.extend is called",
+      "given": [
+        "No atlas.config.json exists in the scanned directory",
+        "No --preset flag is passed",
+        "No class in the suite extends a Saturday base class",
+        "At least one file in the suite calls test.extend"
+      ],
+      "when": ["Atlas scans the directory"],
+      "then": ["Atlas selects the playwright-fixtures Preset"]
+    },
+    {
+      "criterion": "With no config file and no --preset flag, Atlas chooses a preset in this order: saturday when any class extends a Saturday base class; else playwright-fixtures when any file calls test.extend; else page-object when any class name ends in Page; else saturday.",
+      "name": "Atlas detects the page-object Preset when neither a Saturday base class nor test.extend is present but *Page classes exist",
+      "given": [
+        "No atlas.config.json exists in the scanned directory",
+        "No --preset flag is passed",
+        "No class in the suite extends a Saturday base class",
+        "No file in the suite calls test.extend",
+        "At least one class name in the suite ends in Page"
+      ],
+      "when": ["Atlas scans the directory"],
+      "then": ["Atlas selects the page-object Preset"]
+    },
+    {
+      "criterion": "preset: page-object (12 classes named *Page)",
+      "name": "Atlas reports page-object as the detected Preset for a suite of 12 classes named *Page",
+      "given": [
+        "No atlas.config.json exists in the scanned directory",
+        "No --preset flag is passed",
+        "The suite contains 12 classes named *Page and no Saturday base classes or test.extend calls"
+      ],
+      "when": ["Atlas scans the directory"],
+      "then": [
+        "Atlas selects the page-object Preset",
+        "Atlas's one-line output reports \"preset: page-object (12 classes named *Page)\""
+      ]
+    },
+    {
+      "criterion": "preset: saturday (default)",
+      "name": "Atlas defaults to the saturday Preset when none of the detection signals are present",
+      "given": [
+        "No atlas.config.json exists in the scanned directory",
+        "No --preset flag is passed",
+        "No class in the suite extends a Saturday base class",
+        "No file in the suite calls test.extend",
+        "No class name in the suite ends in Page"
+      ],
+      "when": ["Atlas scans the directory"],
+      "then": [
+        "Atlas selects the saturday Preset",
+        "Atlas's one-line output reports \"preset: saturday (default)\""
+      ]
+    },
+    {
+      "criterion": "Atlas prints the chosen preset and its reason on one line, and shows the preset name in the report's page header.",
+      "name": "Atlas announces the chosen Preset and the reason it was chosen",
+      "given": [
+        "Atlas has chosen a Preset, whether from detection, from atlas.config.json, or from --preset"
+      ],
+      "when": ["Atlas finishes scanning"],
+      "then": [
+        "Atlas prints the chosen Preset name and the reason it was chosen on a single line",
+        "The Atlas report's page header shows the chosen Preset name"
+      ]
+    },
+    {
+      "criterion": "Atlas judges every dependency between two mapped nodes with the existing Atlas-spec direction rules, regardless of which preset is active.",
+      "name": "Direction rules apply identically to every Dependency between two mapped nodes, regardless of Preset",
+      "given": [
+        "A Dependency connects two nodes that both have an assigned Layer",
+        "Any Preset is active, whether detected, configured, or passed via --preset"
+      ],
+      "when": ["Atlas scans the directory"],
+      "then": [
+        "Atlas judges that Dependency's Verdict using the same Atlas-spec direction rules it uses under every other Preset"
+      ]
+    },
+    {
+      "criterion": "An edge touching an unmapped node MUST receive no verdict and MUST NOT produce a finding.",
+      "name": "A Dependency touching an Unmapped node carries no Verdict and raises no Finding",
+      "given": [
+        "A Dependency connects a mapped node to a node that no Layer rule matched"
+      ],
+      "when": ["Atlas scans the directory"],
+      "then": [
+        "Atlas assigns no Verdict to that Dependency",
+        "Atlas raises no Finding for that Dependency"
+      ]
+    },
+    {
+      "criterion": "Each smell keeps the layers defined in the Atlas spec, except raw-locator-in-page and assertion-in-model, which also apply to the partial layer.",
+      "name": "raw-locator-in-page and assertion-in-model also apply to classes in the Partial layer",
+      "given": [
+        "A class in the Partial layer contains a raw locator or an assertion"
+      ],
+      "when": ["Atlas scans the directory"],
+      "then": [
+        "Atlas raises the raw-locator-in-page Finding, or the assertion-in-model Finding, for that Partial-layer class"
+      ]
+    },
+    {
+      "criterion": "Each smell keeps the layers defined in the Atlas spec, except raw-locator-in-page and assertion-in-model, which also apply to the partial layer.",
+      "name": "Every other Smell keeps the Layers the Atlas spec already defines for it",
+      "given": [
+        "A Smell other than raw-locator-in-page or assertion-in-model would otherwise apply to a class in the Partial layer"
+      ],
+      "when": ["Atlas scans the directory"],
+      "then": [
+        "Atlas does not raise that Finding for the Partial-layer class, matching the Layers already defined in the Atlas spec for that Smell"
+      ]
+    },
+    {
+      "criterion": "test-bypasses-model fires only when the layer map has placed at least one site, flow, or page class.",
+      "name": "test-bypasses-model stays silent when the Layer map has placed no Site, Flow, or Page class",
+      "given": [
+        "The Layer map has placed no Site, Flow, or Page class in the scanned suite"
+      ],
+      "when": ["Atlas scans the directory"],
+      "then": ["Atlas does not raise the test-bypasses-model Finding"]
+    },
+    {
+      "criterion": "test-bypasses-model fires only when the layer map has placed at least one site, flow, or page class.",
+      "name": "test-bypasses-model fires once at least one Site, Flow, or Page class is mapped",
+      "given": [
+        "The Layer map has placed at least one Site, Flow, or Page class in the scanned suite",
+        "A test bypasses the model in a way the existing test-bypasses-model rule already detects"
+      ],
+      "when": ["Atlas scans the directory"],
+      "then": ["Atlas raises the test-bypasses-model Finding"]
+    },
+    {
+      "criterion": "The report shows unmapped nodes in a \"No layer\" column at the right of the existing layer columns.",
+      "name": "The report shows Unmapped nodes in a dedicated No-layer column",
+      "given": ["The scanned suite has one or more Unmapped nodes"],
+      "when": ["Atlas generates the report"],
+      "then": [
+        "The report shows the Unmapped nodes in a \"No layer\" column",
+        "The \"No layer\" column appears to the right of the existing Layer columns"
+      ]
+    },
+    {
+      "criterion": "Atlas adds one info finding, unmapped-classes, carrying the unmapped count and the first 8 unmapped class names.",
+      "name": "Atlas reports one info-level Finding summarizing the Unmapped classes",
+      "given": ["The scanned suite has one or more Unmapped classes"],
+      "when": ["Atlas scans the directory"],
+      "then": [
+        "Atlas adds exactly one info-severity Finding named unmapped-classes",
+        "That Finding carries the total count of Unmapped classes",
+        "That Finding lists the first 8 Unmapped class names"
+      ]
+    },
+    {
+      "criterion": "The node detail panel shows which rule placed a node in its layer.",
+      "name": "The node detail panel names the rule that placed a node in its Layer",
+      "given": ["A node in the Atlas report has been placed in a Layer by some Layer rule"],
+      "when": ["A user opens that node's detail panel in the Atlas report"],
+      "then": ["The detail panel shows which Layer rule placed the node in its Layer"]
+    },
+    {
+      "criterion": "With no config, the saturday preset MUST reproduce today's exact result on fixtures/tangled-suite: 18 green, 1 amber, 4 red edges, and the same findings as before this feature.",
+      "name": "The saturday Preset reproduces today's exact fixtures/tangled-suite result with no config",
+      "given": [
+        "No atlas.config.json exists in fixtures/tangled-suite",
+        "No --preset flag is passed"
+      ],
+      "when": ["Atlas scans fixtures/tangled-suite"],
+      "then": [
+        "Atlas reports 18 green Dependencies, 1 amber Dependency, and 4 red Dependencies",
+        "Atlas reports the same Findings it reported before this feature was added"
+      ]
+    },
+    {
+      "criterion": "With no config, fixtures/page-object-suite/ and fixtures/playwright-fixtures-suite/ MUST each map at least 90% of their classes using the detected preset, and each MUST show its one wrong-direction dependency as red.",
+      "name": "The detected page-object Preset maps at least 90% of fixtures/page-object-suite and shows its one wrong-direction Dependency as red",
+      "given": [
+        "No atlas.config.json exists in fixtures/page-object-suite",
+        "No --preset flag is passed"
+      ],
+      "when": ["Atlas scans fixtures/page-object-suite"],
+      "then": [
+        "Atlas maps at least 90% of the suite's classes using the detected Preset",
+        "Atlas shows the suite's one wrong-direction Dependency as red"
+      ]
+    },
+    {
+      "criterion": "With no config, fixtures/page-object-suite/ and fixtures/playwright-fixtures-suite/ MUST each map at least 90% of their classes using the detected preset, and each MUST show its one wrong-direction dependency as red.",
+      "name": "The detected playwright-fixtures Preset maps at least 90% of fixtures/playwright-fixtures-suite and shows its one wrong-direction Dependency as red",
+      "given": [
+        "No atlas.config.json exists in fixtures/playwright-fixtures-suite",
+        "No --preset flag is passed"
+      ],
+      "when": ["Atlas scans fixtures/playwright-fixtures-suite"],
+      "then": [
+        "Atlas maps at least 90% of the suite's classes using the detected Preset",
+        "Atlas shows the suite's one wrong-direction Dependency as red"
+      ]
+    },
+    {
+      "criterion": "atlas.config.json parsing MUST treat the file as data only: glob matchers limited to * and **, no regular expressions, no absolute or .. paths, no code execution, and no network access.",
+      "name": "Atlas treats atlas.config.json as inert data, never as code",
+      "given": ["atlas.config.json is present in the scanned directory"],
+      "when": ["Atlas parses the configuration"],
+      "then": [
+        "Atlas limits glob Matchers to * and ** syntax",
+        "Atlas accepts no regular-expression syntax",
+        "Atlas rejects any absolute path or any path containing a .. segment",
+        "Atlas executes no code found in the file",
+        "Atlas makes no network access while parsing the file"
+      ]
+    },
+    {
+      "criterion": "Config parsing MUST add less than 100 ms to a scan of apps/ye-olde-magic-shop.",
+      "name": "Parsing atlas.config.json stays within the scan's performance budget",
+      "given": ["apps/ye-olde-magic-shop has an atlas.config.json file"],
+      "when": ["Atlas scans apps/ye-olde-magic-shop"],
+      "then": ["Parsing atlas.config.json adds less than 100 ms to the scan's total time"]
+    },
+    {
+      "criterion": "If a schema-validation dependency is added for atlas.config.json, the pnpm-lock.yaml diff MUST stay limited to the saturday-atlas importer.",
+      "name": "A new schema-validation dependency stays scoped to the saturday-atlas package",
+      "given": ["The implementation adds a schema-validation dependency for atlas.config.json"],
+      "when": ["The dependency is installed and pnpm-lock.yaml is regenerated"],
+      "then": ["The pnpm-lock.yaml diff is limited to the saturday-atlas importer"]
+    }
+  ],
+  "retrieval": {
+    "domainTerms": [
+      "Atlas",
+      "Layer",
+      "Layer map",
+      "Layer rule",
+      "Preset",
+      "Matcher",
+      "Unmapped node",
+      "Dependency",
+      "Edge",
+      "Verdict",
+      "Finding",
+      "Smell",
+      "Site Model"
+    ],
+    "issueRefs": ["atlas-presets"],
+    "linkedAdrs": [],
+    "linkedKis": []
+  }
+}

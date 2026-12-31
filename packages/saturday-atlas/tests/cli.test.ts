@@ -67,6 +67,10 @@ describe('cli main()', () => {
 
   it('exits 1 when --fail-on error matches an error-severity finding', () => {
     writeFileSync(
+      join(dir, 'x.page.ts'),
+      "import { BasePage } from '@orieken/saturday-core';\nexport class XPage extends BasePage {}\n",
+    );
+    writeFileSync(
       join(dir, 'bypass.spec.ts'),
       "test('t', async ({ page }) => { await page.locator('x').click(); });\n",
     );
@@ -89,6 +93,75 @@ describe('cli main()', () => {
     expect(code).toBe(0);
     const atlas = JSON.parse(readFileSync(jsonOut, 'utf8'));
     expect(Object.keys(atlas).sort()).toEqual(['edges', 'findings', 'meta', 'nodes']);
+  });
+
+  it('exits 2 for an unknown --preset value and does not scan', () => {
+    const code = main(['scan', dir, '--out', out, '--preset', 'cypress']);
+    expect(code).toBe(2);
+    expect(existsSync(out)).toBe(false);
+  });
+
+  it('honours --preset to override auto-detection', () => {
+    writeFileSync(join(dir, 'x.page.ts'), 'export class XPage {}\n');
+    const jsonOut = join(dir, 'atlas.json');
+    const code = main(['scan', dir, '--out', out, '--json', jsonOut, '--preset', 'page-object']);
+    expect(code).toBe(0);
+    const atlas = JSON.parse(readFileSync(jsonOut, 'utf8'));
+    expect(atlas.meta.preset).toBe('page-object');
+    expect(atlas.meta.presetReason).toBe('from --preset flag');
+  });
+
+  it('honours --preset to override a preset named in atlas.config.json', () => {
+    writeFileSync(join(dir, 'atlas.config.json'), JSON.stringify({ preset: 'saturday', layers: [] }));
+    const jsonOut = join(dir, 'atlas.json');
+    const code = main(['scan', dir, '--out', out, '--json', jsonOut, '--preset', 'page-object']);
+    expect(code).toBe(0);
+    const atlas = JSON.parse(readFileSync(jsonOut, 'utf8'));
+    expect(atlas.meta.preset).toBe('page-object');
+    expect(atlas.meta.presetReason).toBe('from --preset flag');
+  });
+
+  it('exits 2 and writes no file when atlas.config.json has an unknown key, naming it', () => {
+    writeFileSync(join(dir, 'atlas.config.json'), JSON.stringify({ nonsense: true }));
+    const code = main(['scan', dir, '--out', out]);
+    expect(code).toBe(2);
+    expect(existsSync(out)).toBe(false);
+  });
+});
+
+describe('cli main() init subcommand', () => {
+  let dir: string;
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'atlas-cli-init-'));
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+    vi.restoreAllMocks();
+  });
+
+  it('writes a starter atlas.config.json with the detected preset and one example rule', () => {
+    writeFileSync(join(dir, 'x.page.ts'), 'export class XPage {}\n');
+    const code = main(['init', dir]);
+    expect(code).toBe(0);
+    const configPath = join(dir, 'atlas.config.json');
+    expect(existsSync(configPath)).toBe(true);
+    const config = JSON.parse(readFileSync(configPath, 'utf8'));
+    expect(config.preset).toBe('page-object');
+    expect(config.layers).toEqual([{ name: '*Page', layer: 'page' }]);
+    expect(typeof config._comment).toBe('string');
+  });
+
+  it('exits 2 and leaves an existing atlas.config.json byte-for-byte unchanged', () => {
+    const configPath = join(dir, 'atlas.config.json');
+    const original = '{"preset":"saturday","layers":[]}';
+    writeFileSync(configPath, original);
+    const code = main(['init', dir]);
+    expect(code).toBe(2);
+    expect(readFileSync(configPath, 'utf8')).toBe(original);
   });
 });
 

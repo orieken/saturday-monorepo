@@ -1,5 +1,7 @@
-import { resolve } from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { resolve, join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildAtlas, scanDirectory } from '../src/scan/scanner';
 import { parseSource } from '../src/scan/source-files';
 import { renderAtlasPage } from '../src/report/render';
@@ -172,9 +174,11 @@ describe('buildAtlas on small sources', () => {
     expect(buildAtlas([file], '/suite').findings.map((finding) => finding.rule)).toContain('assertion-in-model');
   });
 
-  it('stops at an extends loop instead of recursing forever', () => {
+  it('stops at an extends loop instead of recursing forever, leaving both classes unmapped', () => {
     const file = parseSource('lib/loop.ts', `class A extends B {}\nclass B extends A {}`);
-    expect(buildAtlas([file], '/suite').nodes).toEqual([]);
+    const nodes = buildAtlas([file], '/suite').nodes;
+    expect(nodes.map((n) => n.name).sort()).toEqual(['A', 'B']);
+    expect(nodes.every((n) => n.kind === 'unmapped')).toBe(true);
   });
 
   it('reports a syntax error to stderr by file path and keeps scanning the rest of the suite', () => {
@@ -188,6 +192,51 @@ describe('buildAtlas on small sources', () => {
   });
 });
 
+describe('smell scope on the Partial layer', () => {
+  it('flags a raw locator in a Partial-layer class extending BasePartial', () => {
+    const file = parseSource(
+      'lib/cart-summary.partial.ts',
+      "import { BasePartial } from '@orieken/saturday-core';\nexport class CartSummaryPartial extends BasePartial {\n  async total() { return this.page.locator('.total').textContent(); }\n}\n",
+    );
+    const atlas = buildAtlas([file], '/suite');
+    expect(atlas.findings.map((f) => f.rule)).toContain('raw-locator-in-page');
+  });
+
+  it('does not flag a raw locator in an Element-layer class, which the Atlas spec never covered', () => {
+    const file = parseSource(
+      'lib/price-tag.element.ts',
+      "import { BaseElement } from '@orieken/saturday-core';\nexport class PriceTagElement extends BaseElement {\n  async read() { return this.page.locator('.price').textContent(); }\n}\n",
+    );
+    const atlas = buildAtlas([file], '/suite');
+    expect(atlas.findings.map((f) => f.rule)).not.toContain('raw-locator-in-page');
+  });
+
+  it('does not flag an oversized Partial-layer class as god-page, which stays page-only', () => {
+    const members = Array.from({ length: 20 }, (_, i) => `  method${i}() {}`).join('\n');
+    const file = parseSource(
+      'lib/big.partial.ts',
+      `import { BasePartial } from '@orieken/saturday-core';\nexport class BigPartial extends BasePartial {\n${members}\n}\n`,
+    );
+    const atlas = buildAtlas([file], '/suite');
+    expect(atlas.findings.map((f) => f.rule)).not.toContain('god-page');
+  });
+});
+
+describe('test-bypasses-model gating on whether any model class is mapped', () => {
+  it('stays silent when the suite has no mapped Site, Flow or Page class', () => {
+    const test = parseSource('tests/raw.spec.ts', "test('t', async ({ page }) => { await page.locator('.x').click(); });");
+    const atlas = buildAtlas([test], '/suite');
+    expect(atlas.findings.map((f) => f.rule)).not.toContain('test-bypasses-model');
+  });
+
+  it('fires once at least one Page class is mapped elsewhere in the suite', () => {
+    const page = parseSource('lib/x.page.ts', "import { BasePage } from '@orieken/saturday-core';\nexport class XPage extends BasePage {}\n");
+    const test = parseSource('tests/raw.spec.ts', "test('t', async ({ page }) => { await page.locator('.x').click(); });");
+    const atlas = buildAtlas([page, test], '/suite');
+    expect(atlas.findings.map((f) => f.rule)).toContain('test-bypasses-model');
+  });
+});
+
 describe('scanDirectory performance budget', () => {
   it('scans apps/ye-olde-magic-shop in under 5 seconds', () => {
     const appRoot = resolve(__dirname, '../../../apps/ye-olde-magic-shop');
@@ -196,5 +245,90 @@ describe('scanDirectory performance budget', () => {
     const elapsedMs = performance.now() - start;
     expect(atlas.nodes.length).toBeGreaterThan(0);
     expect(elapsedMs).toBeLessThan(5000);
+  });
+});
+
+describe('atlas.config.json parsing overhead', () => {
+  let dir: string;
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'atlas-perf-'));
+    cpSync(resolve(__dirname, '../../../apps/ye-olde-magic-shop'), dir, { recursive: true });
+  });
+
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+  it('adds under 100ms to a scan of apps/ye-olde-magic-shop', () => {
+    const withoutConfigStart = performance.now();
+    scanDirectory(dir);
+    const withoutConfigMs = performance.now() - withoutConfigStart;
+
+    writeFileSync(join(dir, 'atlas.config.json'), JSON.stringify({
+      preset: 'saturday',
+      layers: [{ name: '*Page', layer: 'page' }],
+    }));
+    const withConfigStart = performance.now();
+    scanDirectory(dir);
+    const withConfigMs = performance.now() - withConfigStart;
+
+    expect(withConfigMs - withoutConfigMs).toBeLessThan(100);
+  });
+});
+
+describe('framework presets on the fixture suites', () => {
+  function mappedRatio(nodes: { kind: string }[]): number {
+    const modelNodes = nodes.filter((node) => node.kind !== 'test');
+    const mapped = modelNodes.filter((node) => node.kind !== 'unmapped');
+    return mapped.length / modelNodes.length;
+  }
+
+  it('maps at least 90% of fixtures/page-object-suite with the detected preset and no config, with its one wrong-direction edge red', () => {
+    const atlas = scanDirectory(resolve(__dirname, '../fixtures/page-object-suite'));
+    expect(atlas.meta.preset).toBe('page-object');
+    expect(mappedRatio(atlas.nodes)).toBeGreaterThanOrEqual(0.9);
+    const wrongEdges = atlas.edges.filter((edge) => edge.verdict === 'wrong');
+    expect(wrongEdges).toHaveLength(1);
+    expect(wrongEdges[0].from).toContain('CartSummaryComponent');
+    expect(wrongEdges[0].to).toContain('CartPage');
+  });
+
+  it('maps at least 90% of fixtures/playwright-fixtures-suite with the detected preset and no config, with its one wrong-direction edge red', () => {
+    const atlas = scanDirectory(resolve(__dirname, '../fixtures/playwright-fixtures-suite'));
+    expect(atlas.meta.preset).toBe('playwright-fixtures');
+    expect(mappedRatio(atlas.nodes)).toBeGreaterThanOrEqual(0.9);
+    const wrongEdges = atlas.edges.filter((edge) => edge.verdict === 'wrong');
+    expect(wrongEdges).toHaveLength(1);
+    expect(wrongEdges[0].from).toContain('TotalsComponent');
+    expect(wrongEdges[0].to).toContain('CheckoutPage');
+    expect(atlas.nodes.some((node) => node.kind === 'site' && node.name === 'shop')).toBe(true);
+  });
+});
+
+describe('unmapped nodes', () => {
+  it('adds every declared class as a node, mapped or unmapped, and never silently drops one', () => {
+    const file = parseSource('lib/util.ts', 'export class Logger {}\nexport class Cache {}');
+    const atlas = buildAtlas([file], '/suite');
+    expect(atlas.nodes.map((n) => n.name).sort()).toEqual(['Cache', 'Logger']);
+    expect(atlas.nodes.every((n) => n.kind === 'unmapped')).toBe(true);
+  });
+
+  it('gives an edge touching an unmapped node no verdict, and reports the unmapped-classes finding with its count and names', () => {
+    const page = parseSource('lib/x.page.ts', "import { BasePage } from '@orieken/saturday-core';\nexport class XPage extends BasePage {}\n");
+    const util = parseSource('lib/util.ts', 'export class Logger { constructor(private page: XPage) {} }');
+    const atlas = buildAtlas([page, util], '/suite');
+    expect(atlas.edges).toEqual([]);
+    const finding = atlas.findings.find((f) => f.rule === 'unmapped-classes');
+    expect(finding).toBeDefined();
+    expect(finding!.message).toContain('1 class(es) have no layer: Logger.');
+    expect(finding!.severity).toBe('info');
+  });
+
+  it('caps the unmapped-classes finding at the first 8 names', () => {
+    const files = Array.from({ length: 10 }, (_, i) => parseSource(`lib/u${i}.ts`, `export class Unmapped${i} {}`));
+    const atlas = buildAtlas(files, '/suite');
+    const finding = atlas.findings.find((f) => f.rule === 'unmapped-classes')!;
+    expect(finding.nodeIds).toHaveLength(10);
+    expect(finding.message).not.toContain('Unmapped8');
+    expect(finding.message).not.toContain('Unmapped9');
   });
 });

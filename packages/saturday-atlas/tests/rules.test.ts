@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AtlasNode, NodeKind } from '../src/domain/model';
-import { buildEdges, godPageFindings, judgeDirection, stronglyConnected, unusedPageFindings } from '../src/domain/rules';
+import { buildEdges, godPageFindings, judgeDirection, stronglyConnected, unmappedClassFindings, unusedPageFindings } from '../src/domain/rules';
 
 function node(id: string, kind: NodeKind, extra: Partial<AtlasNode> = {}): AtlasNode {
   return { id, name: id, kind, file: `${id}.ts`, line: 1, isExternal: false, elements: [], lineCount: 10, publicMemberCount: 1, ...extra };
@@ -45,6 +45,33 @@ describe('buildEdges', () => {
       { from: 'A', to: 'missing', file: 'A.ts', line: 1, via: 'reference' },
     ], nodes);
     expect(edges).toEqual([]);
+  });
+
+  it('gives an edge touching an unmapped node no verdict at all', () => {
+    const mixed = new Map([node('A', 'page'), node('U', 'unmapped')].map((n) => [n.id, n]));
+    const edges = buildEdges([
+      { from: 'A', to: 'U', file: 'A.ts', line: 1, via: 'reference' },
+      { from: 'U', to: 'A', file: 'U.ts', line: 1, via: 'reference' },
+    ], mixed);
+    expect(edges).toEqual([]);
+  });
+});
+
+describe('unmappedClassFindings', () => {
+  it('reports no finding when nothing is unmapped', () => {
+    const nodes = new Map([node('A', 'page')].map((n) => [n.id, n]));
+    expect(unmappedClassFindings(nodes)).toEqual([]);
+  });
+
+  it('reports the count and names, capped at the first 8', () => {
+    const unmappedNodes = Array.from({ length: 9 }, (_, i) => node(`U${i}`, 'unmapped', { name: `Unmapped${i}` }));
+    const nodes = new Map(unmappedNodes.map((n) => [n.id, n]));
+    const findings = unmappedClassFindings(nodes);
+    expect(findings).toHaveLength(1);
+    expect(findings[0].severity).toBe('info');
+    expect(findings[0].nodeIds).toHaveLength(9);
+    expect(findings[0].message).toContain('9 class(es) have no layer');
+    expect(findings[0].message).not.toContain('Unmapped8');
   });
 });
 
