@@ -1,6 +1,6 @@
 ---
 type: feature
-status: draft
+status: ready
 created: 2026-12-30
 requested-by: oscar
 depends-on: [saturday-atlas, saturday-atlas-presets]
@@ -107,7 +107,11 @@ can name the top three changes for the magic shop suite from the review panel al
 - New dependency `@anthropic-ai/sdk`. Check that the `pnpm-lock.yaml` diff stays limited to the atlas importer.
 - No migrations.
 
+## Decisions
+
+- A second provider waits for demand. The `ReviewProvider` interface keeps that change to one adapter.
+  (Recommended default, 2026-12-31; confirm or change before the order runs.)
+
 ## Open Questions
 
-- Target date for the hypothesis.
-- Should a second provider follow soon, or wait for demand?
+- Target date for the hypothesis. It does not block delivery.
