@@ -77,7 +77,7 @@ test_workflow_triggers_on_push_and_pull_request_to_main() {
 
 test_playwright_browsers_install_before_any_atlas_test_step() {
   local install_line test_line page_line
-  install_line="$(line_of 'pnpm exec playwright install --with-deps chromium')"
+  install_line="$(line_of 'pnpm --filter @orieken/saturday-atlas exec playwright install --with-deps chromium')"
   test_line="$(line_of_regex 'pnpm --filter @orieken/saturday-atlas run test$')"
   page_line="$(line_of_regex 'pnpm --filter @orieken/saturday-atlas run test:page$')"
   assert_true "Install Playwright browsers step exists" "$([[ -n "$install_line" ]] && echo true || echo false)"
