@@ -1,0 +1,496 @@
+{
+  "schemaVersion": 10,
+  "planName": "deliver-feature",
+  "createdBy": "executor",
+  "featureName": "atlas-ci",
+  "specPath": ".claude/factory/claims/atlas-ci.md",
+  "specSha256": "1301e35326809218b1080c56517df22be25245781ab9d3bbf605738303e0651c",
+  "provider": "claude",
+  "startedAt": "2026-12-31T06:12:45.879627Z",
+  "startCommit": "e495546675df812e24291531bf840def10fb12ee",
+  "diffLines": {
+    "confirm-design": 6049,
+    "confirm-security": 6049,
+    "confirm-ship": 6049
+  },
+  "reviewedDigest": "cb95f650e8be5da5cc82f1bef3d1360296886bbaaf7d789f637c4b2cee23609f",
+  "stages": {
+    "acceptance-scenarios": {
+      "status": "COMPLETED",
+      "startedAt": "2026-12-31T06:21:30.400319Z",
+      "finishedAt": "2026-12-31T06:22:15.775169Z",
+      "artifactPath": ".claude/feature-workspace/atlas-ci/state/acceptance-scenarios.json",
+      "artifactSha256": "f422deeecf62499335045ab84c999cc9c07a647593657f964d6e733af3328990",
+      "sequence": 10,
+      "iteration": 1,
+      "stateKind": "scenarios",
+      "agent": "qa-engineer",
+      "viewPath": ".claude/feature-workspace/atlas-ci/acceptance-scenarios.md",
+      "usage": {
+        "inputTokens": 4,
+        "outputTokens": 4557,
+        "cacheReadTokens": 100038,
+        "cacheCreationTokens": 60744,
+        "costUsd": 0.3093688
+      }
+    },
+    "accessibility-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2026-12-31T06:19:45.147802Z",
+      "sequence": 6,
+      "skipReason": "the analysis declares no UI surface",
+      "iteration": 1
+    },
+    "analyst": {
+      "status": "COMPLETED",
+      "startedAt": "2026-12-31T06:15:20.981865Z",
+      "finishedAt": "2026-12-31T06:19:45.096656Z",
+      "artifactPath": ".claude/feature-workspace/atlas-ci/state/analyst.json",
+      "artifactSha256": "83e31044bc5baa3050d41711267e8ffb74c9e2547a01d075e91e2e3fcf8f1615",
+      "sequence": 2,
+      "iteration": 1,
+      "stateKind": "analysis",
+      "agent": "analyst",
+      "viewPath": ".claude/feature-workspace/atlas-ci/analysis.md",
+      "usage": {
+        "inputTokens": 26,
+        "outputTokens": 25565,
+        "cacheReadTokens": 1183689,
+        "cacheCreationTokens": 101482,
+        "costUsd": 0.899155
+      }
+    },
+    "architect": {
+      "status": "COMPLETED",
+      "startedAt": "2026-12-31T06:19:45.148412Z",
+      "finishedAt": "2026-12-31T06:21:30.3994Z",
+      "artifactPath": ".claude/feature-workspace/atlas-ci/state/architect.json",
+      "artifactSha256": "e34f97603193f08e6d49aa324384fa37700e77628de7ed88dc4be482b121c865",
+      "sequence": 9,
+      "iteration": 1,
+      "stateKind": "architecture",
+      "agent": "architect",
+      "viewPath": ".claude/feature-workspace/atlas-ci/architecture-notes.md",
+      "usage": {
+        "inputTokens": 12,
+        "outputTokens": 9735,
+        "cacheReadTokens": 472717,
+        "cacheCreationTokens": 73985,
+        "costUsd": 0.4890909000000001
+      }
+    },
+    "code-reviewer": {
+      "status": "COMPLETED",
+      "startedAt": "2026-12-31T06:35:47.133975Z",
+      "finishedAt": "2026-12-31T06:37:08.711933Z",
+      "artifactPath": ".claude/feature-workspace/atlas-ci/state/code-reviewer.json",
+      "artifactSha256": "6a265dd17edc64fbf61c0193bfdfc19d823e85d35945cf12c6b2e4dbbaca45f0",
+      "sequence": 12,
+      "iteration": 1,
+      "stateKind": "review",
+      "agent": "code-reviewer",
+      "viewPath": ".claude/feature-workspace/atlas-ci/code-review-report.md",
+      "usage": {
+        "inputTokens": 18,
+        "outputTokens": 6950,
+        "cacheReadTokens": 763655,
+        "cacheCreationTokens": 82745,
+        "costUsd": 0.5539647000000001
+      }
+    },
+    "context-engineer": {
+      "status": "COMPLETED",
+      "startedAt": "2026-12-31T06:12:45.886299Z",
+      "finishedAt": "2026-12-31T06:15:20.981135Z",
+      "artifactPath": ".claude/feature-workspace/atlas-ci/state/context-engineer.json",
+      "artifactSha256": "4ab0a4563801f3908423f52d6f4086fc40a7d3989a8027c3d350f388a5d0f303",
+      "sequence": 1,
+      "iteration": 1,
+      "stateKind": "context",
+      "agent": "context-engineer",
+      "viewPath": ".claude/feature-workspace/atlas-ci/context-manifest.md",
+      "usage": {
+        "inputTokens": 36,
+        "outputTokens": 13867,
+        "cacheReadTokens": 1629130,
+        "cacheCreationTokens": 113194,
+        "costUsd": 0.9180878000000001
+      }
+    },
+    "data-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2026-12-31T06:19:45.147621Z",
+      "sequence": 5,
+      "skipReason": "no data-model change to sequence",
+      "iteration": 1
+    },
+    "developer": {
+      "status": "COMPLETED",
+      "startedAt": "2026-12-31T06:32:05.978309Z",
+      "finishedAt": "2026-12-31T06:35:47.133277Z",
+      "artifactPath": ".claude/feature-workspace/atlas-ci/state/developer.json",
+      "artifactSha256": "431a9c8eaed5b7d1de620c50c62aed28f2b910e0612b9533db8416f386f82817",
+      "gate": "confirm-design",
+      "sequence": 11,
+      "iteration": 1,
+      "stateKind": "implementation",
+      "agent": "developer",
+      "viewPath": ".claude/feature-workspace/atlas-ci/implementation-notes.md",
+      "usage": {
+        "inputTokens": 54,
+        "outputTokens": 19103,
+        "cacheReadTokens": 2789253,
+        "cacheCreationTokens": 101749,
+        "costUsd": 1.1566807000000001
+      }
+    },
+    "devops-engineer": {
+      "status": "COMPLETED",
+      "startedAt": "2026-12-31T07:01:06.418349Z",
+      "finishedAt": "2026-12-31T07:09:09.8439Z",
+      "artifactPath": ".claude/feature-workspace/atlas-ci/devops-engineer.md",
+      "artifactSha256": "eaa1b700772cc7794c8fe2a9bd3bb9401ff2455727b9026e8aac086e07a09843",
+      "gate": "confirm-ship",
+      "sequence": 17,
+      "editedAfterReview": true,
+      "iteration": 1,
+      "agent": "devops-engineer",
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 43,
+        "cacheReadTokens": 107185,
+        "cacheCreationTokens": 2482,
+        "costUsd": 0.7622375
+      }
+    },
+    "performance-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2026-12-31T06:19:45.14743Z",
+      "sequence": 4,
+      "skipReason": "no performance requirement carries a threshold with a number and a unit",
+      "iteration": 1
+    },
+    "pre-ship-checks": {
+      "status": "COMPLETED",
+      "startedAt": "2026-12-31T06:46:41.640098Z",
+      "finishedAt": "2026-12-31T06:54:22.228934Z",
+      "artifactPath": ".claude/feature-workspace/atlas-ci/pre-ship-checks.md",
+      "artifactSha256": "f68f5caa2600540a4f6467d7f66a8fe0cf5e4a6aca5f5720ae6fe8f9d13cc466",
+      "sequence": 16,
+      "iteration": 1,
+      "agent": "pre-ship-checks"
+    },
+    "qa-engineer": {
+      "status": "COMPLETED",
+      "startedAt": "2026-12-31T06:41:04.074007Z",
+      "finishedAt": "2026-12-31T06:45:18.754096Z",
+      "artifactPath": ".claude/feature-workspace/atlas-ci/state/qa-engineer.json",
+      "artifactSha256": "1336a3e356f0ac000323c8b2faca0723d553dba4cc742b24e90b7fa1cc931271",
+      "gate": "confirm-security",
+      "sequence": 14,
+      "editedAfterReview": true,
+      "iteration": 1,
+      "stateKind": "qa",
+      "agent": "qa-engineer",
+      "viewPath": ".claude/feature-workspace/atlas-ci/qa-report.md",
+      "usage": {
+        "inputTokens": 48,
+        "outputTokens": 21736,
+        "cacheReadTokens": 2476386,
+        "cacheCreationTokens": 106516,
+        "costUsd": 1.1399118000000001
+      }
+    },
+    "router": {
+      "status": "COMPLETED",
+      "startedAt": "2026-12-31T06:19:45.097025Z",
+      "finishedAt": "2026-12-31T06:19:45.14709Z",
+      "artifactPath": ".claude/feature-workspace/atlas-ci/state/router.json",
+      "artifactSha256": "95da1cc6cd3f92bfe4694c84c7f13b1bb3bb3ccc11550d501e5421940f230d8d",
+      "sequence": 3,
+      "iteration": 1,
+      "stateKind": "route",
+      "agent": "router",
+      "viewPath": ".claude/feature-workspace/atlas-ci/route.md"
+    },
+    "security-reviewer": {
+      "status": "COMPLETED",
+      "startedAt": "2026-12-31T06:37:08.712944Z",
+      "finishedAt": "2026-12-31T06:40:01.020148Z",
+      "artifactPath": ".claude/feature-workspace/atlas-ci/state/security-reviewer.json",
+      "artifactSha256": "29efd9644259ee2bda0c6f23022e98d96de602317febdd1d0f4168e220bf3ac4",
+      "sequence": 13,
+      "iteration": 1,
+      "stateKind": "security",
+      "agent": "security-reviewer",
+      "viewPath": ".claude/feature-workspace/atlas-ci/security-report.md",
+      "usage": {
+        "inputTokens": 26,
+        "outputTokens": 14075,
+        "cacheReadTokens": 1169358,
+        "cacheCreationTokens": 93711,
+        "costUsd": 0.7502270000000001
+      }
+    },
+    "sre-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2026-12-31T06:19:45.148142Z",
+      "sequence": 8,
+      "skipReason": "the analysis declares no served runtime surface, so no availability or latency SLI applies",
+      "iteration": 1
+    },
+    "tech-writer": {
+      "status": "COMPLETED",
+      "startedAt": "2026-12-31T06:45:18.754685Z",
+      "finishedAt": "2026-12-31T06:46:41.63921Z",
+      "artifactPath": ".claude/feature-workspace/atlas-ci/tech-writer.md",
+      "artifactSha256": "3cbee8f8f52b90fbeab82f66d0f77e9b8078b5f06d63d4a2d1e0d85da2135bb6",
+      "sequence": 15,
+      "editedAfterReview": true,
+      "iteration": 1,
+      "agent": "tech-writer",
+      "usage": {
+        "inputTokens": 30,
+        "outputTokens": 7391,
+        "cacheReadTokens": 1330606,
+        "cacheCreationTokens": 83053,
+        "costUsd": 0.6726433
+      }
+    },
+    "visual-qa-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2026-12-31T06:19:45.147962Z",
+      "sequence": 7,
+      "skipReason": "the analysis declares no UI surface, so there is nothing to look at",
+      "iteration": 1
+    }
+  },
+  "approvals": {
+    "confirm-design": {
+      "approvedAt": "2026-12-31T06:32:05.951516Z",
+      "method": "flag",
+      "approver": "oscarrieken",
+      "artifactDigests": {
+        "acceptance-scenarios": "f422deeecf62499335045ab84c999cc9c07a647593657f964d6e733af3328990",
+        "analyst": "83e31044bc5baa3050d41711267e8ffb74c9e2547a01d075e91e2e3fcf8f1615",
+        "architect": "e34f97603193f08e6d49aa324384fa37700e77628de7ed88dc4be482b121c865",
+        "context-engineer": "4ab0a4563801f3908423f52d6f4086fc40a7d3989a8027c3d350f388a5d0f303",
+        "router": "95da1cc6cd3f92bfe4694c84c7f13b1bb3bb3ccc11550d501e5421940f230d8d"
+      }
+    },
+    "confirm-security": {
+      "approvedAt": "2026-12-31T06:41:04.020645Z",
+      "method": "flag",
+      "approver": "oscarrieken",
+      "artifactDigests": {
+        "acceptance-scenarios": "f422deeecf62499335045ab84c999cc9c07a647593657f964d6e733af3328990",
+        "analyst": "83e31044bc5baa3050d41711267e8ffb74c9e2547a01d075e91e2e3fcf8f1615",
+        "architect": "e34f97603193f08e6d49aa324384fa37700e77628de7ed88dc4be482b121c865",
+        "code-reviewer": "6a265dd17edc64fbf61c0193bfdfc19d823e85d35945cf12c6b2e4dbbaca45f0",
+        "context-engineer": "4ab0a4563801f3908423f52d6f4086fc40a7d3989a8027c3d350f388a5d0f303",
+        "developer": "431a9c8eaed5b7d1de620c50c62aed28f2b910e0612b9533db8416f386f82817",
+        "router": "95da1cc6cd3f92bfe4694c84c7f13b1bb3bb3ccc11550d501e5421940f230d8d",
+        "security-reviewer": "29efd9644259ee2bda0c6f23022e98d96de602317febdd1d0f4168e220bf3ac4"
+      }
+    },
+    "confirm-ship": {
+      "approvedAt": "2026-12-31T07:01:06.33208Z",
+      "method": "flag",
+      "approver": "oscarrieken",
+      "artifactDigests": {
+        "acceptance-scenarios": "f422deeecf62499335045ab84c999cc9c07a647593657f964d6e733af3328990",
+        "analyst": "83e31044bc5baa3050d41711267e8ffb74c9e2547a01d075e91e2e3fcf8f1615",
+        "architect": "e34f97603193f08e6d49aa324384fa37700e77628de7ed88dc4be482b121c865",
+        "code-reviewer": "6a265dd17edc64fbf61c0193bfdfc19d823e85d35945cf12c6b2e4dbbaca45f0",
+        "context-engineer": "4ab0a4563801f3908423f52d6f4086fc40a7d3989a8027c3d350f388a5d0f303",
+        "developer": "431a9c8eaed5b7d1de620c50c62aed28f2b910e0612b9533db8416f386f82817",
+        "pre-ship-checks": "f68f5caa2600540a4f6467d7f66a8fe0cf5e4a6aca5f5720ae6fe8f9d13cc466",
+        "qa-engineer": "1336a3e356f0ac000323c8b2faca0723d553dba4cc742b24e90b7fa1cc931271",
+        "router": "95da1cc6cd3f92bfe4694c84c7f13b1bb3bb3ccc11550d501e5421940f230d8d",
+        "security-reviewer": "29efd9644259ee2bda0c6f23022e98d96de602317febdd1d0f4168e220bf3ac4",
+        "tech-writer": "3cbee8f8f52b90fbeab82f66d0f77e9b8078b5f06d63d4a2d1e0d85da2135bb6"
+      }
+    }
+  },
+  "baselines": {
+    "confirm-design": {
+      "at": "2026-12-31T06:32:05.952677Z",
+      "reason": "APPROVED",
+      "artifacts": {
+        "acceptance-scenarios": {
+          "stage": "acceptance-scenarios",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-design/acceptance-scenarios.md",
+          "sha256": "a3b7f57c39eb918b70b66654406f2a3bcd350551fb26f95b77cee9a2446dca56",
+          "at": "2026-12-31T06:32:05.95325Z"
+        },
+        "analyst": {
+          "stage": "analyst",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-design/analyst.md",
+          "sha256": "89d0f665b5c84df8354212e4d8df1bfdae8c822e2ce3ecee4632b6feae470832",
+          "at": "2026-12-31T06:32:05.952959Z"
+        },
+        "architect": {
+          "stage": "architect",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-design/architect.md",
+          "sha256": "1f30915029eedbacd4987f4c8d7e7878aaa1cec82df6f6364a94af9e9905118c",
+          "at": "2026-12-31T06:32:05.953065Z"
+        },
+        "context-engineer": {
+          "stage": "context-engineer",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-design/context-engineer.md",
+          "sha256": "5133c56c2b6903cb86fc5bcf22932ff3712a90c0109560c9506d60af881dce8e",
+          "at": "2026-12-31T06:32:05.953356Z"
+        },
+        "router": {
+          "stage": "router",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-design/router.md",
+          "sha256": "265f1a0232f7ef20e22db3c4c7e737139f28337fb5107d3639474cbb3cee1f73",
+          "at": "2026-12-31T06:32:05.953157Z"
+        }
+      }
+    },
+    "confirm-security": {
+      "at": "2026-12-31T06:41:04.022131Z",
+      "reason": "APPROVED",
+      "artifacts": {
+        "acceptance-scenarios": {
+          "stage": "acceptance-scenarios",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-security/acceptance-scenarios.md",
+          "sha256": "a3b7f57c39eb918b70b66654406f2a3bcd350551fb26f95b77cee9a2446dca56",
+          "at": "2026-12-31T06:41:04.02243Z"
+        },
+        "analyst": {
+          "stage": "analyst",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-security/analyst.md",
+          "sha256": "89d0f665b5c84df8354212e4d8df1bfdae8c822e2ce3ecee4632b6feae470832",
+          "at": "2026-12-31T06:41:04.022925Z"
+        },
+        "architect": {
+          "stage": "architect",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-security/architect.md",
+          "sha256": "1f30915029eedbacd4987f4c8d7e7878aaa1cec82df6f6364a94af9e9905118c",
+          "at": "2026-12-31T06:41:04.022526Z"
+        },
+        "code-reviewer": {
+          "stage": "code-reviewer",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-security/code-reviewer.md",
+          "sha256": "01d5db9834b8f4c2c4b0a00a8820b22afa91c4effcfd66a49eeb828afdd9e382",
+          "at": "2026-12-31T06:41:04.022605Z"
+        },
+        "context-engineer": {
+          "stage": "context-engineer",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-security/context-engineer.md",
+          "sha256": "5133c56c2b6903cb86fc5bcf22932ff3712a90c0109560c9506d60af881dce8e",
+          "at": "2026-12-31T06:41:04.023014Z"
+        },
+        "developer": {
+          "stage": "developer",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-security/developer.md",
+          "sha256": "ac197005495d53a4be029eeb965672d7f8c6509148d2b86c1450396e801fd2ae",
+          "at": "2026-12-31T06:41:04.022303Z"
+        },
+        "router": {
+          "stage": "router",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-security/router.md",
+          "sha256": "265f1a0232f7ef20e22db3c4c7e737139f28337fb5107d3639474cbb3cee1f73",
+          "at": "2026-12-31T06:41:04.022677Z"
+        },
+        "security-reviewer": {
+          "stage": "security-reviewer",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-security/security-reviewer.md",
+          "sha256": "26c56954a6f1af4729feebad8a4a325853250b5b63219f743fefc787045b89e2",
+          "at": "2026-12-31T06:41:04.022773Z"
+        }
+      }
+    },
+    "confirm-ship": {
+      "at": "2026-12-31T07:01:06.333409Z",
+      "reason": "APPROVED",
+      "artifacts": {
+        "acceptance-scenarios": {
+          "stage": "acceptance-scenarios",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-ship/acceptance-scenarios.md",
+          "sha256": "a3b7f57c39eb918b70b66654406f2a3bcd350551fb26f95b77cee9a2446dca56",
+          "at": "2026-12-31T07:01:06.333935Z"
+        },
+        "analyst": {
+          "stage": "analyst",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-ship/analyst.md",
+          "sha256": "89d0f665b5c84df8354212e4d8df1bfdae8c822e2ce3ecee4632b6feae470832",
+          "at": "2026-12-31T07:01:06.334529Z"
+        },
+        "architect": {
+          "stage": "architect",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-ship/architect.md",
+          "sha256": "1f30915029eedbacd4987f4c8d7e7878aaa1cec82df6f6364a94af9e9905118c",
+          "at": "2026-12-31T07:01:06.334221Z"
+        },
+        "code-reviewer": {
+          "stage": "code-reviewer",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-ship/code-reviewer.md",
+          "sha256": "01d5db9834b8f4c2c4b0a00a8820b22afa91c4effcfd66a49eeb828afdd9e382",
+          "at": "2026-12-31T07:01:06.334011Z"
+        },
+        "context-engineer": {
+          "stage": "context-engineer",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-ship/context-engineer.md",
+          "sha256": "5133c56c2b6903cb86fc5bcf22932ff3712a90c0109560c9506d60af881dce8e",
+          "at": "2026-12-31T07:01:06.333837Z"
+        },
+        "developer": {
+          "stage": "developer",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-ship/developer.md",
+          "sha256": "ac197005495d53a4be029eeb965672d7f8c6509148d2b86c1450396e801fd2ae",
+          "at": "2026-12-31T07:01:06.33462Z"
+        },
+        "pre-ship-checks": {
+          "stage": "pre-ship-checks",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-ship/pre-ship-checks.md",
+          "sha256": "f68f5caa2600540a4f6467d7f66a8fe0cf5e4a6aca5f5720ae6fe8f9d13cc466",
+          "at": "2026-12-31T07:01:06.333621Z"
+        },
+        "qa-engineer": {
+          "stage": "qa-engineer",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-ship/qa-engineer.md",
+          "sha256": "14ca916938e29d0adfb5a99fe97c07280ffdfc705fcc294f9d7320a4ff842a22",
+          "at": "2026-12-31T07:01:06.334377Z"
+        },
+        "router": {
+          "stage": "router",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-ship/router.md",
+          "sha256": "265f1a0232f7ef20e22db3c4c7e737139f28337fb5107d3639474cbb3cee1f73",
+          "at": "2026-12-31T07:01:06.334297Z"
+        },
+        "security-reviewer": {
+          "stage": "security-reviewer",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-ship/security-reviewer.md",
+          "sha256": "26c56954a6f1af4729feebad8a4a325853250b5b63219f743fefc787045b89e2",
+          "at": "2026-12-31T07:01:06.333742Z"
+        },
+        "tech-writer": {
+          "stage": "tech-writer",
+          "path": ".claude/feature-workspace/atlas-ci/.approved/confirm-ship/tech-writer.md",
+          "sha256": "3cbee8f8f52b90fbeab82f66d0f77e9b8078b5f06d63d4a2d1e0d85da2135bb6",
+          "at": "2026-12-31T07:01:06.334102Z"
+        }
+      }
+    }
+  },
+  "spend": {
+    "inputTokens": 256,
+    "outputTokens": 123022,
+    "cacheReadTokens": 12022017,
+    "cacheCreationTokens": 819661,
+    "costUsd": 7.651367500000001
+  },
+  "budget": {
+    "maxUsd": 40,
+    "maxHours": 2
+  },
+  "updatedAt": "2026-12-31T07:09:09.843939Z"
+}

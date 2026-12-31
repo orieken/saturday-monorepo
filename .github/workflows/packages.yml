@@ -6,12 +6,15 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
+
       - uses: pnpm/action-setup@v3
         with:
           version: 9
@@ -23,6 +26,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium
 
       - name: Build Packages
         run: |
@@ -50,6 +56,22 @@ jobs:
           pnpm --filter @orieken/saturday-playwright-heatmap run test
           pnpm --filter @orieken/saturday-cucumber-starter run test
           pnpm --filter @orieken/saturday-playwright-test-starter run test
+          pnpm --filter @orieken/saturday-atlas run test
+
+      - name: Test saturday-atlas page
+        run: pnpm --filter @orieken/saturday-atlas run test:page
+
+      - name: Scan ye-olde-magic-shop with Saturday Atlas
+        run: pnpm --filter @orieken/saturday-atlas run atlas scan ../../apps/ye-olde-magic-shop --out atlas.html --json atlas.json
+
+      - name: Upload Saturday Atlas artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: saturday-atlas-ye-olde-magic-shop
+          path: |
+            packages/saturday-atlas/atlas.html
+            packages/saturday-atlas/atlas.json
+          retention-days: 14
 
   publish:
     needs: build-and-test
