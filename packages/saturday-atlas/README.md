@@ -64,3 +64,26 @@ links to that page.
 | `hard-wait` | warning | `waitForTimeout(` or `setTimeout(`. |
 | `god-page` | warning | A page over 20 public members or 200 lines. |
 | `unused-page` | info | A registered page that no test or flow reaches. |
+
+## Testing the generated page
+
+Two test commands cover different things:
+
+- `pnpm --filter @orieken/saturday-atlas run test` runs the Vitest suite against the scanner and
+  renderer source.
+- `pnpm --filter @orieken/saturday-atlas run test:page` runs a Playwright suite
+  (`tests/page.spec.ts`) against the real HTML page. It scans `fixtures/tangled-suite`, renders
+  the atlas, opens the file from disk, and checks the page the way a user sees it: node and edge
+  rendering per layer, edge colour and animation for each verdict, reduced-motion handling,
+  click-to-dim, finding selection, the "Problems only" filter, and that a selector or file name
+  holding literal `<script>` text renders as visible text and runs no script. It also asserts the
+  page makes zero network requests when opened from a `file://` URL.
+
+Install the bundled browser once before running `test:page`:
+
+```bash
+pnpm exec playwright install chromium
+```
+
+`playwright.config.ts` only picks up `tests/**/*.spec.ts`, so `test` and `test:page` never run
+each other's files.
