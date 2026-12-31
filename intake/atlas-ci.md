@@ -15,7 +15,7 @@ autonomy: inherit
 depends-on: [atlas-page-test]
 budget:
   max-attempts: 2
-  max-usd: 15
+  max-usd: 40
   max-hours: 2
 scope:
   paths: [.github/workflows/packages.yml, packages/saturday-atlas/README.md, docs/features/atlas-ci/**]
