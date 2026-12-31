@@ -1,10 +1,11 @@
-import { AtlasEdge, AtlasNode, EdgeVerdict, Finding, LAYER_RANK, NodeKind, RawEdge } from './model';
+import { AtlasEdge, AtlasNode, EdgeVerdict, Finding, isRanked, LAYER_RANK, RankedNodeKind, RawEdge } from './model';
 
 export const GOD_PAGE_MEMBER_LIMIT = 20;
 export const GOD_PAGE_LINE_LIMIT = 200;
+const UNMAPPED_NAME_LIMIT = 8;
 
-/** Judges one dependency by the layers at its two ends. */
-export function judgeDirection(from: NodeKind, to: NodeKind): EdgeVerdict {
+/** Judges one dependency by the layers at its two ends. An unmapped node has no rank to judge. */
+export function judgeDirection(from: RankedNodeKind, to: RankedNodeKind): EdgeVerdict {
   if (to === 'test') return 'wrong';
   const fromRank = LAYER_RANK[from];
   const toRank = LAYER_RANK[to];
@@ -14,13 +15,17 @@ export function judgeDirection(from: NodeKind, to: NodeKind): EdgeVerdict {
   return isFlowComposingFlow ? 'good' : 'sideways';
 }
 
-/** Merges repeated references between the same two nodes and judges each pair once. */
+/**
+ * Merges repeated references between the same two nodes and judges each pair once. An edge
+ * touching an unmapped node is dropped here — it gets no verdict and produces no finding.
+ */
 export function buildEdges(rawEdges: RawEdge[], nodes: Map<string, AtlasNode>): AtlasEdge[] {
   const merged = new Map<string, AtlasEdge>();
   for (const raw of rawEdges) {
     const from = nodes.get(raw.from);
     const to = nodes.get(raw.to);
     if (!from || !to || from.id === to.id) continue;
+    if (!isRanked(from.kind) || !isRanked(to.kind)) continue;
     mergeEdge(merged, raw, judgeDirection(from.kind, to.kind));
   }
   return [...merged.values()];
@@ -167,6 +172,23 @@ export function godPageFindings(nodes: Map<string, AtlasNode>): Finding[] {
     }));
 }
 
+/** One info finding naming every class no layer rule placed, capped to the first 8 names. */
+export function unmappedClassFindings(nodes: Map<string, AtlasNode>): Finding[] {
+  const unmapped = [...nodes.values()].filter((node) => node.kind === 'unmapped');
+  if (unmapped.length === 0) return [];
+  const first = unmapped[0];
+  const names = unmapped.slice(0, UNMAPPED_NAME_LIMIT).map((node) => node.name).join(', ');
+  return [{
+    id: `unmapped-classes:${first.id}`,
+    rule: 'unmapped-classes',
+    severity: 'info' as const,
+    message: `${unmapped.length} class(es) have no layer: ${names}.`,
+    nodeIds: unmapped.map((node) => node.id),
+    file: first.file,
+    line: first.line,
+  }];
+}
+
 /** Runs every graph rule. Text rules (bypassing the model, hard waits) come from the scanner. */
 export function graphFindings(edges: AtlasEdge[], nodes: Map<string, AtlasNode>): Finding[] {
   return [
@@ -174,5 +196,6 @@ export function graphFindings(edges: AtlasEdge[], nodes: Map<string, AtlasNode>)
     ...cycleFindings(edges, nodes),
     ...unusedPageFindings(edges, nodes),
     ...godPageFindings(nodes),
+    ...unmappedClassFindings(nodes),
   ];
 }

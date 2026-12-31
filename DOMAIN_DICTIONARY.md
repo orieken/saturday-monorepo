@@ -134,6 +134,11 @@ Saturday Framework terms in section 6 that the map visualizes.
 | **Smell** | A rule Saturday Atlas checks the graph or source text against: `wrong-direction`, `sideways`, `cycle`, `test-bypasses-model`, `raw-locator-in-page`, `assertion-in-model`, `hard-wait`, `unused-page`, or `god-page`. | `anti-pattern` (the general concept only, not a specific rule), `violation` |
 | **Finding** | One reported occurrence of a Smell, carrying that rule's id, severity, file and line. | `issue`, `warning` (reserved for the `warning` Severity value only) |
 | **Atlas** | The map Saturday Atlas generates for one suite: a self-contained HTML file, plus an optional JSON file with `meta`, `nodes`, `edges` and `findings`. | `graph`, `report` (too generic alone) |
+| **Layer map** | The rules that assign a scanned class to a Layer: an optional `layers` list from `atlas.config.json`, then a Preset's rules, then the default test paths. First matching rule wins. | `config`, `mapping` (too generic alone) |
+| **Preset** | A named Layer map Saturday Atlas ships so most teams need no configuration: `saturday`, `page-object`, `playwright-fixtures`. | `profile`, `template` |
+| **Layer rule** | One entry of a Layer map: a Matcher and the Layer it assigns. | `mapping rule`, `entry` |
+| **Matcher** | What a Layer rule tests a class against: `extends` (a base class name), `path` (a glob) or `name` (a class-name glob). | `pattern` (too generic alone) |
+| **Unmapped node** | A class no Layer rule matches. Node kind `unmapped`; it carries no Verdict and creates no Finding. | `unknown node`, `orphan` |
 
 ---
 

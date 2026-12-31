@@ -1,7 +1,14 @@
-/** The Site-Centric layers. A dependency must point from a higher rank to a lower one. */
-export type NodeKind = 'test' | 'site' | 'flow' | 'page' | 'partial' | 'element' | 'filter';
+/**
+ * The Site-Centric layers, plus 'unmapped' for a class no layer rule placed. A dependency must
+ * point from a higher rank to a lower one.
+ */
+export type NodeKind = 'test' | 'site' | 'flow' | 'page' | 'partial' | 'element' | 'filter' | 'unmapped';
 
-export const LAYER_RANK: Readonly<Record<NodeKind, number>> = {
+/** Every NodeKind except 'unmapped' — the only kinds a rank, and a verdict, can be computed for. */
+export type RankedNodeKind = Exclude<NodeKind, 'unmapped'>;
+
+/** 'unmapped' deliberately has no entry: an unranked lookup must fail loudly, not fall through. */
+export const LAYER_RANK: Readonly<Record<RankedNodeKind, number>> = {
   test: 6,
   site: 5,
   flow: 4,
@@ -11,22 +18,9 @@ export const LAYER_RANK: Readonly<Record<NodeKind, number>> = {
   filter: 1,
 };
 
-/** Base classes from @orieken/saturday-core and the layer a subclass of each belongs to. */
-export const BASE_CLASS_KIND: Readonly<Record<string, NodeKind>> = {
-  BaseSite: 'site',
-  BaseFlow: 'flow',
-  BasePage: 'page',
-  BasePartial: 'partial',
-  BaseElement: 'element',
-  BaseFilter: 'filter',
-};
-
-/** Concrete classes that saturday-core ships, so a suite can use them without declaring them. */
-export const CORE_CLASS_KIND: Readonly<Record<string, NodeKind>> = {
-  ButtonElement: 'element',
-  InputElement: 'element',
-  LinkElement: 'element',
-};
+export function isRanked(kind: NodeKind): kind is RankedNodeKind {
+  return kind !== 'unmapped';
+}
 
 export type EdgeVerdict = 'good' | 'sideways' | 'wrong';
 export type Severity = 'error' | 'warning' | 'info';
@@ -48,6 +42,8 @@ export interface AtlasNode {
   elements: RegisteredElement[];
   lineCount: number;
   publicMemberCount: number;
+  /** The layer rule that placed this node, for the node detail panel. Absent for an unmapped node. */
+  placedBy?: string;
 }
 
 /** A dependency as the scanner saw it, before the rules judge its direction. */
@@ -82,7 +78,7 @@ export interface Finding {
 }
 
 export interface Atlas {
-  meta: { root: string; generatedAt: string; fileCount: number; tool: string };
+  meta: { root: string; generatedAt: string; fileCount: number; tool: string; preset?: string; presetReason?: string };
   nodes: AtlasNode[];
   edges: AtlasEdge[];
   findings: Finding[];

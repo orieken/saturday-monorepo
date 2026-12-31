@@ -6,6 +6,7 @@ import { lineOf, SourceFile } from './source-files';
 
 const REGISTER_CALLS = new Set(['registerPage', 'registerFlow']);
 const LOOKUP_CALLS = new Set(['getPage', 'getFlow']);
+const EXTEND_CALLS = new Set(['extend']);
 
 /**
  * Names a site gives its pages and flows: `registerPage('cartPage', CartPage)` and the
@@ -116,6 +117,40 @@ export function registeredElements(declared: DeclaredClass, node: AtlasNode): vo
       line: lineOf(declared.file, candidate),
     });
   });
+}
+
+export interface FixtureDeclaration {
+  name: string;
+  line: number;
+}
+
+/** True if the file calls `<anything>.extend({...})` — the playwright-fixtures preset's detection signal. */
+export function callsTestExtend(file: SourceFile): boolean {
+  let found = false;
+  walk(file.ast, (node) => {
+    if (!found && callNamed(node, EXTEND_CALLS)) found = true;
+  });
+  return found;
+}
+
+/** Every fixture entry a `test.extend({ name: ... })` call declares in this file, by its key. */
+export function fixtureDeclarations(file: SourceFile): FixtureDeclaration[] {
+  const declarations: FixtureDeclaration[] = [];
+  walk(file.ast, (node) => {
+    const call = callNamed(node, EXTEND_CALLS);
+    const [argument] = call?.arguments ?? [];
+    if (!argument || !ts.isObjectLiteralExpression(argument)) return;
+    argument.properties.forEach((property) => {
+      const name = fixturePropertyName(property);
+      if (name) declarations.push({ name, line: lineOf(file, property) });
+    });
+  });
+  return declarations;
+}
+
+function fixturePropertyName(property: ts.ObjectLiteralElementLike): string | undefined {
+  const hasUsableName = ts.isPropertyAssignment(property) || ts.isShorthandPropertyAssignment(property) || ts.isMethodDeclaration(property);
+  return hasUsableName && property.name && ts.isIdentifier(property.name) ? property.name.text : undefined;
 }
 
 function accessorTargetId(accessor: string, registry: SiteRegistry): string | undefined {

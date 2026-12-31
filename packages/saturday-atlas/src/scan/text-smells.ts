@@ -9,10 +9,15 @@ const RAW_LOCATOR_PATTERN = /\bthis\.page\s*\.\s*(locator|getBy[A-Za-z]+|\$\$?)\
 const HARD_WAIT_PATTERN = /\bwaitForTimeout\s*\(|\bsetTimeout\s*\(/;
 const ASSERTION_MODULES = new Set(['assert', 'node:assert', 'node:assert/strict', 'chai']);
 
-export function textFindings(file: SourceFile, index: ClassIndex, testNodeId?: string): Finding[] {
+/**
+ * `hasModelClasses` is whole-suite, not per-file: the layer map has placed at least one site,
+ * flow or page class anywhere. `test-bypasses-model` only fires when that is true — a suite the
+ * layer map hasn't mapped at all has nothing yet for a test to bypass.
+ */
+export function textFindings(file: SourceFile, index: ClassIndex, testNodeId: string | undefined, hasModelClasses: boolean): Finding[] {
   const classes = index.classesIn(file);
   return [
-    ...(testNodeId ? testBypassFindings(file, testNodeId) : []),
+    ...(testNodeId && hasModelClasses ? testBypassFindings(file, testNodeId) : []),
     ...classes.flatMap((declared) => rawLocatorFindings(declared, index)),
     ...assertionFindings(file, classes, index),
     ...hardWaitFindings(file, ownerIds(file, classes, index, testNodeId)),
@@ -21,7 +26,7 @@ export function textFindings(file: SourceFile, index: ClassIndex, testNodeId?: s
 
 function ownerIds(file: SourceFile, classes: DeclaredClass[], index: ClassIndex, testNodeId?: string): string[] {
   if (testNodeId) return [testNodeId];
-  return classes.map((declared) => index.idOf(declared));
+  return classes.filter((declared) => index.kindOf(declared.name) !== 'unmapped').map((declared) => index.idOf(declared));
 }
 
 function matchingLines(file: SourceFile, pattern: RegExp, from = 1, to = file.lines.length): { line: number; snippet: string }[] {
@@ -56,8 +61,10 @@ function listLines(matches: { line: number }[]): string {
   return matches.length > LISTED_LINE_LIMIT ? `${shown} and ${matches.length - LISTED_LINE_LIMIT} more` : shown;
 }
 
+const PAGE_AND_PARTIAL = new Set(['page', 'partial']);
+
 function rawLocatorFindings(declared: DeclaredClass, index: ClassIndex): Finding[] {
-  if (index.kindOf(declared.name) !== 'page') return [];
+  if (!PAGE_AND_PARTIAL.has(index.kindOf(declared.name))) return [];
   const start = lineOf(declared.file, declared.declaration);
   const end = declared.file.ast.getLineAndCharacterOfPosition(declared.declaration.getEnd()).line + 1;
   const matches = matchingLines(declared.file, RAW_LOCATOR_PATTERN, start, end);
@@ -75,13 +82,14 @@ function rawLocatorFindings(declared: DeclaredClass, index: ClassIndex): Finding
 }
 
 function assertionFindings(file: SourceFile, classes: DeclaredClass[], index: ClassIndex): Finding[] {
-  if (file.isTest || classes.length === 0) return [];
+  const modelClasses = classes.filter((declared) => index.kindOf(declared.name) !== 'unmapped');
+  if (file.isTest || modelClasses.length === 0) return [];
   return file.ast.statements.filter(ts.isImportDeclaration).filter(importsAssertion).map((statement) => ({
     id: `assertion-in-model:${file.path}:${lineOf(file, statement)}`,
     rule: 'assertion-in-model',
     severity: 'warning' as const,
     message: 'The site model imports an assertion library. Return values, and assert in the test.',
-    nodeIds: classes.map((declared) => index.idOf(declared)),
+    nodeIds: modelClasses.map((declared) => index.idOf(declared)),
     file: file.path,
     line: lineOf(file, statement),
     snippet: statement.getText(file.ast),

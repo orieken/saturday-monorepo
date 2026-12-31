@@ -19,7 +19,7 @@ export const TEMPLATE = String.raw`<!DOCTYPE html>
   --panel:light-dark(#f4f6f7,#171b1e);--line:light-dark(#dde2e6,#2a3136);--node:light-dark(#ffffff,#1d2226);
   --head:#14181c;--headink:#f2f5f7;
   --good:light-dark(#178a4a,#3ccf7a);--side:light-dark(#b86e00,#f0a73a);--wrong:light-dark(#d1202f,#ff4d5a);--info:light-dark(#2f6db5,#6fa8ff);
-  --k-test:#7b61c9;--k-site:#0b4f8a;--k-flow:#0f8a8a;--k-page:#2f6db5;--k-partial:#8a6d0f;--k-element:#6b7782;--k-filter:#6b7782}
+  --k-test:#7b61c9;--k-site:#0b4f8a;--k-flow:#0f8a8a;--k-page:#2f6db5;--k-partial:#8a6d0f;--k-element:#6b7782;--k-filter:#6b7782;--k-unmapped:#9aa6b0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -123,13 +123,14 @@ const COLUMNS = [
   { key: 'flow', title: 'Flows', kinds: ['flow'] },
   { key: 'page', title: 'Pages', kinds: ['page'] },
   { key: 'partial', title: 'Partials', kinds: ['partial'] },
-  { key: 'element', title: 'Elements and filters', kinds: ['element', 'filter'] }
+  { key: 'element', title: 'Elements and filters', kinds: ['element', 'filter'] },
+  { key: 'unmapped', title: 'No layer', kinds: ['unmapped'] }
 ];
 const RULE_LABEL = {
   'wrong-direction': 'Points back up a layer', 'sideways': 'Sideways dependency', 'cycle': 'Dependency cycle',
   'test-bypasses-model': 'Test bypasses the site model', 'raw-locator-in-page': 'Inline locators in a page',
   'assertion-in-model': 'Assertion in the site model', 'hard-wait': 'Fixed wait', 'unused-page': 'Page nothing uses',
-  'god-page': 'Page does too much'
+  'god-page': 'Page does too much', 'unmapped-classes': 'Classes with no layer'
 };
 const W = 190, H = 40, GAP_X = 96, GAP_Y = 14, TOP = 40;
 const state = { selected: null, finding: null, problemsOnly: false, showTests: true, showElements: true, query: '', view: { x: 20, y: 20, k: 1 } };
@@ -315,8 +316,9 @@ function renderHeader() {
     ? wrong + (wrong === 1 ? ' dependency points' : ' dependencies point') + ' back up the layers'
     : errors ? 'Every dependency points down the layers, with ' + errors + ' other errors to fix' : 'Every dependency points down the layers';
   const classes = atlas.nodes.filter(function (n) { return n.kind !== 'test' && !n.isExternal; }).length;
+  const presetLine = atlas.meta.preset ? ' · preset: ' + atlas.meta.preset + (atlas.meta.presetReason ? ' (' + atlas.meta.presetReason + ')' : '') : '';
   document.getElementById('subline').textContent = atlas.meta.root + ' · ' + classes + ' classes, ' +
-    atlas.nodes.filter(function (n) { return n.kind === 'test'; }).length + ' test files, ' + atlas.meta.fileCount + ' files read · ' + errors + ' errors';
+    atlas.nodes.filter(function (n) { return n.kind === 'test'; }).length + ' test files, ' + atlas.meta.fileCount + ' files read · ' + errors + ' errors' + presetLine;
   const figs = document.getElementById('figs');
   figs.appendChild(figure('good', count('good'), 'flow down'));
   figs.appendChild(figure('side', count('sideways'), 'sideways'));
@@ -374,6 +376,7 @@ function renderNode(n) {
   k.style.background = 'var(--k-' + n.kind + ')'; h.appendChild(k); panel.appendChild(h);
   panel.appendChild(html('p', 'where', n.file + (n.line ? ':' + n.line : '')));
   if (!n.isExternal && n.kind !== 'test') panel.appendChild(html('p', 'muted', n.publicMemberCount + ' public members, ' + n.lineCount + ' lines'));
+  if (n.placedBy) panel.appendChild(html('p', 'muted', 'Placed by: ' + n.placedBy));
   dependencyList(panel, 'Depends on', atlas.edges.filter(function (e) { return e.from === n.id; }), 'to');
   dependencyList(panel, 'Used by', atlas.edges.filter(function (e) { return e.to === n.id; }), 'from');
   if (n.elements.length) elementTable(panel, n.elements);
