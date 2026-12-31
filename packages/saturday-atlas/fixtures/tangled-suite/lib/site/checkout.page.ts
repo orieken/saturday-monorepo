@@ -14,6 +14,9 @@ export class CheckoutPage extends BasePage {
 
   protected initializeElements(): void {
     this.registerElement('total', PriceTag, '[data-testid="order-total"]');
+    // Literal markup in a selector string, on purpose: proves the rendered atlas
+    // page shows this as text and runs no script (see tests/page.spec.ts).
+    this.registerElement('scriptProbe', PriceTag, '[data-testid="<script>alert(1)</script>"]');
   }
   protected initializeFilters(): void {}
 
