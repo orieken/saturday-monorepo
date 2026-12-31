@@ -1,6 +1,6 @@
 ---
 type: feature
-status: draft
+status: ready
 created: 2026-12-30
 requested-by: oscar
 depends-on: [saturday-atlas]
@@ -36,7 +36,7 @@ Layers keep the ranks of the Atlas spec: test 6, site 5, flow 4, page 3, partial
 | Preset | Site | Flow | Page | Partial | Element | Filter | Test |
 |---|---|---|---|---|---|---|---|
 | `saturday` | extends `BaseSite` | extends `BaseFlow` | extends `BasePage` | extends `BasePartial` | extends `BaseElement` | extends `BaseFilter` | default test paths |
-| `page-object` | none | name `*Steps`, `*Actions`, `*Flow` | name `*Page`, path `**/pages/**` | name `*Component`, `*Section`, path `**/components/**` | none | none | default test paths |
+| `page-object` | none | name `*Actions`, `*Flow` | name `*Page`, path `**/pages/**` | name `*Component`, `*Section`, path `**/components/**` | none | none | default test paths |
 | `playwright-fixtures` | each fixture object that `test.extend` declares, named after its variable | name `*Flow`, `*Actions` | name `*Page`, path `**/pages/**` | name `*Component` | none | none | default test paths |
 
 The `saturday` preset MUST give exactly today's result.
@@ -115,6 +115,8 @@ no globs that leave the scanned directory, no regular expressions, no code execu
 No env vars and no migrations. Validate the config by hand or with a small dependency. If a schema
 library is added, check that the `pnpm-lock.yaml` diff stays limited to the atlas importer.
 
-## Open Questions
+## Decisions
 
-- Should `page-object` also place `*Steps` classes in the flow layer, or are they usually step definitions (tests)?
+- `page-object` does not place `*Steps` classes in the flow layer. In most page-object suites they are
+  Cucumber step definitions, which the default test paths already cover. A team whose `*Steps` classes
+  are flows adds one `layers` rule. (Recommended default, 2026-12-31; confirm or change before the order runs.)
