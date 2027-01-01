@@ -2,7 +2,8 @@
 
 ![Saturday Atlas walking through a tangled suite: a page that runs a flow, an element that reaches into a page, a page that imports a step file](docs/atlas-demo.gif)
 
-[Watch the 30-second demo (MP4)](docs/atlas-demo.mp4). Regenerate both with `pnpm demo:media`.
+[Watch the 30-second demo (MP4)](docs/atlas-demo.mp4). Regenerate both with `pnpm demo:media`. To
+record a review in a terminal, see [Recording demos](../../docs/recording-demos.md).
 
 Saturday Atlas reads a Saturday suite's TypeScript source and draws its site model as a map: tests,
 sites, flows, pages, partials and elements in columns, left to right. It does not run the tests.
@@ -127,8 +128,11 @@ names the largest remaining part.
 ### Cost
 
 Measured cost of one review of `apps/ye-olde-magic-shop`, without `--include-source`, at list
-price: **pending** — a person still needs to run it once with a real credential and record the
-result here. Until then, treat the spec's under-$0.50 target as unverified.
+price: **pending** — a person still needs to run it once with a real credential that has API
+credits, and record the result here. Until then, treat the spec's under-$0.50 target as unverified.
+
+With `--provider ollama` the review costs nothing. On 2027-01-01, `qwen3.5:9b` on an M3 Max
+reviewed the demo shop in 103 s, with about 9,190 input tokens by Ollama's count.
 
 ## Exit codes
 
