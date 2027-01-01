@@ -59,3 +59,27 @@ describe('the adapter sets an explicit timeout and writes no hand-rolled retry l
     expect(/\b(for|while)\s*\(/.test(text)).toBe(false);
   });
 });
+
+const OLLAMA_ADAPTER = 'providers/ollama-review-provider.ts';
+
+describe('only cli.ts constructs the Ollama adapter', () => {
+  it.each(FILES.filter((file) => file !== CLI && file !== OLLAMA_ADAPTER))('%s does not construct new OllamaReviewProvider(', (file) => {
+    expect(textOf(file)).not.toContain('new OllamaReviewProvider(');
+  });
+
+  it('cli.ts does construct it', () => {
+    expect(textOf(CLI)).toContain('new OllamaReviewProvider(');
+  });
+});
+
+describe('the Ollama adapter sets an explicit timeout and writes no hand-rolled retry loop', () => {
+  const text = textOf(OLLAMA_ADAPTER);
+
+  it('passes a timeout signal to its one network call', () => {
+    expect(text).toContain('AbortSignal.timeout(');
+  });
+
+  it('contains no for/while loop that could be a hand-rolled retry', () => {
+    expect(/\b(for|while)\s*\(/.test(text)).toBe(false);
+  });
+});

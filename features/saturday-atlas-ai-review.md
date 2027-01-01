@@ -110,6 +110,12 @@ can name the top three changes for the magic shop suite from the review panel al
 ## Decisions
 
 - A second provider waits for demand. The `ReviewProvider` interface keeps that change to one adapter.
+- 2027-01-01: demand arrived. Oscar asked for a local Ollama review when the Anthropic account had no
+  API credits. `--provider ollama --model <name>` adds one adapter, `providers/ollama-review-provider.ts`.
+  It calls Ollama's `/api/chat` with the review schema as `format`, because Ollama's
+  Anthropic-compatible `/v1/messages` does not enforce the schema. It MUST send the same system
+  prompt and snippet-free site model as the Anthropic adapter (`review/review-prompt.ts`). The
+  Anthropic provider stays the default.
   (Recommended default, 2026-12-31; confirm or change before the order runs.)
 
 ## Open Questions
