@@ -80,3 +80,6 @@ pnpm run build
 ## 🤝 Contributing
 
 We welcome contributions! Please check the [ROADMAP.md](./ROADMAP.md) to see what we are working on next.
+
+- [How we write documentation](docs/writing-docs.md): where each document lives, the writing rules, and the style check.
+- [Recording demos](docs/recording-demos.md): the Atlas map walkthrough, terminal recordings of a review, and panel screenshots.

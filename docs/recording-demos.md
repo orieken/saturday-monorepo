@@ -1,0 +1,88 @@
+# Recording demos
+
+This page says how to record a demo of a package for its README or for a talk. It covers the
+Saturday Atlas map walkthrough, a terminal recording of an Atlas review, and a screenshot of the
+review panel. Write the text around the media by the rules in `docs/writing-docs.md`.
+
+## Rules for every recording
+
+- A recording MUST NOT show a credential. Use `ant auth login`, or export a key before you start
+  the recording. Never type or print a key inside it.
+- The review script deletes a recording that contains a key-shaped string (`sk-ant-…`). If you
+  record another way, search the file for one before you share it.
+- Record against the demo shop (`apps/ye-olde-magic-shop`) or a fixture, never against private
+  code.
+- Keep a GIF under about 5 MB, so a README loads quickly. Link an MP4 for the full-quality version.
+- Commit only media that a README shows, under `packages/<name>/docs/`. Keep other takes outside
+  the repo.
+
+## The Atlas map walkthrough (GIF and MP4)
+
+This records a browser walking through the map of `fixtures/tangled-suite`. It regenerates
+`packages/saturday-atlas/docs/atlas-demo.gif` and `atlas-demo.mp4`.
+
+1. Install ffmpeg and Playwright's Chromium:
+
+   ```sh
+   pnpm --filter @orieken/saturday-atlas exec playwright install chromium ffmpeg
+   ```
+
+2. Run the script:
+
+   ```sh
+   pnpm --filter @orieken/saturday-atlas demo:media
+   ```
+
+Set `CHROMIUM_PATH` to use a browser that is already installed. `scripts/record-demo.mjs` moves a
+visible pointer through the map, because a headless recording shows no cursor.
+
+## A terminal recording of an Atlas review (cast and GIF)
+
+This records a dry run and then a real review, with the exit code and the duration at the end.
+
+1. Install the recorder and the GIF converter:
+
+   ```sh
+   brew install asciinema agg
+   ```
+
+2. Build the package:
+
+   ```sh
+   pnpm --filter @orieken/saturday-atlas build
+   ```
+
+3. Record a review with a local model. This is free, and nothing leaves the machine:
+
+   ```sh
+   cd packages/saturday-atlas
+   scripts/record-review-demo.sh ../../apps/ye-olde-magic-shop ~/atlas-demo --provider ollama --model qwen3.5:9b
+   ```
+
+   Or record a review with your Anthropic account. Sign in first, outside the recording:
+
+   ```sh
+   ant auth login
+   scripts/record-review-demo.sh ../../apps/ye-olde-magic-shop ~/atlas-demo
+   ```
+
+The script writes `review.cast`, `review.gif` and `review.html` to the folder you name, and replaces
+the files of an earlier take. Rename a take before you record again if you want to keep it. Play a
+cast back with `asciinema play review.cast`.
+
+The Anthropic account needs API credits. With none, the review exits 4 with "credit balance is too
+low", and the report has no review panel. That take still shows how Atlas handles a provider error.
+
+## A screenshot of the review panel
+
+Open `review.html` in a browser, scroll to the panel below the map, and take a screenshot at 2x
+scale. To script it, use Playwright with `deviceScaleFactor: 2`, as `scripts/record-demo.mjs` does
+for the map.
+
+## Measured on 2027-01-01
+
+| Take | Result |
+|---|---|
+| Anthropic, `claude-opus-5-6` | Exit 4 in 1 s: the account had no API credits. |
+| Ollama, `qwen3.5:9b`, with the Anthropic-compatible endpoint | Exit 4 in 145 s: the model answered in Markdown, not the review schema. |
+| Ollama, `qwen3.5:9b`, with `--provider ollama` | Exit 0 in 103 s on an M3 Max: the panel rendered, and Atlas dropped 1 claim. |
