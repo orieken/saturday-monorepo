@@ -55,7 +55,8 @@ makes no network call; only `review` does.
 | `--include-source` | Also send the `.ts`/`.js` files named in an error finding — see "What leaves the machine" below. |
 | `--dry-run` | Print the review input and its token count. Send nothing. Exit 0. Needs no credential. |
 | `--max-input-tokens <n>` | The token ceiling for the review input. Default `150000`. |
-| `--model <name>` | The Anthropic model to call. Default `claude-opus-5-6`. |
+| `--provider <name>` | `anthropic` (default) or `ollama`. See "Reviewing with a local model" below. |
+| `--model <name>` | The model to call. Default `claude-opus-5-6` for `anthropic`; required for `ollama`. |
 
 ### Credentials
 
@@ -68,6 +69,28 @@ scanning.
 The default model, `claude-opus-5-6`, needs your Anthropic organization to keep 30-day data
 retention. An organization under zero data retention gets an error from it. Pass `--model` with a
 model your organization can use, for example `--model claude-opus-5-5`.
+
+### Reviewing with a local model
+
+`--provider ollama` sends the same review to a model served by a local
+[Ollama](https://ollama.com) instead of your Anthropic account. It needs no credential and no API
+credits, and with the default host nothing leaves the machine.
+
+```sh
+ollama pull qwen3.5:9b
+saturday-atlas review apps/ye-olde-magic-shop --provider ollama --model qwen3.5:9b --out review.html
+```
+
+- It calls Ollama's own `/api/chat` with the review schema as `format`, which constrains the reply
+  to JSON. Ollama's Anthropic-compatible `/v1/messages` accepts the same schema but does not enforce
+  it, so a local model answers there in Markdown and the panel does not render.
+- `OLLAMA_HOST` sets the server, default `http://localhost:11434`. A remote host receives
+  everything listed under "What leaves the machine".
+- The request asks for a 32k-token context window. Ollama cuts longer input without warning.
+- A local model is slow and reviews less well than `claude-opus-5-6`: a 9B model took about 2½
+  minutes on an M3 Max for the demo shop. The request times out after 10 minutes.
+- An unreachable server or a model Ollama does not have is reported as an error; the report is
+  written without the panel and `review` exits 4.
 
 ### What leaves the machine
 

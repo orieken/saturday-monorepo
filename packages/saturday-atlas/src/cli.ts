@@ -11,6 +11,7 @@ import { PRESET_NAMES } from './config/presets';
 import { renderAtlasPage } from './report/render';
 import { scanDirectory } from './scan/scanner';
 import { AnthropicReviewProvider, DEFAULT_MODEL, NO_CREDENTIAL_HINT } from './providers/anthropic-review-provider';
+import { DEFAULT_OLLAMA_HOST, OllamaReviewProvider } from './providers/ollama-review-provider';
 import { BuiltRulesPack, buildRulesPack, LoadedRulesFile } from './review/rules-pack';
 import { buildReviewInput, selectSourceFilePaths } from './review/build-input';
 import { redact } from './review/redact';
@@ -19,7 +20,7 @@ import { runReview, RunReviewResult } from './review/run-review';
 
 const USAGE = 'Usage: saturday-atlas scan <dir> [--out atlas.html] [--json atlas.json] [--fail-on error|warning] [--preset name]\n' +
   '       saturday-atlas init <dir>\n' +
-  '       saturday-atlas review <dir> [--out atlas.html] [--rules path]... [--include-source] [--dry-run] [--max-input-tokens n] [--model name]';
+  '       saturday-atlas review <dir> [--out atlas.html] [--rules path]... [--include-source] [--dry-run] [--max-input-tokens n] [--provider anthropic|ollama] [--model name]';
 const FAILING: Record<string, Severity[]> = { error: ['error'], warning: ['error', 'warning'] };
 
 function write(path: string, content: string): void {
@@ -45,11 +46,19 @@ export function main(argv: string[]): number | Promise<number> {
       'dry-run': { type: 'boolean' },
       'max-input-tokens': { type: 'string' },
       model: { type: 'string' },
+      provider: { type: 'string' },
     },
   });
   const [command, directory] = positionals;
   if (command === 'init') return runInit(directory);
-  if (command === 'review') return runReviewCommand(directory, values);
+  if (command === 'review') {
+    const provider = selectReviewProvider(values, process.env.OLLAMA_HOST);
+    if (typeof provider === 'string') {
+      console.error(`${USAGE}\n${provider}`);
+      return 2;
+    }
+    return runReviewCommand(directory, values, provider);
+  }
   if (command !== 'scan') {
     console.error(USAGE);
     return 2;
@@ -118,6 +127,19 @@ interface ReviewFlags {
   'dry-run'?: boolean;
   'max-input-tokens'?: string;
   model?: string;
+  provider?: string;
+}
+
+/**
+ * Chooses the review provider from --provider. Returns a usage error message instead of a provider
+ * when the flags cannot name one. A local model has no sensible default, so ollama requires --model.
+ */
+export function selectReviewProvider(values: ReviewFlags, ollamaHost: string | undefined): ReviewProvider | string {
+  const providerName = values.provider ?? 'anthropic';
+  if (providerName === 'anthropic') return new AnthropicReviewProvider(values.model ?? DEFAULT_MODEL);
+  if (providerName !== 'ollama') return `--provider must be anthropic or ollama, not '${providerName}'.`;
+  if (!values.model) return '--provider ollama needs --model, for example --model qwen3.5:9b.';
+  return new OllamaReviewProvider(values.model, ollamaHost || DEFAULT_OLLAMA_HOST);
 }
 
 function parseMaxInputTokens(raw: string | undefined): number | undefined {
