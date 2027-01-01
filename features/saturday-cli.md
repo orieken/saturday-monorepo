@@ -47,7 +47,7 @@ later slices, built on the same plugin and check registry.
 |---|---|
 | 1. `saturday-cli-plugins` | The binary, `sat`, plugin discovery, the registry, `plugin add/list/remove`, metadata, `help`, `version`, and the `__metadata` handshake in `saturday-atlas`. |
 | 2. `saturday-doctor` | `doctor`, the core checks, and plugin-declared checks, with Atlas declaring its own. |
-| Later | `run` and the TUI. |
+| Later | `run` and the TUI, ending with a recorded demo of the CLI and TUI (terminal recording and GIF, made with the repo's `record-demo` skill, no credential in the output). |
 
 ## Acceptance Criteria: plugins (slice 1)
 
