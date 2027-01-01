@@ -65,6 +65,10 @@ the directory it scans, and never writes, logs, or prints one — in `--dry-run`
 message either. With no credential and no `--dry-run`, it prints how to set one and exits 3 before
 scanning.
 
+The default model, `claude-opus-5-6`, needs your Anthropic organization to keep 30-day data
+retention. An organization under zero data retention gets an error from it. Pass `--model` with a
+model your organization can use, for example `--model claude-opus-5-5`.
+
 ### What leaves the machine
 
 Without `--include-source`, `review` sends your Anthropic account the full site model (every node
