@@ -34,12 +34,20 @@ function readJSON(filePath) {
   }
 }
 
+// Writes to a temporary file beside the target, then renames it into place. writeFileSync on
+// the target itself truncates it first, so a reader at that moment (another request, or a test
+// that imports the file) sees an empty file. A rename on the same filesystem is atomic.
+// PRECONDITION: the temporary file is in the same directory as the target.
+// ENFORCED-BY: server.test.js 'writeJSON replaces the file without ever leaving it empty'.
 function writeJSON(filePath, data) {
+  const temporaryPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
   try {
-    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+    fs.writeFileSync(temporaryPath, JSON.stringify(data, null, 2), 'utf8');
+    fs.renameSync(temporaryPath, filePath);
     return true;
   } catch (err) {
     console.error(`Failed to write ${filePath}`, err);
+    fs.rmSync(temporaryPath, { force: true });
     return false;
   }
 }
@@ -348,5 +356,6 @@ if (require.main === module) {
 // Exposed on the app object (not a separate export) so tests can exercise this pure function
 // directly without changing the module's existing `module.exports = app` contract.
 app.geodesicDistanceKm = geodesicDistanceKm;
+app.writeJSON = writeJSON;
 
 module.exports = app;
