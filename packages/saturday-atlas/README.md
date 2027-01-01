@@ -37,13 +37,86 @@ pnpm --filter @orieken/saturday-atlas atlas scan ../../apps/ye-olde-magic-shop -
 `playwright-fixtures` presets on suites that do not extend any Saturday base class. Each has one
 deliberate wrong-direction dependency for the report to surface.
 
+## Review
+
+```bash
+export ANTHROPIC_API_KEY=sk-ant-...
+pnpm --filter @orieken/saturday-atlas atlas review ../../apps/ye-olde-magic-shop --out atlas.html
+```
+
+`review` scans the directory, sends the site model to your own Anthropic account, and adds a
+validated review panel to the same self-contained HTML report `scan` writes. `scan` itself still
+makes no network call; only `review` does.
+
+| Flag | Effect |
+|---|---|
+| `--out <file>` | The HTML map, with the review panel added. Default `atlas.html`. |
+| `--rules <path>` | Your own Markdown or text rules document. Repeatable. Its rule id comes from its first heading, or its file name if it has none. A file that is not Markdown or text is skipped, with a printed warning. |
+| `--include-source` | Also send the `.ts`/`.js` files named in an error finding — see "What leaves the machine" below. |
+| `--dry-run` | Print the review input and its token count. Send nothing. Exit 0. Needs no credential. |
+| `--max-input-tokens <n>` | The token ceiling for the review input. Default `150000`. |
+| `--model <name>` | The Anthropic model to call. Default `claude-opus-5-6`. |
+
+### Credentials
+
+`review` resolves a credential exactly as the Anthropic SDK does, and no other way: the
+`ANTHROPIC_API_KEY` environment variable, or an `ant auth login` profile. It never reads a key from
+the directory it scans, and never writes, logs, or prints one — in `--dry-run` output or any error
+message either. With no credential and no `--dry-run`, it prints how to set one and exits 3 before
+scanning.
+
+The default model, `claude-opus-5-6`, needs your Anthropic organization to keep 30-day data
+retention. An organization under zero data retention gets an error from it. Pass `--model` with a
+model your organization can use, for example `--model claude-opus-5-5`.
+
+### What leaves the machine
+
+Without `--include-source`, `review` sends your Anthropic account the full site model (every node
+and edge, with its layer and verdict), every finding's rule id, severity, file and line — never a
+finding's quoted source line — the active preset's name, and the rules pack (the Site-Centric and
+Atlas rules this README documents under Layers and Smells, plus any `--rules` documents). No source
+code leaves the machine.
+
+`--include-source` additionally sends the text of the `.ts` and `.js` files named in an error
+finding: at most 40 files, the files with the most error findings first, then by path. Each file is
+redacted before it is sent — a token- or key-shaped string becomes `[redacted]`, and the count
+replaced is printed. `--rules` documents are not redacted; only `--include-source` file content is.
+
+Before every real send, `review` prints the node, edge, finding, rules-document and source-file
+counts, the source file paths (if any), how many strings were redacted (if any), and the token
+count.
+
+### Review output
+
+The panel shows one verdict — `pass`, `warn`, or `fail` — per rule id, each citing the node ids the
+model found as evidence; a plain-language summary; and up to three ranked suggested changes. A
+claim that cites a node id absent from the Atlas map is dropped before rendering, and `review`
+prints how many were dropped. The panel renders every value as plain text, so a rule id, node id,
+or file name can never run as markup or script, and it never quotes more than one source line per
+claim. The footer shows the model name, the date, and the input token count.
+
+If the model refuses to answer, or its structured output fails schema validation, `review` writes
+the normal Atlas report without the panel, prints why, and exits 4. A request timeout or any other
+provider error does the same, with the same exit code. If the review input is still over
+`--max-input-tokens` after dropping every green edge first, `review` sends nothing, exits 5, and
+names the largest remaining part.
+
+### Cost
+
+Measured cost of one review of `apps/ye-olde-magic-shop`, without `--include-source`, at list
+price: **pending** — a person still needs to run it once with a real credential and record the
+result here. Until then, treat the spec's under-$0.50 target as unverified.
+
 ## Exit codes
 
 | Code | When |
 |---|---|
-| `0` | The scan completed, and no finding matched `--fail-on` (or `--fail-on` was not given). |
-| `1` | A finding's severity matched or exceeded `--fail-on`. |
-| `2` | The scanned directory does not exist, `--fail-on` or `--preset` names an unknown value, `atlas.config.json` is invalid, or `init` finds a config file already in place. Writes no file. The error message names the offending field. |
+| `0` | The scan or review completed: for `scan`, no finding matched `--fail-on` (or `--fail-on` was not given); for `review`, `--dry-run` printed the input, or the panel rendered successfully. |
+| `1` | A finding's severity matched or exceeded `--fail-on` (`scan` only). |
+| `2` | The scanned directory does not exist; `--fail-on`, `--preset`, or `--max-input-tokens` names an invalid value; `atlas.config.json` is invalid; a `--rules` file can't be read; or `init` finds a config file already in place. Writes no file. The error message names the offending field. |
+| `3` | `review` found no Anthropic credential and `--dry-run` was not passed. Writes no file. |
+| `4` | `review`'s provider declined to answer, its structured output failed schema validation, the request timed out, or the provider returned an error. Writes the normal Atlas report, without the review panel. |
+| `5` | `review`'s input is still over `--max-input-tokens` after dropping every green edge. Writes no file and sends nothing. |
 
 ## Layers
 

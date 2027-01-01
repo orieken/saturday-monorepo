@@ -82,6 +82,11 @@ td code{font:12px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 @keyframes pulse{50%{stroke-opacity:.25}}
 @media (prefers-reduced-motion:reduce){.edge,.node rect{animation:none!important}}
 @media (max-width:860px){body{overflow:auto;height:auto}main{grid-template-columns:minmax(0,1fr)}#stage{height:70vh}aside{border-left:0;border-top:1px solid var(--line)}}
+.review{border-top:1px solid var(--line);padding:16px max(16px,3vw)}
+.review h2{font:700 17px/1.2 "Inter Tight","Inter",system-ui,sans-serif;margin:0 0 8px}
+.review h3{font:700 14px/1.2 "Inter Tight","Inter",system-ui,sans-serif;margin:16px 0 6px}
+.verdict{list-style:none;border-left:4px solid var(--muted);padding:4px 0 4px 10px;margin:0 0 6px;font-size:14px}
+.verdict.pass{border-left-color:var(--good)}.verdict.warn{border-left-color:var(--side)}.verdict.fail{border-left-color:var(--wrong)}
 </style>
 </head>
 <body>
@@ -112,10 +117,21 @@ td code{font:12px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
   </div>
   <aside id="panel" aria-live="polite"></aside>
 </main>
+<section id="review" class="review" aria-live="polite" aria-labelledby="reviewHeading" hidden>
+  <h2 id="reviewHeading">AI review</h2>
+  <p id="reviewSummary"></p>
+  <h3>Rule verdicts</h3>
+  <ul id="reviewVerdicts"></ul>
+  <h3>Suggested changes</h3>
+  <ol id="reviewChanges"></ol>
+  <p id="reviewFooter" class="muted"></p>
+</section>
 <script id="atlas-data" type="application/json">/*__ATLAS_DATA__*/null</script>
 <script>
 {
-const atlas = JSON.parse(document.getElementById('atlas-data').textContent);
+const pageData = JSON.parse(document.getElementById('atlas-data').textContent);
+const atlas = pageData.atlas;
+const review = pageData.review;
 const SVG = 'http://www.w3.org/2000/svg';
 const COLUMNS = [
   { key: 'test', title: 'Tests', kinds: ['test'] },
@@ -436,11 +452,37 @@ function bindControls() {
   const resize = new ResizeObserver(fit); resize.observe(svg);
 }
 
+/** Only the first line of a model-authored string is ever shown — never more than one quoted source line per claim. */
+function firstLineOnly(text) { return text.split('\n')[0]; }
+
+function renderReview() {
+  const section = document.getElementById('review');
+  if (!review) { section.hidden = true; return; }
+  section.hidden = false;
+  document.getElementById('reviewSummary').textContent = review.summary;
+  const verdicts = document.getElementById('reviewVerdicts'); verdicts.textContent = '';
+  review.verdicts.forEach(function (v) {
+    const li = html('li', 'verdict ' + v.status);
+    const names = v.evidence.map(function (id) { const n = byId.get(id); return n ? n.name : id; }).join(', ');
+    li.appendChild(html('b', '', v.ruleId + ': ' + v.status));
+    li.appendChild(document.createTextNode(' — ' + names));
+    verdicts.appendChild(li);
+  });
+  if (review.droppedClaimCount) {
+    verdicts.appendChild(html('li', 'muted', review.droppedClaimCount + ' claim(s) dropped: cited a node id not on this map.'));
+  }
+  const changes = document.getElementById('reviewChanges'); changes.textContent = '';
+  review.rankedChanges.forEach(function (c) { changes.appendChild(html('li', '', firstLineOnly(c))); });
+  document.getElementById('reviewFooter').textContent =
+    'Model: ' + review.model + ' · ' + review.generatedAt.slice(0, 10) + ' · ~' + review.inputTokens + ' input tokens';
+}
+
 renderHeader();
 renderOverview();
 draw();
 bindControls();
 fit();
+renderReview();
 }
 </script>
 </body>

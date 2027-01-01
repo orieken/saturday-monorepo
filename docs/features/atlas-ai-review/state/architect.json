@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 2,
+  "feature": "atlas-ai-review",
+  "structuralDecisions": [
+    {
+      "decision": "Add a new domain/review.ts file (not an extension of domain/model.ts) holding the ReviewProvider interface and the Review, ReviewInput, RuleVerdict, ReviewOutcome and ReviewRefusalReason types.",
+      "rationale": "Atlas and Review are two distinct aggregates per the analyst's domainEvents section. model.ts is 85 lines scoped entirely to the Atlas aggregate; growing it to also carry the Review/Provider contract would mix two bounded concepts in one file for no benefit. A sibling domain/review.ts keeps each file's responsibility singular and is covered automatically — with zero edits — by the existing domain-layer-never-imports-outward test, which globs every file under src/domain/.",
+      "tradeOffs": ["Two files to read instead of one when reasoning about the full domain surface, but this is a Fowler 'Extract Class'-shaped split, not fragmentation — each file maps to one aggregate."],
+      "fitness": {
+        "property": "domain/review.ts (like every file under src/domain/) imports nothing from scan/, config/, report/, review/, providers/ or cli.ts",
+        "verification": "No edit needed: tests/config-boundaries.test.ts already uses it.each(readdirSync(resolve(SRC,'domain'))) and will pick up the new file automatically.",
+        "owner": "architect"
+      }
+    },
+    {
+      "decision": "ReviewProvider exposes exactly two methods: hasCredential(): boolean (synchronous, no network call) and review(input: ReviewInput): Promise<ReviewOutcome>, where ReviewOutcome is a discriminated union over kind: 'rendered' | 'refused' | 'unavailable'.",
+      "rationale": "The spec's four provider-facing outcomes (success, refusal/schema_enforcement_failed, timeout, provider error) are expected business outcomes with their own CLI exit codes (0, 4, 4), not exceptional faults — Clean Architecture's use-case layer should model expected outcomes as data the caller switches on, reserving thrown exceptions for truly unexpected failures. hasCredential() lets cli.ts ask 'can we proceed' (exit 3 otherwise) without cli.ts itself inspecting ANTHROPIC_API_KEY or any other credential source directly — only the adapter, which is the SDK's sole importer, is allowed to resolve credentials.",
+      "tradeOffs": ["Introduces a new exhaustiveness-check idiom (assertNever) to this package, which has none today — flagging this explicitly as a new pattern, justified because a missed ReviewOutcome.kind branch would silently produce the wrong exit code against an acceptance criterion."],
+      "fitness": {
+        "property": "cli.ts exhaustively handles every ReviewOutcome.kind variant",
+        "verification": "A `default: assertNever(outcome)` branch in cli.ts's switch, enforced at build time by tsc --strict (already the project's TypeScript mode) rejecting a non-never default argument.",
+        "owner": "developer"
+      }
+    },
+    {
+      "decision": "review/ (rules-pack.ts, build-input.ts, redact.ts, token-budget.ts, validate-output.ts, and a new run-review.ts orchestrator) is a pure, filesystem- and network-free Use Cases layer. It never imports providers/ or '@anthropic-ai/sdk', and never imports node:fs/node:net/node:http/node:child_process. cli.ts reads --rules file text and (for --include-source) source text via the existing scan/source-files.ts reader, then passes plain strings into review/.",
+      "rationale": "Mirrors the already-enforced config/ rule ('config layer never touches the filesystem or network outside init.ts') and keeps review/ testable with a fake ReviewProvider and no fs mocking — the qa-engineer's 'every automated test uses a fake ReviewProvider, CI makes no network call' requirement falls out of this for free. run-review.ts is the single orchestration function cli.ts calls: build rules pack → build input → token-budget trim → provider.review() → validate-output.",
+      "tradeOffs": ["cli.ts grows a little (it now owns all I/O for --rules and --include-source), but this is the same shape as the existing init.ts carve-out and keeps the use-case layer's boundary simple to state and check."],
+      "fitness": {
+        "property": "No file under src/review/ contains '@anthropic-ai/sdk', '../providers/', 'node:fs', 'node:net', 'node:http' or 'node:child_process'",
+        "verification": "New describe block in tests/config-boundaries.test.ts, same it.each(readdirSync(...)) pattern as the existing domain/ and config/ blocks — not a new file, an extension of the existing one.",
+        "owner": "architect"
+      }
+    },
+    {
+      "decision": "providers/anthropic-review-provider.ts is the sole file in the package that may contain the string '@anthropic-ai/sdk', and the sole file that may construct 'new AnthropicReviewProvider('. Model selection (default constant claude-opus-5-6, overridable by --model) is a constructor-time argument to the adapter, not a per-call parameter on ReviewProvider.review().",
+      "rationale": "Keeps the domain-layer ReviewProvider.review(input) signature provider-config-agnostic — the caller shouldn't need to know or repeat the model on every call. cli.ts is the composition root: it alone imports and instantiates the concrete adapter and injects it as a ReviewProvider into run-review.ts, which is what makes the fake-provider-everywhere testing requirement enforceable.",
+      "tradeOffs": ["Changing model mid-run (not in scope) would require a new adapter instance; acceptable since this is a one-shot CLI invocation."],
+      "fitness": {
+        "property": "Only src/providers/anthropic-review-provider.ts contains '@anthropic-ai/sdk'; only src/cli.ts contains 'new AnthropicReviewProvider('",
+        "verification": "New tests/review-boundary.test.ts, copying the FORBIDDEN-string-scan pattern already used in tests/config-trust-boundary.test.ts, run over every src/**/*.ts file with the one named exception per assertion.",
+        "owner": "architect"
+      }
+    },
+    {
+      "decision": "cli.ts never references the literal 'ANTHROPIC_API_KEY' (or any other credential env var name) in its own source text; the no-credential/exit-3 check is made only by calling ReviewProvider.hasCredential().",
+      "rationale": "AC requires credentials to be resolved only through the SDK's default lookup (env var or an `ant auth login` profile) and never read from the scanned directory. If cli.ts also inspected ANTHROPIC_API_KEY directly to decide exit 3, it would duplicate — and could drift from — the SDK's own, profile-aware resolution logic. Routing the check through the adapter keeps one source of truth for 'is a credential available'.",
+      "fitness": {
+        "property": "src/cli.ts's source text contains no reference to 'ANTHROPIC_API_KEY' or another credential-shaped env var name",
+        "verification": "Text-scan assertion added to tests/review-boundary.test.ts alongside the SDK-import checks.",
+        "owner": "architect"
+      }
+    },
+    {
+      "decision": "No custom retry loop and no CircuitBreaker/ExponentialBackoffStrategy wrapper is added around the Anthropic call. The adapter relies exclusively on the SDK's own maxRetries default (2), which is itself an exponential-backoff strategy.",
+      "rationale": "architecture-guardrails.md #5 requires a framework-provided CircuitBreaker or ExponentialBackoffStrategy and forbids a custom for/while+sleep retry loop — the SDK's built-in retry satisfies the former without writing the latter. A CircuitBreaker specifically protects against cascading failures across many calls sharing a process; this CLI makes at most one logical review request per run, so a CircuitBreaker has no repeated-failure pattern to protect against here.",
+      "tradeOffs": ["If `review` is ever run in a long-lived process (e.g., a future daemon mode) sharing one adapter instance across many invocations, this decision should be revisited — a CircuitBreaker becomes relevant once calls repeat in the same process."],
+      "fitness": {
+        "property": "providers/anthropic-review-provider.ts contains no hand-written retry loop (a for/while combined with a sleep/setTimeout around the SDK call)",
+        "verification": "Text-scan heuristic in tests/review-boundary.test.ts; the real backstop is code-reviewer and security-reviewer reading the adapter, since a grep cannot prove the absence of every possible loop shape.",
+        "owner": "architect",
+        "judgmentOnly": true
+      }
+    },
+    {
+      "decision": "Every call to the Anthropic Messages API in providers/anthropic-review-provider.ts sets an explicit 120-second request timeout.",
+      "rationale": "architecture-guardrails.md #5 requires every network call to have an explicit timeout; this is the feature's only network call (scan and --dry-run both stay fully offline).",
+      "fitness": {
+        "property": "The adapter's SDK call site configures an explicit timeout",
+        "verification": "Text-scan smoke check (file contains a timeout option) in tests/review-boundary.test.ts; definitive verification is a code-review read, since a grep cannot confirm the value is wired to the actual request rather than dead code.",
+        "owner": "architect",
+        "judgmentOnly": true
+      }
+    },
+    {
+      "decision": "report/render.ts and report/template.ts take the domain Review type directly as an optional second argument — no separate ReviewPanelViewModel/DTO is introduced.",
+      "rationale": "By the time Review reaches the report layer it has already passed validate-output.ts (schema- and map-validated, unknown-node-id claims dropped, ranked changes capped at three) — it is already a bounded, presentation-safe shape. Adding a parallel view-model would duplicate the same five fields for no behavioral difference, violating Kent Beck's 'fewest elements' rule. report/ depending on domain/review.ts is ordinary inward Adapter→Entities dependency, not an inversion.",
+      "judgmentOnly": true
+    },
+    {
+      "decision": "No provider-selection abstraction (factory, registry, or env-driven switch) is introduced for choosing between multiple ReviewProvider implementations. cli.ts directly constructs AnthropicReviewProvider since it is the only implementation that exists.",
+      "rationale": "The spec's own Decisions section says a second provider 'waits for demand' — building a selection mechanism now, with exactly one real implementation and one fake test implementation, is Premature Generalization. Guardrail #7 and the design-principles 'fewest elements' rule both favor deferring this until a second provider is actually requested; the ReviewProvider interface itself is already the seam a future factory would sit behind.",
+      "judgmentOnly": true
+    },
+    {
+      "decision": "No OpenTelemetry instrumentation is added for this feature.",
+      "rationale": "grep over src/ and package.json shows saturday-atlas has zero existing OTel wiring today — it is a one-shot, build-time CLI, not a Saturday Site/Flow runtime object, which is what architecture-guardrails.md #8's 'adapter or interceptor layer' language targets. Introducing OTel here would be this package's first instance and is out of this feature's scope; flagging as judgment-only rather than silently skipping it.",
+      "judgmentOnly": true
+    },
+    {
+      "decision": "The pre-send console summary (node/edge/file counts, the capped file list, the token count) and the printed redaction/dropped-claim counts emit only properties — counts, paths, integers — never prompt text, rules-pack body text, source text, or the API key.",
+      "rationale": "architecture-guardrails.md #9 applies to this telemetry even though it is plain console output rather than a formal OTel span: a count or a path answers 'how much/which files' without ever exporting the sensitive text itself.",
+      "fitness": {
+        "property": "No console.log/console.error call site in cli.ts passes ReviewInput source text, rules-pack body text, or any API-key-shaped string as an argument",
+        "verification": "Partially covered by the existing fixed-fake-key-absence test (proposed by the analyst, owner qa-engineer) across all captured CLI output; the broader 'never prints rule/source text' property cannot be fully grep-proven, so this remains a code-review checklist item alongside the automated check.",
+        "owner": "qa-engineer",
+        "judgmentOnly": true
+      }
+    }
+  ],
+  "componentPlacement": [
+    { "component": "ReviewProvider, Review, ReviewInput, RuleVerdict, ReviewOutcome, ReviewRefusalReason", "layer": "Entities (Domain)", "package": "packages/saturday-atlas/src/domain/review.ts", "reason": "New domain types/port for the Review aggregate, kept separate from the Atlas aggregate in model.ts." },
+    { "component": "rules-pack.ts, build-input.ts, redact.ts, token-budget.ts, validate-output.ts, run-review.ts", "layer": "Use Cases (Application)", "package": "packages/saturday-atlas/src/review/", "reason": "Orchestration and business rules for assembling, bounding, sending and validating a review — pure, I/O-free, depends only on domain types and the injected ReviewProvider interface." },
+    { "component": "AnthropicReviewProvider", "layer": "Interface Adapters / Frameworks boundary", "package": "packages/saturday-atlas/src/providers/anthropic-review-provider.ts", "reason": "Implements the domain ReviewProvider port; sole importer of the @anthropic-ai/sdk framework dependency." },
+    { "component": "Review panel rendering", "layer": "Interface Adapters (Presenters)", "package": "packages/saturday-atlas/src/report/render.ts, src/report/template.ts", "reason": "Extends the existing Atlas presenter to also embed the validated Review, following the same textContent-only, escaped-JSON-script-tag pattern already in use." },
+    { "component": "review <dir> --out <file> subcommand", "layer": "Frameworks & Drivers (composition root)", "package": "packages/saturday-atlas/src/cli.ts", "reason": "Parses flags, resolves credentials via ReviewProvider.hasCredential(), reads --rules/--include-source file text from disk, constructs the concrete AnthropicReviewProvider, and calls review/run-review.ts." }
+  ],
+  "boundedContext": {
+    "owning": "Saturday Atlas (Site Model Graph) — DOMAIN_DICTIONARY.md Section 8",
+    "crossings": [
+      "Anthropic provider API — external trust boundary the review input crosses, governed exclusively by the new ReviewProvider port and its one adapter",
+      "Saturday Site-Centric Framework rules (DOMAIN_DICTIONARY.md Section 6) — referenced read-only as default rules-pack content, not modified"
+    ]
+  },
+  "stabilityDesign": [
+    { "pattern": "SDK-managed Retry (exponential backoff)", "appliesTo": "providers/anthropic-review-provider.ts's call to the Anthropic Messages API", "rationale": "The SDK's own maxRetries default (2) already implements exponential backoff, satisfying guardrail #5 without a custom retry loop." },
+    { "pattern": "Explicit Timeout", "appliesTo": "same call site", "rationale": "120-second request timeout per the spec's NFR; this is the feature's only network call." },
+    { "pattern": "Fail-Fast with Degraded Fallback", "appliesTo": "cli.ts's handling of ReviewOutcome 'refused' and 'unavailable'", "rationale": "On refusal, schema-enforcement failure, timeout, or provider error, the CLI still writes the full Atlas report minus the review panel and exits 4 — a provider-side failure never costs the user the underlying scan." }
+  ],
+  "observabilityDesign": [
+    { "signal": "Pre-send summary (counts, file list, token count)", "emittedFrom": "cli.ts, just before calling review/run-review.ts", "cardinality": "one line per invocation, bounded by the 40-file cap" },
+    { "signal": "Redaction count", "emittedFrom": "cli.ts, from redact.ts's return value", "cardinality": "single integer per invocation" },
+    { "signal": "Dropped-claim count", "emittedFrom": "cli.ts, from validate-output.ts's return value", "cardinality": "single integer per invocation" }
+  ],
+  "layerBoundaryChecks": [
+    { "rule": "Entities (domain/) must not import Use Cases, Adapters or Frameworks", "verdict": "PASS", "notes": "Checked by reading src/domain/model.ts's imports directly — the mcp__loom__* graph tools were not registered in this session, so this is the manual-read fallback this role's instructions call for. model.ts imports nothing outward today; the new domain/review.ts adds the same zero-outward-import property, enforced going forward by the existing tests/config-boundaries.test.ts glob." },
+    { "rule": "Interface Adapters (report/) must depend only inward, on domain/", "verdict": "PASS", "notes": "report/render.ts today imports only '../domain/model' and './template'; adding an optional Review argument sourced from '../domain/review' preserves this." },
+    { "rule": "Use Cases (the new review/) must not import Adapters (providers/) or Frameworks (@anthropic-ai/sdk, node:fs, node:net, node:http, node:child_process)", "verdict": "NOT_APPLICABLE", "notes": "review/ does not exist yet; this is the constraint the architecture sets for its creation, to be enforced by the new fitness function rather than checked against existing code." },
+    { "rule": "Only one Adapter file may import the Frameworks-layer SDK (@anthropic-ai/sdk)", "verdict": "NOT_APPLICABLE", "notes": "providers/anthropic-review-provider.ts does not exist yet; enforced going forward by the new tests/review-boundary.test.ts." }
+  ],
+  "antiPatternChecks": [
+    { "pattern": "Distributed monolith", "found": false, "notes": "Single CLI process; the only cross-process coupling is the explicitly bounded, interface-mediated Anthropic adapter." },
+    { "pattern": "Anemic domain model", "found": false, "notes": "Review/ReviewInput/RuleVerdict are plain data types with behavior living in review/*.ts free functions — this matches the existing domain/model.ts convention (types plus free functions like isRanked), not a newly introduced smell." },
+    { "pattern": "God object", "found": false, "notes": "Review responsibilities are split across five small review/ files plus one adapter, none of which accumulates multiple reasons to change." },
+    { "pattern": "Shotgun surgery", "found": false, "notes": "A future second provider would only require a new providers/ file implementing ReviewProvider — no change to domain/, review/, report/, or cli.ts beyond the composition-root wiring." },
+    { "pattern": "Leaky abstraction", "found": false, "notes": "ReviewProvider exposes only hasCredential() and review(input): Promise<ReviewOutcome> — no Anthropic SDK message/stream/stop-reason types cross the port." },
+    { "pattern": "Premature generalization", "found": false, "notes": "Avoided deliberately — see the 'no provider-selection abstraction' decision above; the spec's hint at a future second provider was not acted on." }
+  ],
+  "fitnessFunctions": [
+    { "property": "domain/review.ts (and every file under src/domain/) imports nothing from scan/, config/, report/, review/, providers/ or cli.ts", "verification": "Existing tests/config-boundaries.test.ts already globs src/domain/ — no edit needed.", "owner": "architect" },
+    { "property": "No file under src/review/ contains '@anthropic-ai/sdk', '../providers/', 'node:fs', 'node:net', 'node:http' or 'node:child_process'", "verification": "New describe block added to tests/config-boundaries.test.ts, same it.each(readdirSync(...)) pattern as the existing blocks.", "owner": "architect" },
+    { "property": "Only src/providers/anthropic-review-provider.ts contains '@anthropic-ai/sdk'; only src/cli.ts contains 'new AnthropicReviewProvider('", "verification": "New tests/review-boundary.test.ts, copying the FORBIDDEN-string-scan pattern from tests/config-trust-boundary.test.ts.", "owner": "architect" },
+    { "property": "src/cli.ts's source text contains no reference to 'ANTHROPIC_API_KEY' or another credential env var name", "verification": "Text-scan assertion in tests/review-boundary.test.ts.", "owner": "architect" },
+    { "property": "cli.ts exhaustively handles every ReviewOutcome.kind variant", "verification": "A default: assertNever(outcome) branch, enforced at build time by tsc --strict.", "owner": "developer" },
+    { "property": "providers/anthropic-review-provider.ts contains no hand-written retry loop and does configure an explicit request timeout", "verification": "Text-scan heuristics in tests/review-boundary.test.ts; definitive verification is a code-review read of the adapter.", "owner": "architect", "judgmentOnly": true },
+    { "property": "scan and review --dry-run make zero network requests", "verification": "Existing Playwright test:page zero-network-request assertion, extended to the review --dry-run path.", "owner": "qa-engineer" },
+    { "property": "A fixed fake API key string never appears in report HTML, stdout, stderr or thrown errors across exit codes 0/3/4/5", "verification": "Vitest assertion over captured output for each CLI exit path.", "owner": "qa-engineer" },
+    { "property": "Every automated test for review uses a fake ReviewProvider; CI runs with no ANTHROPIC_API_KEY set", "verification": "CI job configured with no ANTHROPIC_API_KEY; grep-based test-file audit confirms no test file constructs AnthropicReviewProvider.", "owner": "devops-engineer" },
+    { "property": "pnpm-lock.yaml diff after adding @anthropic-ai/sdk stays scoped to the saturday-atlas importer", "verification": "Manual diff review before merge — no automated lockfile-scoping check exists yet in this repo.", "owner": "devops-engineer", "judgmentOnly": true }
+  ],
+  "refactoringOpportunities": [
+    { "operation": "Extract Function", "target": "src/cli.ts's main()", "reason": "main() is already 46 lines handling the scan command inline; adding the review subcommand without extracting a dedicated runReview() dispatcher — mirroring the existing runInit() pattern already in the same file — would push main() past ARCHITECTURE_RULES.md's 30-line function-length ceiling." }
+  ],
+  "retrieval": {
+    "domainTerms": ["Atlas", "Site Model", "Dependency", "Edge", "Verdict", "Smell", "Preset"]
+  },
+  "developerHandoffNotes": [
+    "Add domain/review.ts as a new sibling file to domain/model.ts — do not grow model.ts for this. Model ReviewOutcome as a discriminated union over kind: 'rendered' | 'refused' | 'unavailable' so cli.ts can switch on it with an assertNever default branch.",
+    "ReviewProvider needs exactly two methods: hasCredential(): boolean (sync, delegates to the SDK's own credential resolution without a network call) and review(input: ReviewInput): Promise<ReviewOutcome>. Model (claude-opus-5-6 default, --model override) is an AnthropicReviewProvider constructor argument, not a review() parameter.",
+    "cli.ts is the only file allowed to import providers/anthropic-review-provider.ts and to construct it. Everything else receives ReviewProvider as a parameter — this is what lets every automated test use a fake provider.",
+    "review/ stays filesystem- and network-free: cli.ts reads --rules file text and, for --include-source, the capped source file text (reuse the existing scan/source-files.ts reader) and passes plain strings/maps into review/build-input.ts and review/rules-pack.ts.",
+    "Add review/run-review.ts as the single orchestration function cli.ts calls: build rules pack → build input → token-budget trim → provider.review() → validate-output → return the ReviewOutcome-shaped result for cli.ts to branch exit codes on.",
+    "Extend tests/config-boundaries.test.ts with a new describe block for src/review/ (no @anthropic-ai/sdk, no ../providers/, no node:fs/net/http/child_process) rather than a new file — it's the same boundary pattern already enforced there for domain/ and config/.",
+    "Create tests/review-boundary.test.ts (a new file, per analysis.md's affectedComponents) copying tests/config-trust-boundary.test.ts's FORBIDDEN-string-scan style for: only providers/anthropic-review-provider.ts contains '@anthropic-ai/sdk'; nothing outside cli.ts contains 'new AnthropicReviewProvider('; cli.ts itself never contains 'ANTHROPIC_API_KEY'.",
+    "report/render.ts's renderAtlasPage should take an optional second parameter (review?: Review) and embed it in the same escaped-JSON script-tag pattern already used for the Atlas object — no new DTO; Review is already validated and bounded by validate-output.ts before it reaches here.",
+    "template.ts's textContent-only, one-quoted-source-line-per-claim rendering constraint applies to the new review panel's client-side script exactly like the existing finding/snippet rendering — follow that existing pattern rather than inventing new DOM-building helpers.",
+    "Extract a runReview() dispatcher in cli.ts mirroring the existing runInit() pattern, to keep main() under the 30-line function-length ceiling once the review subcommand is wired in."
+  ],
+  "openQuestions": [
+    "The claim pins the spec to a sha256 digest and says to stop if features/saturday-atlas-ai-review.md no longer matches it; this stage has no hashing tool either — a human or a Bash-capable stage should confirm it before the developer proceeds.",
+    "DOMAIN_DICTIONARY.md Section 8 needs five new terms this feature introduces (Review, Rules pack, Rule id, Review input, Provider), but that file sits outside the claim's declared scope paths (packages/saturday-atlas/**, pnpm-lock.yaml, docs/features/atlas-ai-review/**). Needs a human decision: expand the claim's scope, or handle the dictionary update as a separate follow-up.",
+    "TEAM_TOPOLOGY.md does not exist in this repository, so the team-topology-check for this feature's one Context Crossing (Saturday Atlas → Anthropic provider) was skipped rather than guessed, per this agent's own instructions.",
+    "The exact current @anthropic-ai/sdk API shape for adaptive thinking, streaming, structured-output schema enforcement, and the refusal/schema_enforcement_failed stop reasons was not verified in this session (no network access, package not yet installed) — the developer should confirm it against the installed SDK version before implementing providers/anthropic-review-provider.ts.",
+    "mcp__loom__* graph tools were unavailable in this session (not registered), so every layer-boundary check above was done by reading source imports directly rather than querying the repo graph; this should be re-run against the graph once `loom index`/`loom mcp serve` is available, in case it surfaces an edge the manual read missed."
+  ]
+}

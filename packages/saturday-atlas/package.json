@@ -25,6 +25,7 @@
     "demo:media": "bash scripts/make-demo-media.sh"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "typescript": "^5.6.3"
   },
   "devDependencies": {

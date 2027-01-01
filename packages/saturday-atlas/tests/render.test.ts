@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { Atlas, AtlasEdge, AtlasNode, Finding } from '../src/domain/model';
 import { renderAtlasPage } from '../src/report/render';
@@ -22,7 +24,18 @@ describe('renderAtlasPage', () => {
   it('cannot be closed early by a selector from the scanned suite', () => {
     expect(page.match(/<\/script>/g)).toHaveLength(2);
     const json = page.slice(page.indexOf('application/json">') + 18, page.indexOf('</script>'));
-    expect(JSON.parse(json).nodes[0].elements[0].selector).toBe('</script><script>alert(1)</script>');
+    expect(JSON.parse(json).atlas.nodes[0].elements[0].selector).toBe('</script><script>alert(1)</script>');
+  });
+
+  it('embeds a null review when none was run', () => {
+    expect(page).toContain('"review":null');
+  });
+});
+
+describe('the review panel renders with textContent only', () => {
+  it('template.ts never assigns innerHTML', () => {
+    const text = readFileSync(resolve(__dirname, '../src/report/template.ts'), 'utf8');
+    expect(text).not.toContain('innerHTML');
   });
 });
 
