@@ -126,11 +126,12 @@ later slices, built on the same plugin and check registry.
 
 ### Demos (slice 1)
 
-- [ ] Add one VHS tape (`vhs` v0.12.2) per command in `apps/saturday-go-cli/demo/`: `help`,
+- [ ] Add one VHS tape (VHS 2; 2.0.1 on the factory Mac, from Homebrew) per command in `apps/saturday-go-cli/demo/`: `help`,
       `version`, `plugin-add`, `plugin-list`, `plugin-remove`, `sat` (the alias), and `atlas`
       (dispatch: `saturday atlas init` and `saturday atlas scan` on `apps/ye-olde-magic-shop`).
       `saturday atlas review` is out: it already has a demo in `docs/recording-demos.md`.
-- [ ] Each tape sets a temporary `SATURDAY_HOME`, uses only the demo shop or fixtures, and types
+- [ ] Each tape quotes its `Output` path (VHS 2 rejects an unquoted absolute path), sets a
+      temporary `SATURDAY_HOME`, uses only the demo shop or fixtures, and types
       no credential.
 - [ ] `make demo` runs every tape and writes `demo/out/<name>.gif`. Given no `vhs` on PATH, it
       exits 2 and prints the install command. `make demo-check` runs `vhs validate` on every tape.

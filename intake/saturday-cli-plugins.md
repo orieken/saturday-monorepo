@@ -31,7 +31,7 @@ Slice 1 of the Saturday CLI.
 
 ## Spec (pinned)
 
-The slice 1 sections of `features/saturday-cli.md` (sha256 `5f9953ce477eba8ab9160d394dd53e93650f540c44e769184e39113572afb1d0`): Acceptance Criteria: plugins (slice 1), with Dispatch, Registry, Metadata, Safety (slice 1), Module and distribution (slice 1) and Demos (slice 1), plus Edge Cases, Non-Functional Requirements, Test Approach, Trust Boundaries and Decisions as they apply to slice 1. If that file's digest differs, stop: the spec changed after this order was written. Do not build `doctor` or any slice 2 section, except the `doctor is not available yet` stub.
+The slice 1 sections of `features/saturday-cli.md` (sha256 `3c2ea00b3e2886d1695181256383370291eb0257052fdb33690074b6f31f0f66`): Acceptance Criteria: plugins (slice 1), with Dispatch, Registry, Metadata, Safety (slice 1), Module and distribution (slice 1) and Demos (slice 1), plus Edge Cases, Non-Functional Requirements, Test Approach, Trust Boundaries and Decisions as they apply to slice 1. If that file's digest differs, stop: the spec changed after this order was written. Do not build `doctor` or any slice 2 section, except the `doctor is not available yet` stub.
 
 ## Summary
 

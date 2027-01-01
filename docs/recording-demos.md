@@ -100,7 +100,7 @@ The `document-feature` skill does this in the tech-writer stage. This section gi
 
 | The feature is | Tool | Source | Output |
 |---|---|---|---|
-| A command line command | [VHS](https://github.com/charmbracelet/vhs) v0.12.2 | `<package>/demo/<command>.tape` | `demo/out/<command>.gif` |
+| A command line command | [VHS](https://github.com/charmbracelet/vhs) 2.0.1 | `<package>/demo/<command>.tape` | `demo/out/<command>.gif` |
 | A UI page or flow | Playwright video | `<package>/scripts/demo-<name>.mjs` | `.mp4` and `.gif` |
 | A generated report | Playwright screenshot | a script beside the report code | `.png` at 2x scale |
 
@@ -110,7 +110,9 @@ Install VHS on macOS:
 brew install vhs
 ```
 
-It needs `ttyd` and `ffmpeg`, which Homebrew installs with it. Check a tape without recording it:
+VHS 2 needs `ffmpeg`, which Homebrew installs with it (measured 2027-01-01: about 1 GB with its
+libraries). Put the `Output` path in quotes: VHS 2 rejects an unquoted absolute path. Check a tape
+without recording it:
 
 ```sh
 vhs validate demo/help.tape
