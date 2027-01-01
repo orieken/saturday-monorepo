@@ -38,9 +38,11 @@ pnpm --filter @orieken/saturday-atlas atlas scan ../../apps/ye-olde-magic-shop -
 `playwright-fixtures` presets on suites that do not extend any Saturday base class. Each has one
 deliberate wrong-direction dependency for the report to surface.
 
-`benchmarks/` holds three sample suites in other teams' page-object styles (Playwright, Cypress,
-WebdriverIO) with the same smells planted in each. `pnpm benchmark` scans them and writes
-`benchmarks/RESULTS.md`, which shows what Atlas catches and misses on each style.
+`benchmarks/` holds six sample suites: three in other teams' page-object styles (Playwright,
+Cypress, WebdriverIO) with the same smells planted in each, and two before-and-after pairs (a suite
+with no standards, and tests an agent wrote with no rules, each refactored into a Saturday suite).
+`pnpm benchmark` scans them and writes `benchmarks/RESULTS.md`, which shows what Atlas catches and
+misses on each.
 
 ## Review
 
