@@ -30,6 +30,13 @@ rule and no other (D-33).
   Max", not "fast".
 - Say when something is not yet verified. Do not write a claim that no one has checked.
 
+- Say what a command sends over a network, to whom, and what it never sends.
+- Write a number that no one has measured yet as **pending**, and say who must measure it.
+- Use placeholders for secrets, for example `ANTHROPIC_API_KEY=sk-ant-...`. Never put a real key,
+  token or password in a document, an example or a recording.
+- In code, a comment that states a condition the code depends on MUST name what holds it:
+  `PRECONDITION:`, then `ENFORCED-BY:` with a test, a script, or `judgment-only` and a reason.
+
 Software terms such as `payload` or `idempotent`, and the terms in `DOMAIN_DICTIONARY.md`, keep
 their own meaning. Do not replace them with plainer words.
 
@@ -51,6 +58,12 @@ It reports long sentences, plain-vocabulary candidates, modal conflicts, an esti
 voice, and synonyms that `DOMAIN_DICTIONARY.md` lists to avoid. It is a report, not a gate. A
 person still checks active voice, noun clusters and one term for one thing, which the command does
 not check.
+
+Before you merge, also do these checks by hand:
+
+- Run each command that you added, from a clean worktree of `main`.
+- Open each link and each file path that you added.
+- Add a delivered feature to `docs/features/README.md`.
 
 ## Documentation that agents write
 

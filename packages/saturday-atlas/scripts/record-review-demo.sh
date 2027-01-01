@@ -19,7 +19,8 @@ trap 'rm -f "$inner"' EXIT
 # The recorded session runs this file, so no flag has to survive a second layer of quoting.
 {
   printf 'set +e\nname=%q; suite=%q; out=%q; atlas=%q\nflags=(' "$(basename "$suite")" "$suite" "$out" "$package_dir/dist/cli.js"
-  printf ' %q' "$@"
+  # With no flags, printf would still write one empty word, which the review would receive as "".
+  if [ $# -gt 0 ]; then printf ' %q' "$@"; fi
   printf ')\n'
   cat <<'INNER'
 echo "\$ saturday-atlas review $name --dry-run ${flags[*]}"

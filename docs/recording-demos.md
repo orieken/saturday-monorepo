@@ -75,9 +75,23 @@ low", and the report has no review panel. That take still shows how Atlas handle
 
 ## A screenshot of the review panel
 
-Open `review.html` in a browser, scroll to the panel below the map, and take a screenshot at 2x
-scale. To script it, use Playwright with `deviceScaleFactor: 2`, as `scripts/record-demo.mjs` does
-for the map.
+This saves the AI review panel of a report as a PNG at 2x scale, and prints the panel's text.
+
+1. Install Playwright's Chromium, if you have not:
+
+   ```sh
+   pnpm --filter @orieken/saturday-atlas exec playwright install chromium
+   ```
+
+2. Run the script on a report that has a panel:
+
+   ```sh
+   cd packages/saturday-atlas
+   node scripts/screenshot-review-panel.mjs ~/atlas-demo/review.html ~/atlas-demo/panel.png
+   ```
+
+Set `CHROMIUM_PATH` to use a browser that is already installed. If the report has no panel, the
+script fails after 15 seconds.
 
 ## Measured on 2027-01-01
 
