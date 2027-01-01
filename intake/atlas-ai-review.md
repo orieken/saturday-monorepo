@@ -15,7 +15,7 @@ autonomy: inherit
 depends-on: [atlas-presets]
 budget:
   max-attempts: 2
-  max-usd: 40
+  max-usd: 45
   max-hours: 3
 scope:
   paths: [packages/saturday-atlas/**, pnpm-lock.yaml, docs/features/atlas-ai-review/**]
