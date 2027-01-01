@@ -1,8 +1,13 @@
 # How we write documentation
 
-This page says where documentation lives in this repo and how to write it. The rule behind it is
-`.claude/rules/writing-style.md`: Simplified Technical English (ASD-STE100). This repo follows that one
-rule and no other (D-33).
+This page says where documentation lives in this repo and how to write it. The base rule is
+`.claude/rules/writing-style.md`: Simplified Technical English (ASD-STE100). For what that rule does
+not cover (headings, steps, code, links), this page adds a short list taken from the
+[Google developer documentation style guide](https://developers.google.com/style). This page is the
+one guide to follow. When the two disagree, the STE rule wins.
+
+Decisions: D-33 (2026-11) chose STE as the only rule. On 2027-01-01 Oscar chose a mix: STE stays
+the base, plus the Google-derived list under "Headings, steps, code and links".
 
 ## Where each kind of document lives
 
@@ -14,6 +19,12 @@ rule and no other (D-33).
 | A feature spec | `features/<name>.md` | Written before the code. The delivery pipeline reads it. |
 | A delivered feature | `docs/features/<name>/` | The pipeline writes it. It is append-only: do not edit it by hand. |
 | Demo media | `packages/<name>/docs/` | GIF and MP4 files that a README shows. See `docs/recording-demos.md`. |
+
+## Every feature ships with docs and a demo
+
+A feature that changes what a person can run, see or configure MUST update its README and add a
+demo source (a VHS tape or a Playwright script). The tech-writer stage does this with the
+`document-feature` skill. Media goes in the repo only after a person reviews it.
 
 ## Writing rules
 
@@ -39,6 +50,23 @@ rule and no other (D-33).
 
 Software terms such as `payload` or `idempotent`, and the terms in `DOMAIN_DICTIONARY.md`, keep
 their own meaning. Do not replace them with plainer words.
+
+## Headings, steps, code and links
+
+These rules come from the Google developer documentation style guide. The STE rules above win any
+conflict.
+
+- Write headings in sentence case. Start a task heading with a verb: "Record a demo", not
+  "Demo recording".
+- Write to the reader as "you", in the present tense.
+- Use a numbered list for steps that happen in order, and a bulleted list for the rest. Put one
+  action in each step.
+- Introduce a list or a table with a full sentence.
+- Put commands, file names, paths, options, environment variables and code in code font.
+- Write a placeholder in a code block as `<UPPER_SNAKE_CASE>` and say what to put in it.
+- Write link text that says where the link goes. Never write "click here" or "this link".
+- Use the serial comma: "tapes, scripts, and targets".
+- Do not write "simply", "just", "easy" or "please".
 
 ## Diagrams
 

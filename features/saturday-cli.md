@@ -45,7 +45,7 @@ later slices, built on the same plugin and check registry.
 
 | Slice | Covers |
 |---|---|
-| 1. `saturday-cli-plugins` | Replace the empty `apps/saturday-go-cli` pointer with the Go module. The binary, `sat`, plugin discovery, the registry, `plugin add/list/remove`, metadata, `help`, `version`, the `__metadata` handshake in `saturday-atlas`, and Distribution. |
+| 1. `saturday-cli-plugins` | Replace the empty `apps/saturday-go-cli` pointer with the Go module. The binary, `sat`, plugin discovery, the registry, `plugin add/list/remove`, metadata, `help`, `version`, the `__metadata` handshake in `saturday-atlas`, Distribution, and a demo tape per command. |
 | 2. `saturday-doctor` | `doctor`, the core checks, and plugin-declared checks, with Atlas declaring its own. |
 | Later | `run` and the TUI, ending with a recorded demo of the CLI and TUI (terminal recording and GIF, made with Charm's VHS tape files and the repo's `record-demo` skill, no credential in the output). |
 
@@ -123,6 +123,22 @@ later slices, built on the same plugin and check registry.
       apps/saturday-go-cli`, `setup-go` and `golangci-lint` pinned by version, actions pinned by
       SHA (`iac-conventions.md`), `permissions: contents: read`. It runs `go test ./...` and
       `golangci-lint run`. This job is approval gate #7: the delivered PR asks Oscar to approve it.
+
+### Demos (slice 1)
+
+- [ ] Add one VHS tape (VHS 2; 2.0.1 on the factory Mac, from Homebrew) per command in `apps/saturday-go-cli/demo/`: `help`,
+      `version`, `plugin-add`, `plugin-list`, `plugin-remove`, `sat` (the alias), and `atlas`
+      (dispatch: `saturday atlas init` and `saturday atlas scan` on `apps/ye-olde-magic-shop`).
+      `saturday atlas review` is out: it already has a demo in `docs/recording-demos.md`.
+- [ ] Each tape quotes its `Output` path (VHS 2 rejects an unquoted absolute path), sets a
+      temporary `SATURDAY_HOME`, uses only the demo shop or fixtures, and types
+      no credential.
+- [ ] `make demo` runs every tape and writes `demo/out/<name>.gif`. Given no `vhs` on PATH, it
+      exits 2 and prints the install command. `make demo-check` runs `vhs validate` on every tape.
+      Neither target runs in CI.
+- [ ] `docs/recording-demos.md` gets a section on the CLI demos: tools, commands, output files.
+- [ ] The README of `apps/saturday-go-cli` lists each command with the name of its GIF. GIFs are
+      committed only after a person reviews them.
 
 ## Acceptance Criteria: doctor (slice 2)
 
