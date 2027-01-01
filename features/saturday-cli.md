@@ -47,7 +47,7 @@ later slices, built on the same plugin and check registry.
 |---|---|
 | 1. `saturday-cli-plugins` | The binary, `sat`, plugin discovery, the registry, `plugin add/list/remove`, metadata, `help`, `version`, and the `__metadata` handshake in `saturday-atlas`. |
 | 2. `saturday-doctor` | `doctor`, the core checks, and plugin-declared checks, with Atlas declaring its own. |
-| Later | `run` and the TUI, ending with a recorded demo of the CLI and TUI (terminal recording and GIF, made with the repo's `record-demo` skill, no credential in the output). |
+| Later | `run` and the TUI, ending with a recorded demo of the CLI and TUI (terminal recording and GIF, made with Charm's VHS tape files and the repo's `record-demo` skill, no credential in the output). |
 
 ## Acceptance Criteria: plugins (slice 1)
 
@@ -156,6 +156,11 @@ later slices, built on the same plugin and check registry.
 - Dispatch MUST add less than 50 ms before the plugin starts. It reads metadata only for `help`,
   `plugin` and `doctor`.
 - `saturday doctor` MUST finish in under 10 s.
+- The CLI uses the Charm stack, v2 module paths, pinned in `go.mod`: `fang` (over Cobra) for
+  commands, help and errors; `lipgloss` for `doctor` and `plugin list` output, with plain text when
+  stdout is not a terminal or `NO_COLOR` is set; `bubbletea`, `bubbles` and `huh` for the TUI
+  slice. Versions checked 2027-01-01: fang v2.1.0, lipgloss v2.1.2, bubbletea v2.5.0, bubbles
+  v2.2.2, huh v2.0.3.
 - Go code follows `.claude/rules/go-conventions.md`: `cmd/saturday`, `internal/`, table-driven
   tests with `testify`, `golangci-lint` clean. Each check and the dispatcher are tested with fakes;
   no test needs Docker, Node or a network.
@@ -189,6 +194,7 @@ No env vars except the optional `SATURDAY_HOME`. No secrets or migrations. The G
 
 - The CLI is a Go module in `apps/saturday-go-cli`, not a loom subcommand or a Node script (Oscar,
   2027-01-01).
+- The Go CLI uses the Charm stack (Oscar, 2027-01-01).
 - Plugins are separate `saturday-<name>` binaries found on PATH or in `~/.saturday/plugins.json`,
   and `sat` is an alias (Oscar, 2027-01-01).
 
