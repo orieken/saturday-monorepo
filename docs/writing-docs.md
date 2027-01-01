@@ -20,6 +20,12 @@ the base, plus the Google-derived list under "Headings, steps, code and links".
 | A delivered feature | `docs/features/<name>/` | The pipeline writes it. It is append-only: do not edit it by hand. |
 | Demo media | `packages/<name>/docs/` | GIF and MP4 files that a README shows. See `docs/recording-demos.md`. |
 
+## Every feature ships with docs and a demo
+
+A feature that changes what a person can run, see or configure MUST update its README and add a
+demo source (a VHS tape or a Playwright script). The tech-writer stage does this with the
+`document-feature` skill. Media goes in the repo only after a person reviews it.
+
 ## Writing rules
 
 - Keep procedural steps under 20 words and descriptive sentences under 25 words.

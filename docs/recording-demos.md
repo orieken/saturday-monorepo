@@ -1,8 +1,8 @@
 # Recording demos
 
 This page says how to record a demo of a package for its README or for a talk. It covers the
-Saturday Atlas map walkthrough, a terminal recording of an Atlas review, and a screenshot of the
-review panel. Write the text around the media by the rules in `docs/writing-docs.md`.
+Saturday Atlas map walkthrough, a terminal recording of an Atlas review, a screenshot of the
+review panel, and the demo that every new feature ships with. Write the text around the media by the rules in `docs/writing-docs.md`.
 
 ## Rules for every recording
 
@@ -92,6 +92,35 @@ This saves the AI review panel of a report as a PNG at 2x scale, and prints the 
 
 Set `CHROMIUM_PATH` to use a browser that is already installed. If the report has no panel, the
 script fails after 15 seconds.
+
+## A demo for a new feature
+
+Every feature that a person can run or see ships with a demo source, and its media after review.
+The `document-feature` skill does this in the tech-writer stage. This section gives the tools.
+
+| The feature is | Tool | Source | Output |
+|---|---|---|---|
+| A command line command | [VHS](https://github.com/charmbracelet/vhs) v0.12.2 | `<package>/demo/<command>.tape` | `demo/out/<command>.gif` |
+| A UI page or flow | Playwright video | `<package>/scripts/demo-<name>.mjs` | `.mp4` and `.gif` |
+| A generated report | Playwright screenshot | a script beside the report code | `.png` at 2x scale |
+
+Install VHS on macOS:
+
+```sh
+brew install vhs
+```
+
+It needs `ttyd` and `ffmpeg`, which Homebrew installs with it. Check a tape without recording it:
+
+```sh
+vhs validate demo/help.tape
+```
+
+A tape MUST set a temporary home folder, for example `Env SATURDAY_HOME "/tmp/saturday-demo"`,
+so a demo never reads or changes your own settings. Each package has one target that records every
+demo: `make demo` in a Go module, or `pnpm run demo` in a Node package.
+
+Commit tapes and scripts with the feature. Commit the media only after a person reviews it.
 
 ## Measured on 2027-01-01
 

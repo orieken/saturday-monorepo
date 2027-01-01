@@ -66,6 +66,18 @@ Before starting delivery, run `/spec-writer [feature-name]` to create or review 
 Never start implementing a feature without a spec, and never skip the pipeline's stages or reorder
 them by hand: the skill decides which stages run and why.
 
+## Documentation and demo for every feature
+
+The tech-writer stage of every feature delivery, in a conversation or a factory order, MUST run the
+`document-feature` skill (`.claude/skills/document-feature/SKILL.md`). It updates the README in the
+style of `docs/writing-docs.md`, adds a demo source (a VHS tape for a command, a Playwright script
+for a UI), records it when the tools are installed, and reports it in `docs-report.md`. Media is
+committed only after a person reviews it. Skip it only for a refactor, a test-only or a CI-only
+change, and say so in the docs report.
+
+A feature spec and an intake order SHOULD have a "Documentation and demo" section that names the
+commands or pages to demo.
+
 ## Where artifacts live
 
 - In progress: `.claude/feature-workspace/<feature>/` — one directory per feature, holding each
