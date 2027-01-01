@@ -81,7 +81,8 @@ If `docs/writing-docs.md` or `docs/recording-demos.md` does not exist, stop and 
 - Record only the demo shop or a fixture, never private code.
 - Never install a tool without the user's yes.
 - Never commit GIF, MP4 or PNG media before a person has reviewed it.
-- Follow the style in `docs/writing-docs.md` and no other guide.
+- Follow the style in `docs/writing-docs.md` (STE base plus its Google-derived list), and no
+  other guide.
 
 ## Standalone Mode
 The skill needs no MCP server. Without `loom`, check the rules in `docs/writing-docs.md` by hand
