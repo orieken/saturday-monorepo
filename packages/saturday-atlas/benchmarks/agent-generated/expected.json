@@ -1,0 +1,68 @@
+{
+  "suite": "agent-generated",
+  "style": "Before, pair 2: ten tests a Claude agent wrote from a plain developer prompt with no project rules, kept exactly as written. After: saturday-structured/",
+  "vocabulary": "spec, helper function",
+  "expected": [
+    {
+      "id": "AG-1",
+      "rule": "test-bypasses-model",
+      "smell": "cart.spec.ts queries cart-line-item and cart-total itself",
+      "refactor": "CartPage with a registered CartLinesElement; the test asks cartPage.quantityOf().",
+      "file": "tests/cart.spec.ts"
+    },
+    {
+      "id": "AG-2",
+      "rule": "test-bypasses-model",
+      "smell": "checkout.spec.ts clicks Checkout, Pay and the terms box itself",
+      "refactor": "CheckoutPage.acceptTerms(), pay(), isPayEnabled(); ReachCheckoutFlow for the setup.",
+      "file": "tests/checkout.spec.ts"
+    },
+    {
+      "id": "AG-3",
+      "rule": "test-bypasses-model",
+      "smell": "login.spec.ts reads the alert and aria-invalid itself",
+      "refactor": "LoginPage.errorText() and isUsernameMarkedInvalid().",
+      "file": "tests/login.spec.ts"
+    },
+    {
+      "id": "AG-4",
+      "rule": "test-bypasses-model",
+      "smell": "search.spec.ts fills the searchbox and reads cards itself",
+      "refactor": "ProductsPage.search() and productNames().",
+      "file": "tests/search.spec.ts"
+    },
+    {
+      "id": "AG-5",
+      "rule": "assertion-in-model",
+      "smell": "helpers/actions.ts imports expect and asserts inside addFirstProductToCart",
+      "refactor": "Helpers become pages and flows that return values; the test asserts.",
+      "file": "tests/helpers/actions.ts"
+    },
+    {
+      "id": "AG-6",
+      "rule": "conditional-in-test",
+      "smell": "'cannot pay without accepting terms' passes on either branch of an if",
+      "refactor": "Proposed: a branch on app state in a test; assert the one intended outcome.",
+      "file": "tests/checkout.spec.ts",
+      "marker": "if (await pay.isDisabled())",
+      "proposed": true
+    },
+    {
+      "id": "AG-7",
+      "rule": "candidate-page",
+      "smell": "cart-line-item and the Pay button selectors repeat across tests",
+      "refactor": "Proposed info finding: a CartPage and a CheckoutPage to extract.",
+      "file": "tests/cart.spec.ts",
+      "proposed": true
+    },
+    {
+      "id": "AG-8",
+      "rule": "hardcoded-credentials",
+      "smell": "A fallback password 'password123' when the env var is missing",
+      "refactor": "Proposed: fail loudly when credentials are missing instead of guessing.",
+      "file": "tests/helpers/test-data.ts",
+      "marker": "'password123'",
+      "proposed": true
+    }
+  ]
+}

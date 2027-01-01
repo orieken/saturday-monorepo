@@ -1,0 +1,88 @@
+{
+  "suite": "unstructured",
+  "style": "Before, pair 1: the same ten shop tests written with no structure and no standards, the big red flag. After: saturday-structured/",
+  "vocabulary": "spec",
+  "expected": [
+    {
+      "id": "UN-1",
+      "rule": "test-bypasses-model",
+      "smell": "Every test in shop.spec.ts drives the browser itself",
+      "refactor": "Move each action into a page (LoginPage, ProductsPage, CartPage) and each journey into a flow.",
+      "file": "tests/shop.spec.ts"
+    },
+    {
+      "id": "UN-2",
+      "rule": "test-bypasses-model",
+      "smell": "Every test in checkout.spec.ts drives the browser itself",
+      "refactor": "Same: CheckoutPage plus a ReachCheckoutFlow.",
+      "file": "tests/checkout.spec.ts"
+    },
+    {
+      "id": "UN-3a",
+      "rule": "hard-wait",
+      "smell": "11 fixed waits in shop.spec.ts",
+      "refactor": "Each page waits for its container (BasePage.waitForLoad); assertions poll.",
+      "file": "tests/shop.spec.ts"
+    },
+    {
+      "id": "UN-3b",
+      "rule": "hard-wait",
+      "smell": "4 fixed waits in checkout.spec.ts",
+      "refactor": "Same.",
+      "file": "tests/checkout.spec.ts"
+    },
+    {
+      "id": "UN-4",
+      "rule": "candidate-page",
+      "smell": "The login steps are copied into five tests",
+      "refactor": "Proposed info finding: selectors repeated across 3+ tests, grouped as a LoginPage plus a SignInFlow to extract.",
+      "file": "tests/checkout.spec.ts",
+      "proposed": true
+    },
+    {
+      "id": "UN-5",
+      "rule": "brittle-selector",
+      "smell": "A position-based XPath (div[2]/div/div[1])",
+      "refactor": "Proposed: register the element with a role or data-testid selector.",
+      "file": "tests/shop.spec.ts",
+      "marker": "//div[@id=\"app\"]",
+      "proposed": true
+    },
+    {
+      "id": "UN-6",
+      "rule": "no-assertion",
+      "smell": "'empty login' checks nothing",
+      "refactor": "Proposed: a test with no expect; assert the username field is marked invalid.",
+      "file": "tests/shop.spec.ts",
+      "marker": "test('empty login'",
+      "proposed": true
+    },
+    {
+      "id": "UN-7",
+      "rule": "swallowed-failure",
+      "smell": "A try/catch turns the terms check into a pass",
+      "refactor": "Proposed: assert one outcome, the Pay button is disabled.",
+      "file": "tests/checkout.spec.ts",
+      "marker": "try {",
+      "proposed": true
+    },
+    {
+      "id": "UN-8",
+      "rule": "hardcoded-credentials",
+      "smell": "A password literal in the test",
+      "refactor": "Proposed: read credentials from the environment and fail loudly when missing.",
+      "file": "tests/shop.spec.ts",
+      "marker": "'Passw0rd!2024'",
+      "proposed": true
+    },
+    {
+      "id": "UN-9",
+      "rule": "test-order-dependency",
+      "smell": "Serial mode; 'change qty' needs the cart 'add to cart' filled",
+      "refactor": "Proposed: each scenario builds its own state in a Background step.",
+      "file": "tests/shop.spec.ts",
+      "marker": "mode: 'serial'",
+      "proposed": true
+    }
+  ]
+}
