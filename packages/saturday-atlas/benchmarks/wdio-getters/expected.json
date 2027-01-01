@@ -1,0 +1,88 @@
+{
+  "suite": "wdio-getters",
+  "style": "WebdriverIO boilerplate style: classes with $() getters, exported as default singletons",
+  "vocabulary": "page object, element getter, flow, spec",
+  "expected": [
+    {
+      "id": "WD-1",
+      "rule": "wrong-direction",
+      "smell": "ItemPage runs PurchaseFlow",
+      "refactor": "Delete ItemPage.buyNow; specs call PurchaseFlow.checkoutCurrentItem().",
+      "nodes": [
+        "ItemPage",
+        "PurchaseFlow"
+      ]
+    },
+    {
+      "id": "WD-1b",
+      "rule": "cycle",
+      "smell": "ItemPage and PurchaseFlow use each other",
+      "refactor": "Same fix as WD-1.",
+      "nodes": [
+        "ItemPage",
+        "PurchaseFlow"
+      ]
+    },
+    {
+      "id": "WD-2",
+      "rule": "raw-locator-in-page",
+      "smell": "InventoryPage calls $() inside a method",
+      "refactor": "Add a btnAddFirstItem getter and click that.",
+      "file": "test/pageobjects/inventory.page.ts"
+    },
+    {
+      "id": "WD-3",
+      "rule": "hard-wait",
+      "smell": "InventoryPage pauses 500 ms",
+      "refactor": "Use waitUntil on the cart badge text instead of browser.pause.",
+      "file": "test/pageobjects/inventory.page.ts",
+      "marker": "browser.pause(500)"
+    },
+    {
+      "id": "WD-4",
+      "rule": "assertion-in-model",
+      "smell": "SecurePage asserts the flash text",
+      "refactor": "Return flashAlert.getText() and assert in the spec.",
+      "file": "test/pageobjects/secure.page.ts"
+    },
+    {
+      "id": "WD-5",
+      "rule": "sideways",
+      "smell": "InventoryPage.openFirstItem hands back ItemPage",
+      "refactor": "Return nothing; the spec or a flow imports ItemPage.",
+      "nodes": [
+        "InventoryPage",
+        "ItemPage"
+      ]
+    },
+    {
+      "id": "WD-6",
+      "rule": "god-page",
+      "smell": "AccountPage has 24 public members",
+      "refactor": "Split into profile, address and payment page objects or sections.",
+      "file": "test/pageobjects/account.page.ts"
+    },
+    {
+      "id": "WD-6b",
+      "rule": "unused-page",
+      "smell": "No spec or flow reaches AccountPage",
+      "refactor": "Cover it with a spec or delete it.",
+      "file": "test/pageobjects/account.page.ts"
+    },
+    {
+      "id": "WD-7",
+      "rule": "test-bypasses-model",
+      "smell": "The terms spec calls $() itself",
+      "refactor": "Add a chkTerms getter and a declineTerms() method to a page object.",
+      "file": "test/specs/checkout.e2e.ts"
+    },
+    {
+      "id": "WD-8",
+      "rule": "hard-wait",
+      "smell": "The terms spec pauses 1000 ms",
+      "refactor": "Drop it; toBeDisabled() already waits.",
+      "file": "test/specs/checkout.e2e.ts",
+      "marker": "browser.pause(1000)"
+    }
+  ]
+}
