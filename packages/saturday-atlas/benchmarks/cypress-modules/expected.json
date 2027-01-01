@@ -1,0 +1,97 @@
+{
+  "suite": "cypress-modules",
+  "style": "Cypress with exported page-module objects (no classes) and custom commands as the flow layer",
+  "vocabulary": "page module, selector, custom command, spec",
+  "expected": [
+    {
+      "id": "CY-1",
+      "rule": "wrong-direction",
+      "smell": "cartPage calls the checkoutAsGuest custom command",
+      "refactor": "Delete cartPage.checkoutAsGuest; specs call cy.checkoutAsGuest() directly.",
+      "nodes": [
+        "cartPage",
+        "checkoutAsGuest"
+      ]
+    },
+    {
+      "id": "CY-1b",
+      "rule": "cycle",
+      "smell": "cartPage and the checkoutAsGuest command use each other",
+      "refactor": "Same fix as CY-1.",
+      "nodes": [
+        "cartPage",
+        "checkoutAsGuest"
+      ]
+    },
+    {
+      "id": "CY-2",
+      "rule": "raw-locator-in-page",
+      "smell": "productPage writes .add-to-cart inline",
+      "refactor": "Add an addToCartButton selector to the module and use cy.get(this.addToCartButton).",
+      "file": "cypress/pages/product.page.ts"
+    },
+    {
+      "id": "CY-3",
+      "rule": "hard-wait",
+      "smell": "productPage waits 500 ms",
+      "refactor": "Wait on the cart badge: cy.get(badge).should('have.text', '1').",
+      "file": "cypress/pages/product.page.ts",
+      "marker": "cy.wait(500)"
+    },
+    {
+      "id": "CY-4",
+      "rule": "assertion-in-model",
+      "smell": "cartPage asserts with .should()",
+      "refactor": "Keep .should() in the spec; the page module only exposes selectors and actions.",
+      "file": "cypress/pages/cart.page.ts"
+    },
+    {
+      "id": "CY-5",
+      "rule": "sideways",
+      "smell": "productPage.goToCart drives cartPage",
+      "refactor": "Move the hand-off into a custom command or the spec.",
+      "nodes": [
+        "productPage",
+        "cartPage"
+      ]
+    },
+    {
+      "id": "CY-6",
+      "rule": "god-page",
+      "smell": "accountPage has 24 public members",
+      "refactor": "Split into profile, address and payment modules.",
+      "file": "cypress/pages/account.page.ts"
+    },
+    {
+      "id": "CY-6b",
+      "rule": "unused-page",
+      "smell": "No spec or command reaches accountPage",
+      "refactor": "Cover it with a spec or delete it.",
+      "file": "cypress/pages/account.page.ts"
+    },
+    {
+      "id": "CY-7",
+      "rule": "test-bypasses-model",
+      "smell": "The terms spec uses cy.get and cy.contains itself",
+      "refactor": "Add a declineTerms() action and a payButton selector to cartPage.",
+      "file": "cypress/e2e/checkout.cy.ts"
+    },
+    {
+      "id": "CY-8",
+      "rule": "hard-wait",
+      "smell": "The terms spec waits 1000 ms",
+      "refactor": "Drop it; should('be.disabled') already retries.",
+      "file": "cypress/e2e/checkout.cy.ts",
+      "marker": "cy.wait(1000)"
+    },
+    {
+      "id": "CY-9",
+      "rule": "app-action",
+      "smell": "The empty-cart spec seeds state through window.store",
+      "refactor": "Proposed info finding: a deliberate UI bypass, reported apart from test-bypasses-model.",
+      "file": "cypress/e2e/checkout.cy.ts",
+      "marker": "cy.window().its('store')",
+      "proposed": true
+    }
+  ]
+}

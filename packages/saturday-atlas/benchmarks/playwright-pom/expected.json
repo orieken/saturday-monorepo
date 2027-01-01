@@ -1,0 +1,95 @@
+{
+  "suite": "playwright-pom",
+  "style": "Playwright Test with class page objects, a component class and an *Actions flow class",
+  "vocabulary": "page object, component, actions class, spec",
+  "expected": [
+    {
+      "id": "PW-1",
+      "rule": "wrong-direction",
+      "smell": "CartPage runs CheckoutActions",
+      "refactor": "Delete CartPage.checkoutAsGuest and call CheckoutActions.payAsGuest from the spec.",
+      "nodes": [
+        "CartPage",
+        "CheckoutActions"
+      ]
+    },
+    {
+      "id": "PW-1b",
+      "rule": "cycle",
+      "smell": "CartPage and CheckoutActions use each other",
+      "refactor": "Same fix as PW-1: once the page stops calling the actions class, the loop is gone.",
+      "nodes": [
+        "CartPage",
+        "CheckoutActions"
+      ]
+    },
+    {
+      "id": "PW-2",
+      "rule": "raw-locator-in-page",
+      "smell": "ProductPage builds .add-to-cart inline",
+      "refactor": "Add an addToCartButton locator in the constructor and click that.",
+      "file": "pages/product.page.ts"
+    },
+    {
+      "id": "PW-3",
+      "rule": "hard-wait",
+      "smell": "ProductPage waits 500 ms",
+      "refactor": "Wait for the cart badge count to change instead of a fixed time.",
+      "file": "pages/product.page.ts",
+      "marker": "this.page.waitForTimeout(500)"
+    },
+    {
+      "id": "PW-4",
+      "rule": "assertion-in-model",
+      "smell": "LoginPage asserts the welcome text",
+      "refactor": "Return the welcome locator (or a signedIn() boolean) and assert in the spec.",
+      "file": "pages/login.page.ts"
+    },
+    {
+      "id": "PW-4b",
+      "rule": "raw-locator-in-page",
+      "smell": "LoginPage builds the welcome locator inline inside that assertion",
+      "refactor": "Move the welcome text into a constructor locator as part of the PW-4 fix.",
+      "file": "pages/login.page.ts"
+    },
+    {
+      "id": "PW-5",
+      "rule": "sideways",
+      "smell": "ProductPage.goToCart builds a CartPage",
+      "refactor": "Return nothing and let an actions class or the spec create CartPage.",
+      "nodes": [
+        "ProductPage",
+        "CartPage"
+      ]
+    },
+    {
+      "id": "PW-6",
+      "rule": "god-page",
+      "smell": "AccountPage has 24 public members",
+      "refactor": "Split into ProfileSection, AddressSection and PaymentSection components.",
+      "file": "pages/account.page.ts"
+    },
+    {
+      "id": "PW-6b",
+      "rule": "unused-page",
+      "smell": "No spec or actions class reaches AccountPage",
+      "refactor": "Cover it with a spec or delete it.",
+      "file": "pages/account.page.ts"
+    },
+    {
+      "id": "PW-7",
+      "rule": "test-bypasses-model",
+      "smell": "The terms spec unchecks a checkbox and reads the Pay button itself",
+      "refactor": "Add CartPage.declineTerms() and a payButton locator; the spec calls those.",
+      "file": "tests/checkout.spec.ts"
+    },
+    {
+      "id": "PW-8",
+      "rule": "hard-wait",
+      "smell": "The terms spec waits 1000 ms",
+      "refactor": "Drop it; toBeDisabled() already retries until it passes.",
+      "file": "tests/checkout.spec.ts",
+      "marker": "page.waitForTimeout(1000)"
+    }
+  ]
+}
