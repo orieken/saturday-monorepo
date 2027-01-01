@@ -1,0 +1,47 @@
+{"at":"2026-12-31T23:06:53.394416Z","kind":"run.started"}
+{"at":"2026-12-31T23:06:53.394836Z","kind":"stage.started","stage":"context-engineer","sequence":1}
+{"at":"2026-12-31T23:09:15.661901Z","kind":"stage.completed","stage":"context-engineer","sequence":1}
+{"at":"2026-12-31T23:09:15.662519Z","kind":"stage.started","stage":"analyst","sequence":2}
+{"at":"2026-12-31T23:13:39.597452Z","kind":"stage.completed","stage":"analyst","sequence":2}
+{"at":"2026-12-31T23:13:39.597699Z","kind":"stage.started","stage":"router","sequence":3}
+{"at":"2026-12-31T23:13:39.644295Z","kind":"stage.completed","stage":"router","sequence":3}
+{"at":"2026-12-31T23:13:39.644522Z","kind":"stage.skipped","stage":"data-engineer","sequence":4,"reason":"no data-model change to sequence"}
+{"at":"2026-12-31T23:13:39.644709Z","kind":"stage.skipped","stage":"sre-engineer","sequence":5,"reason":"the analysis declares no served runtime surface, so no availability or latency SLI applies"}
+{"at":"2026-12-31T23:13:39.644922Z","kind":"stage.started","stage":"architect","sequence":6}
+{"at":"2026-12-31T23:19:53.401002Z","kind":"stage.completed","stage":"architect","sequence":6}
+{"at":"2026-12-31T23:19:53.401583Z","kind":"stage.started","stage":"performance-engineer","sequence":7}
+{"at":"2026-12-31T23:22:14.016409Z","kind":"stage.completed","stage":"performance-engineer","sequence":7}
+{"at":"2026-12-31T23:22:14.017091Z","kind":"stage.started","stage":"acceptance-scenarios","sequence":8}
+{"at":"2026-12-31T23:24:43.603551Z","kind":"stage.completed","stage":"acceptance-scenarios","sequence":8}
+{"at":"2026-12-31T23:24:43.635115Z","kind":"gate.waiting","stage":"developer","gate":"confirm-design"}
+{"at":"2026-12-31T23:28:54.022883Z","kind":"artifact.corrected","stage":"architect","gate":"confirm-design","agent":"architect","correction":"+5/-0","diffPath":".claude/feature-workspace/atlas-ai-review/.approved/confirm-design/corrections/architect.diff"}
+{"at":"2026-12-31T23:28:54.023299Z","kind":"gate.approved","gate":"confirm-design","approvalMethod":"flag"}
+{"at":"2026-12-31T23:28:54.02381Z","kind":"run.resumed"}
+{"at":"2026-12-31T23:28:54.060332Z","kind":"stage.started","stage":"developer","sequence":9}
+{"at":"2026-12-31T23:55:41.286706Z","kind":"stage.completed","stage":"developer","sequence":9}
+{"at":"2026-12-31T23:55:41.287394Z","kind":"stage.started","stage":"code-reviewer","sequence":10}
+{"at":"2026-12-31T23:59:25.875312Z","kind":"stage.completed","stage":"code-reviewer","sequence":10}
+{"at":"2026-12-31T23:59:25.875672Z","kind":"stage.started","stage":"accessibility-engineer","sequence":11}
+{"at":"2027-01-01T00:01:36.525017Z","kind":"stage.completed","stage":"accessibility-engineer","sequence":11}
+{"at":"2027-01-01T00:01:36.525452Z","kind":"stage.started","stage":"security-reviewer","sequence":12}
+{"at":"2027-01-01T00:08:01.884249Z","kind":"stage.completed","stage":"security-reviewer","sequence":12}
+{"at":"2027-01-01T00:08:01.920781Z","kind":"gate.waiting","stage":"qa-engineer","gate":"confirm-security"}
+{"at":"2027-01-01T05:26:00.375531Z","kind":"gate.approved","gate":"confirm-security","approvalMethod":"flag"}
+{"at":"2027-01-01T05:26:00.37651Z","kind":"run.resumed"}
+{"at":"2027-01-01T05:26:00.469186Z","kind":"stage.started","stage":"qa-engineer","sequence":13}
+{"at":"2027-01-01T05:33:13.865079Z","kind":"stage.completed","stage":"qa-engineer","sequence":13}
+{"at":"2027-01-01T05:33:13.865689Z","kind":"stage.started","stage":"visual-qa-engineer","sequence":14}
+{"at":"2027-01-01T05:33:42.660247Z","kind":"stage.completed","stage":"visual-qa-engineer","sequence":14}
+{"at":"2027-01-01T05:33:42.660616Z","kind":"stage.started","stage":"tech-writer","sequence":15}
+{"at":"2027-01-01T05:37:33.380338Z","kind":"stage.completed","stage":"tech-writer","sequence":15}
+{"at":"2027-01-01T05:37:33.380661Z","kind":"stage.started","stage":"pre-ship-checks","sequence":16}
+{"at":"2027-01-01T05:41:45.680416Z","kind":"stage.failed","stage":"pre-ship-checks","sequence":16,"error":"pre-ship check \"ui-suite\": exited 1"}
+{"at":"2027-01-01T07:42:15.157617Z","kind":"run.resumed"}
+{"at":"2027-01-01T07:42:15.249204Z","kind":"stage.started","stage":"pre-ship-checks","sequence":16}
+{"at":"2027-01-01T07:49:35.195607Z","kind":"stage.completed","stage":"pre-ship-checks","sequence":16}
+{"at":"2027-01-01T07:49:35.243069Z","kind":"gate.waiting","stage":"devops-engineer","gate":"confirm-ship"}
+{"at":"2027-01-01T08:02:00.083236Z","kind":"gate.approved","gate":"confirm-ship","approvalMethod":"flag"}
+{"at":"2027-01-01T08:02:00.083967Z","kind":"run.resumed"}
+{"at":"2027-01-01T08:02:00.174358Z","kind":"stage.started","stage":"devops-engineer","sequence":17}
+{"at":"2027-01-01T08:03:20.941543Z","kind":"stage.completed","stage":"devops-engineer","sequence":17}
+{"at":"2027-01-01T08:03:20.941618Z","kind":"run.completed"}

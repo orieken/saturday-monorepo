@@ -30,3 +30,12 @@ describe('config layer never touches the filesystem or network outside init.ts',
     DISALLOWED.forEach((specifier) => expect(text).not.toContain(specifier));
   });
 });
+
+describe('review use-case layer stays pure: no SDK, no adapter, no filesystem or network', () => {
+  const DISALLOWED = ['@anthropic-ai/sdk', '../providers/', 'node:fs', 'node:net', 'node:http', 'node:child_process'];
+
+  it.each(readdirSync(resolve(SRC, 'review')))('review/%s imports none of the forbidden specifiers', (file) => {
+    const text = fileText(`review/${file}`);
+    DISALLOWED.forEach((specifier) => expect(text).not.toContain(specifier));
+  });
+});
