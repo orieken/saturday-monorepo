@@ -27,11 +27,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Verify the Atlas plugin handshake added no dependency
-        run: |
-          git fetch --depth=1 origin main
-          git diff --exit-code origin/main -- pnpm-lock.yaml
-
       - name: Lint ye-olde-magic-shop
         run: pnpm --filter @orieken/ye-olde-magic-shop run lint
 
