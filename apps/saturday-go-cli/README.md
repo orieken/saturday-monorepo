@@ -122,16 +122,17 @@ records every tape to `demo/out/<name>.gif`.
 
 | Command | Tape | GIF |
 |---|---|---|
-| `saturday help` | `demo/help.tape` | `demo/out/help.gif` |
-| `saturday version` | `demo/version.tape` | `demo/out/version.gif` |
-| `sat` | `demo/sat.tape` | `demo/out/sat.gif` |
-| `saturday plugin add` | `demo/plugin-add.tape` | `demo/out/plugin-add.gif` |
-| `saturday plugin list` | `demo/plugin-list.tape` | `demo/out/plugin-list.gif` |
-| `saturday plugin remove` | `demo/plugin-remove.tape` | `demo/out/plugin-remove.gif` |
-| `saturday doctor` | `demo/doctor.tape` | `demo/out/doctor.gif` |
-| `saturday atlas init` and `scan` | `demo/atlas.tape` | `demo/out/atlas.gif` |
+| `saturday help` | `demo/help.tape` | [demo/out/help.gif](demo/out/help.gif) |
+| `saturday version` | `demo/version.tape` | [demo/out/version.gif](demo/out/version.gif) |
+| `sat` | `demo/sat.tape` | [demo/out/sat.gif](demo/out/sat.gif) |
+| `saturday plugin add` | `demo/plugin-add.tape` | [demo/out/plugin-add.gif](demo/out/plugin-add.gif) |
+| `saturday plugin list` | `demo/plugin-list.tape` | [demo/out/plugin-list.gif](demo/out/plugin-list.gif) |
+| `saturday plugin remove` | `demo/plugin-remove.tape` | [demo/out/plugin-remove.gif](demo/out/plugin-remove.gif) |
+| `saturday doctor` | `demo/doctor.tape` | [demo/out/doctor.gif](demo/out/doctor.gif) |
+| `saturday atlas init` and `scan` | `demo/atlas.tape` | [demo/out/atlas.gif](demo/out/atlas.gif) |
 
-The GIFs are committed only after a person reviews them. To record them, and for
+A person reviewed these GIFs on 2027-01-02. Record them again, and have them reviewed, whenever a
+command's output changes. To record them, and for
 `make demo-check`, see "Saturday CLI (VHS)" in [Recording demos](../../docs/recording-demos.md).
 
 ## Development
