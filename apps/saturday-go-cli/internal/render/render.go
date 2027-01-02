@@ -81,6 +81,18 @@ func Version(w io.Writer, info domain.VersionInfo, asJSON bool) error {
 	return err
 }
 
+// PluginAdded confirms a registration. It prints the name and version, never
+// the path: a path can hold the user's home directory, and demos record this
+// line.
+func PluginAdded(w io.Writer, entry domain.PluginEntry) {
+	_, _ = fmt.Fprintf(w, "Added plugin %s %s\n", entry.Name, sanitizeForTerminal(entry.Version))
+}
+
+// PluginRemoved confirms that a registry entry was removed.
+func PluginRemoved(w io.Writer, name string) {
+	_, _ = fmt.Fprintf(w, "Removed plugin %s\n", sanitizeForTerminal(name))
+}
+
 // Doctor prints slice 1's doctor stub message.
 func Doctor(w io.Writer, message string) {
 	_, _ = fmt.Fprintln(w, message)

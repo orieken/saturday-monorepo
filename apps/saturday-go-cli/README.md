@@ -71,7 +71,8 @@ saturday plugin remove atlas
 
 - `plugin add <path>` resolves `<path>` to an absolute, symlink-free location, runs its
   `__metadata` handshake, and on success writes `{name, path, version, addedAt}` to the registry.
-  It writes nothing on any failure: a path that isn't executable, a handshake that times out or
+  It then prints `Added plugin <name> <version>`, with no path, because a path can show your home
+  folder. It writes nothing on any failure: a path that isn't executable, a handshake that times out or
   answers the wrong `schemaVersion`, or a name already registered without `--force`.
 - `plugin list` prints every plugin `saturday` can find — registered and on `PATH` — with its
   source (`registry` or `PATH`), version, and description. `--json` prints the same fields as
@@ -80,7 +81,9 @@ saturday plugin remove atlas
   wins dispatch. A plugin that doesn't answer `__metadata` within the timeout is marked
   `no metadata` and still dispatches; one that answers with an unsupported `schemaVersion` is
   marked `incompatible` and still dispatches — only `plugin add` refuses those.
-- `plugin remove <name>` deletes only that name's registry entry. It never touches a same-named
+- `plugin remove <name>` deletes only that name's registry entry and prints
+  `Removed plugin <name>`. Given a name that is not in the registry, it prints
+  `plugin "<name>" is not registered`, exits 1, and writes nothing. It never touches a same-named
   `PATH` binary — remove a `PATH` plugin by deleting or renaming the binary itself.
 
 ### The registry
@@ -108,16 +111,28 @@ of timeouts, never one timeout per plugin.
 | Code | When |
 |---|---|
 | `0` | The command completed normally. |
-| `1` | A dispatched plugin exited `1`, or `plugin remove` failed. |
+| `1` | A dispatched plugin exited `1`, or `plugin remove` failed, for example for a name that is not registered. |
 | `2` | No plugin matches the dispatched name; `doctor` (stub); a registry write was refused (corrupt `plugins.json`, missing plugin path, failed `__metadata` validation, name already registered without `--force`). |
 | `128 + N` | A dispatched plugin was killed by signal `N`. |
 
 ## Demos
 
-`make demo-check` records a [VHS](https://github.com/charmbracelet/vhs) terminal-session GIF for
-each built-in and plugin command, against a disposable `SATURDAY_HOME` and a no-op fake plugin —
-never a real credential. See [Recording demos](../../docs/recording-demos.md)'s "Go CLI (VHS)"
-section.
+Each command has a [VHS](https://github.com/charmbracelet/vhs) tape in `demo/`. `make demo`
+records every tape to `demo/out/<name>.gif`.
+
+| Command | Tape | GIF |
+|---|---|---|
+| `saturday help` | `demo/help.tape` | `demo/out/help.gif` |
+| `saturday version` | `demo/version.tape` | `demo/out/version.gif` |
+| `sat` | `demo/sat.tape` | `demo/out/sat.gif` |
+| `saturday plugin add` | `demo/plugin-add.tape` | `demo/out/plugin-add.gif` |
+| `saturday plugin list` | `demo/plugin-list.tape` | `demo/out/plugin-list.gif` |
+| `saturday plugin remove` | `demo/plugin-remove.tape` | `demo/out/plugin-remove.gif` |
+| `saturday doctor` | `demo/doctor.tape` | `demo/out/doctor.gif` |
+| `saturday atlas init` and `scan` | `demo/atlas.tape` | `demo/out/atlas.gif` |
+
+The GIFs are committed only after a person reviews them. To record them, and for
+`make demo-check`, see "Saturday CLI (VHS)" in [Recording demos](../../docs/recording-demos.md).
 
 ## Development
 

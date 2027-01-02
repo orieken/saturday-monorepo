@@ -95,8 +95,13 @@ func (s *Store) Add(entry domain.PluginEntry, force bool) error {
 	return s.writeAtomic(file)
 }
 
+// ErrNotRegistered reports a Remove of a name the registry does not hold.
+var ErrNotRegistered = errors.New("is not registered")
+
 // Remove deletes only the registry entry named name. It never touches a
-// same-named PATH binary.
+// same-named PATH binary. A name the registry does not hold is an error, and
+// nothing is written, so `plugin remove` never confirms a removal that did not
+// happen.
 func (s *Store) Remove(name string) error {
 	file, err := s.load()
 	if err != nil {
@@ -107,6 +112,9 @@ func (s *Store) Remove(name string) error {
 		if existing.Name != name {
 			kept = append(kept, existing)
 		}
+	}
+	if len(kept) == len(file.Plugins) {
+		return fmt.Errorf("plugin %q %w", name, ErrNotRegistered)
 	}
 	file.Plugins = kept
 	return s.writeAtomic(file)

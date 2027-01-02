@@ -113,3 +113,28 @@ func TestDoctor_PrintsTheStubMessage(t *testing.T) {
 
 	assert.Equal(t, "doctor is not available yet\n", buf.String())
 }
+
+func TestPluginAdded_PrintsNameAndVersionButNotThePath(t *testing.T) {
+	var buf bytes.Buffer
+	entry := domain.PluginEntry{Name: "atlas", Version: "0.2.0", Path: "/Users/someone/bin/saturday-atlas"}
+
+	render.PluginAdded(&buf, entry)
+
+	assert.Equal(t, "Added plugin atlas 0.2.0\n", buf.String())
+}
+
+func TestPluginAdded_StripsControlCharactersFromThePluginSuppliedVersion(t *testing.T) {
+	var buf bytes.Buffer
+
+	render.PluginAdded(&buf, domain.PluginEntry{Name: "atlas", Version: "0.2.0\x1b[31m"})
+
+	assert.Equal(t, "Added plugin atlas 0.2.0[31m\n", buf.String())
+}
+
+func TestPluginRemoved_NamesTheRemovedPlugin(t *testing.T) {
+	var buf bytes.Buffer
+
+	render.PluginRemoved(&buf, "atlas")
+
+	assert.Equal(t, "Removed plugin atlas\n", buf.String())
+}
