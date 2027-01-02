@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "feature": "atlas-ci",
+  "scenarios": [
+    {
+      "criterion": "build-and-test MUST run `pnpm exec playwright install --with-deps chromium`, then @orieken/saturday-atlas's `test` and `test:page` scripts, on every push to main and every pull request.",
+      "name": "Pushing to main installs Playwright browsers and runs both saturday-atlas test suites",
+      "given": ["A commit is pushed to the main branch"],
+      "when": ["The build-and-test job runs"],
+      "then": [
+        "Playwright browsers are installed with `pnpm exec playwright install --with-deps chromium` before any saturday-atlas test step runs",
+        "The @orieken/saturday-atlas `test` script (Vitest with coverage) runs and passes",
+        "The @orieken/saturday-atlas `test:page` script (Playwright against tests/page.spec.ts) runs and passes"
+      ]
+    },
+    {
+      "criterion": "build-and-test MUST run `pnpm exec playwright install --with-deps chromium`, then @orieken/saturday-atlas's `test` and `test:page` scripts, on every push to main and every pull request.",
+      "name": "Opening a pull request installs Playwright browsers and runs both saturday-atlas test suites",
+      "given": ["A pull request is opened or updated against the repository"],
+      "when": ["The build-and-test job runs"],
+      "then": [
+        "Playwright browsers are installed with `pnpm exec playwright install --with-deps chromium` before any saturday-atlas test step runs",
+        "The @orieken/saturday-atlas `test` script (Vitest with coverage) runs and passes",
+        "The @orieken/saturday-atlas `test:page` script (Playwright against tests/page.spec.ts) runs and passes"
+      ]
+    },
+    {
+      "criterion": "build-and-test MUST scan apps/ye-olde-magic-shop and upload the resulting atlas HTML and JSON as a build artifact, without failing the job on any finding the scan reports.",
+      "name": "The atlas scan of the sample app never fails the build and its report is uploaded",
+      "given": ["The build-and-test job reaches the atlas scan step for apps/ye-olde-magic-shop"],
+      "when": ["The atlas CLI scans apps/ye-olde-magic-shop and writes atlas.html and atlas.json with no --fail-on flag"],
+      "then": [
+        "The scan step exits successfully regardless of any finding the scan reports",
+        "A later step uploads atlas.html and atlas.json as a build artifact"
+      ]
+    },
+    {
+      "criterion": "@orieken/saturday-atlas MUST NOT appear in the publish job's Build Packages or Publish Packages step lists.",
+      "name": "The publish job never builds or publishes saturday-atlas",
+      "given": ["The publish job's Build Packages and Publish Packages step lists in packages.yml"],
+      "when": ["The publish job runs"],
+      "then": [
+        "@orieken/saturday-atlas does not appear in the Build Packages step list",
+        "@orieken/saturday-atlas does not appear in the Publish Packages step list"
+      ]
+    },
+    {
+      "criterion": "Every new `uses:` step added to packages.yml MUST pin to a full commit SHA with a version comment, and the workflow MUST carry an explicit permissions: block.",
+      "name": "Every newly added workflow step is pinned to a commit SHA and the workflow declares explicit permissions",
+      "given": ["packages.yml defines the build-and-test job with new `uses:` steps added for this feature"],
+      "when": ["Each new `uses:` step is inspected"],
+      "then": [
+        "Each new `uses:` step references a full 40-character commit SHA followed by a version comment",
+        "The workflow declares an explicit top-level permissions: block"
+      ]
+    }
+  ]
+}

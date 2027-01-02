@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 2,
+  "feature": "atlas-page-test",
+  "scenarios": [
+    {
+      "criterion": "Open the generated atlas HTML from disk and confirm it makes zero network requests.",
+      "name": "Opening the generated atlas from disk makes no network requests",
+      "given": ["The atlas HTML has been generated for fixtures/tangled-suite"],
+      "when": ["A user opens the generated atlas HTML file directly from disk in a browser and interacts with it"],
+      "then": [
+        "No network request fires beyond the initial local file:// document load",
+        "Every request observed during navigation and subsequent interaction stays confined to that one document load"
+      ]
+    },
+    {
+      "criterion": "Confirm each class and each test file touching the site model appears as a node in its layer's column.",
+      "name": "Every class and test file touching the site model appears as a node in its layer",
+      "given": ["The atlas has been generated for fixtures/tangled-suite"],
+      "when": ["A user views the rendered atlas page"],
+      "then": [
+        "Every class and every test file touching the site model appears as a node",
+        "Each node appears under its layer's column title"
+      ]
+    },
+    {
+      "criterion": "Confirm a good edge renders green and animates in its direction.",
+      "name": "A good edge renders green and animates in its direction",
+      "given": ["The atlas has been generated for a suite containing a good dependency edge"],
+      "when": ["A user views the rendered atlas page"],
+      "then": [
+        "The good edge renders in green",
+        "The good edge animates in its direction of flow"
+      ]
+    },
+    {
+      "criterion": "Confirm a sideways edge renders amber and does not flash.",
+      "name": "A sideways edge renders amber and stays still",
+      "given": ["The atlas has been generated for a suite containing a sideways dependency edge"],
+      "when": ["A user views the rendered atlas page"],
+      "then": [
+        "The sideways edge renders in amber",
+        "The sideways edge does not flash"
+      ]
+    },
+    {
+      "criterion": "Confirm a wrong edge renders red and flashes.",
+      "name": "A wrong edge renders red and flashes",
+      "given": ["The atlas has been generated for a suite containing a wrong dependency edge"],
+      "when": ["A user views the rendered atlas page"],
+      "then": [
+        "The wrong edge renders in red",
+        "The wrong edge flashes"
+      ]
+    },
+    {
+      "criterion": "Confirm that when the browser requests reduced motion, no edge animates and red edges stay red.",
+      "name": "Reduced motion stops edge animation but keeps wrong edges red",
+      "given": [
+        "The browser has requested reduced motion",
+        "The atlas has been generated for a suite containing good, sideways and wrong edges"
+      ],
+      "when": ["A user views the rendered atlas page under the reduced-motion preference"],
+      "then": [
+        "No edge animates",
+        "Every wrong edge keeps its red stroke colour"
+      ]
+    },
+    {
+      "criterion": "Confirm clicking a node dims every unconnected node and edge, and the panel lists its dependencies, dependents, registered elements and findings.",
+      "name": "Clicking a node dims unrelated elements and the panel shows its connections",
+      "given": ["The atlas has been generated for fixtures/tangled-suite"],
+      "when": ["A user clicks a node"],
+      "then": [
+        "Every node and edge not connected to the clicked node gains a dimmed appearance",
+        "The panel lists the clicked node's dependencies under 'Depends on'",
+        "The panel lists the clicked node's dependents under 'Used by'",
+        "The panel lists the clicked node's registered elements when any exist",
+        "The panel lists the clicked node's findings when any exist"
+      ]
+    },
+    {
+      "criterion": "Confirm clicking a finding selects the node it is about and the panel shows the file and line.",
+      "name": "Clicking a finding selects its node and shows the file and line",
+      "given": ["The atlas has been generated for a suite containing a node with a finding"],
+      "when": ["A user clicks a finding"],
+      "then": [
+        "The node the finding is about becomes selected",
+        "The panel shows the finding's file and line"
+      ]
+    },
+    {
+      "criterion": "Confirm switching on 'Problems only' hides every green edge and every node with no finding and no amber or red edge.",
+      "name": "Switching on 'Problems only' hides clean nodes and good edges",
+      "given": ["The atlas has been generated for a suite containing both clean and problem nodes and edges"],
+      "when": ["A user switches on 'Problems only'"],
+      "then": [
+        "Every green edge is hidden",
+        "Every node with no finding and no amber or red edge is hidden"
+      ]
+    },
+    {
+      "criterion": "Confirm a selector or file name holding literal <script> text renders as visible text and runs no script.",
+      "name": "Literal script tags in a selector render as text instead of running",
+      "given": [
+        "The atlas has been generated for a suite containing a registered element whose selector holds literal <script>alert(1)</script> text"
+      ],
+      "when": ["A user views the panel for that registered element"],
+      "then": [
+        "The literal <script> text renders as visible text",
+        "No script runs and no alert dialog fires"
+      ]
+    },
+    {
+      "criterion": "Confirm the HTML file holds no source line beyond the line each finding's snippet quotes.",
+      "name": "The generated HTML carries no source line beyond what findings quote",
+      "given": ["The atlas has been generated for fixtures/tangled-suite"],
+      "when": ["The generated HTML file is read as text"],
+      "then": [
+        "The HTML contains no fixture source line that is not one of the findings' quoted snippets"
+      ]
+    },
+    {
+      "criterion": "Measure the rendered HTML file's byte size for a 200-node atlas and confirm it is smaller than 1 MB.",
+      "name": "A 200-node atlas renders under 1 MB",
+      "given": ["A synthetic atlas with 200 nodes has been generated via renderAtlasPage()"],
+      "when": ["The rendered HTML file's byte size is measured"],
+      "then": [
+        "The measured byte size is smaller than 1,048,576 bytes",
+        "The measured byte count is recorded"
+      ]
+    },
+    {
+      "criterion": "Run `pnpm --filter @orieken/saturday-atlas run test:page` locally after `pnpm exec playwright install chromium` and confirm it passes.",
+      "name": "The Page test suite passes locally after installing Chromium",
+      "given": ["Chromium has been installed via pnpm exec playwright install chromium"],
+      "when": ["A developer runs pnpm --filter @orieken/saturday-atlas run test:page"],
+      "then": [
+        "The command exits successfully",
+        "Every Page acceptance-criterion scenario passes"
+      ]
+    }
+  ],
+  "retrieval": {
+    "issueRefs": ["atlas-page-test"]
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 2,
+  "feature": "atlas-ai-review",
+  "scenarios": [
+    {
+      "criterion": "Add `saturday-atlas review <dir> --out <file>`. It MUST scan, review, and write the HTML report with the review panel.",
+      "name": "Running review on a directory produces an HTML report with a review panel",
+      "given": ["A valid credential is configured", "The target directory contains a scannable Saturday site model"],
+      "when": ["The user runs `saturday-atlas review <dir> --out <file>`"],
+      "then": ["An HTML report is written to the given output file", "The written report includes the review panel"]
+    },
+    {
+      "criterion": "Resolve credentials only through the SDK's default lookup: `ANTHROPIC_API_KEY`, or an `ant auth login` profile. Never read a key from the scanned directory, and never write one anywhere.",
+      "name": "Credentials come only from the SDK's own lookup, never from the scanned directory",
+      "given": ["The scanned directory contains a file holding an API-key-shaped string", "ANTHROPIC_API_KEY is set, or an `ant auth login` profile exists"],
+      "when": ["The user runs the review command"],
+      "then": ["The credential used comes from the environment variable or the auth profile", "No credential is read from any file inside the scanned directory", "No credential is written to any file"]
+    },
+    {
+      "criterion": "Given no credential and no `--dry-run`, exit 3 before scanning and print how to set a credential.",
+      "name": "Reviewing without a credential and without --dry-run fails fast",
+      "given": ["No ANTHROPIC_API_KEY is set and no `ant auth login` profile exists"],
+      "when": ["The user runs the review command without --dry-run"],
+      "then": ["The command exits with status code 3", "The command prints how to set a credential", "The target directory is not scanned"]
+    },
+    {
+      "criterion": "Accept repeatable `--rules <path>` for the team's own Markdown or text rules documents.",
+      "name": "Multiple --rules documents are each folded into the rules pack",
+      "given": ["Two team-authored Markdown rules documents exist"],
+      "when": ["The user runs the review command with --rules given once for each document"],
+      "then": ["Both rules documents are included in the rules pack sent for review"]
+    },
+    {
+      "criterion": "Accept `--include-source`. Without it, send no source text to the provider.",
+      "name": "Source text is withheld unless --include-source is given",
+      "given": ["Findings exist that name source files"],
+      "when": ["The user runs the review command without --include-source"],
+      "then": ["No source file text is sent to the review provider"]
+    },
+    {
+      "criterion": "Given `--dry-run`, print the review input and its token count, send nothing, and exit 0. No credential is needed.",
+      "name": "Dry run previews the review input without sending anything or requiring a credential",
+      "given": ["No credential is configured"],
+      "when": ["The user runs the review command with --dry-run"],
+      "then": ["The review input and its token count are printed", "No request is sent to the provider", "The command exits with status code 0"]
+    },
+    {
+      "criterion": "Accept `--max-input-tokens <n>`, defaulting to 150000.",
+      "name": "The --max-input-tokens flag overrides the 150000 default ceiling",
+      "given": ["A credential is configured"],
+      "when": ["The user runs the review command with --max-input-tokens set to 50000"],
+      "then": ["The review input is governed by a 50000 token ceiling instead of the 150000 default"]
+    },
+    {
+      "criterion": "Always send the nodes and edges with their layers and verdicts, the findings, the preset, and the rules pack.",
+      "name": "The review input always includes the full site model, findings, preset, and rules pack",
+      "given": ["A scan has produced nodes, edges, layers, verdicts, and findings for the target directory"],
+      "when": ["The user runs the review command"],
+      "then": ["The review input sent to the provider includes every node and edge with its layer and verdict", "The review input includes the findings, the preset name, and the rules pack"]
+    },
+    {
+      "criterion": "Ship the Saturday Site-Centric rules and the Atlas layer and smell tables as the default rules pack.",
+      "name": "The default rules pack includes the Saturday Site-Centric rules and the Atlas layer and smell tables",
+      "given": ["No --rules flag is given"],
+      "when": ["The user runs the review command"],
+      "then": ["The rules pack sent for review includes the Saturday Site-Centric rules", "The rules pack includes the Atlas layer and smell tables"]
+    },
+    {
+      "criterion": "Given `--include-source`, also send the `.ts` and `.js` files named in error findings: at most 40, most error findings first, then by path.",
+      "name": "Included source is capped at 40 files, ordered by error-finding count then by path",
+      "given": ["More than 40 .ts and .js files are named in error findings, with differing numbers of error findings per file"],
+      "when": ["The user runs the review command with --include-source"],
+      "then": ["At most 40 files are sent as source", "Files with more error findings are sent before files with fewer", "Files tied on error-finding count are ordered by path, ascending"]
+    },
+    {
+      "criterion": "Replace strings in sent source that look like tokens or keys with `[redacted]`, and print how many were replaced.",
+      "name": "Token- and key-shaped strings in sent source are redacted and counted",
+      "given": ["A file selected for inclusion contains a string shaped like an API token or key"],
+      "when": ["The user runs the review command with --include-source"],
+      "then": ["The token- or key-shaped string is replaced with [redacted] in the text sent to the provider", "The number of replacements made is printed before sending"]
+    },
+    {
+      "criterion": "Above the token ceiling, drop green edges first. If still over it, exit 5 and name the largest remaining part.",
+      "name": "Over the token ceiling, green edges are dropped first, and persistent overage exits without sending",
+      "given": ["The review input exceeds the configured token ceiling"],
+      "when": ["The user runs the review command"],
+      "then": ["Green edges are removed from the review input first", "If the input is still over the ceiling after removing all green edges, the command exits with status code 5 and names the largest remaining part", "Nothing is sent to the provider when exit code 5 occurs"]
+    },
+    {
+      "criterion": "Before sending, print the counts, the file list, and the token count.",
+      "name": "A pre-send summary prints counts, the file list, and the token count",
+      "given": ["A credential is configured and --dry-run is not given"],
+      "when": ["The user runs the review command"],
+      "then": ["Before any request is sent, the command prints the relevant counts, the list of included files, and the total token count"]
+    },
+    {
+      "criterion": "Request structured output: a summary, one verdict per rule id (`pass`, `warn`, or `fail`, each with node ids as evidence), and at most three ranked changes.",
+      "name": "The review requests a structured response with a summary, per-rule verdicts, and up to three ranked changes",
+      "given": ["A credential is configured"],
+      "when": ["The user runs the review command"],
+      "then": ["The request asks for a summary", "The request asks for one verdict per rule id, each pass, warn, or fail, with node ids as evidence", "The request asks for at most three ranked changes"]
+    },
+    {
+      "criterion": "Drop any claim whose node id is not in the map. Show the rest, and state how many were dropped.",
+      "name": "Claims citing an unknown node id are dropped and counted, while valid claims are kept",
+      "given": ["The provider's structured response includes one claim citing a node id that is not in the Atlas map, alongside other claims citing valid node ids"],
+      "when": ["The response is processed"],
+      "then": ["The claim citing the unknown node id is dropped", "The remaining valid claims are shown", "The report states how many claims were dropped"]
+    },
+    {
+      "criterion": "Render the review with `textContent` only. The panel MUST NOT quote more than one source line per claim.",
+      "name": "The review panel renders as plain text with at most one quoted source line per claim",
+      "given": ["A review response has been received and validated"],
+      "when": ["The HTML report is rendered"],
+      "then": ["The review panel's content is set using textContent only", "No claim in the panel quotes more than one line of source"]
+    },
+    {
+      "criterion": "Show the model name, the date, and the input token count in the panel footer.",
+      "name": "The review panel footer shows the model name, the date, and the input token count",
+      "given": ["A review response has been received and validated"],
+      "when": ["The HTML report is rendered"],
+      "then": ["The review panel footer shows the model name used for the review", "The footer shows the date of the review", "The footer shows the input token count"]
+    },
+    {
+      "criterion": "Define the `ReviewProvider` interface in the domain layer. Only the adapter MAY import `@anthropic-ai/sdk`. A test MUST enforce this.",
+      "name": "Only the Anthropic adapter imports the provider SDK",
+      "given": ["The codebase defines a ReviewProvider interface in the domain layer"],
+      "when": ["The codebase is checked for imports of the Anthropic SDK"],
+      "then": ["Only the Anthropic adapter's source file imports the Anthropic SDK", "No other file imports it"]
+    },
+    {
+      "criterion": "Ship one Anthropic adapter. The default model is the named constant `claude-opus-5-6`; `--model` changes it.",
+      "name": "The --model flag overrides the default model, claude-opus-5-6",
+      "given": ["A credential is configured"],
+      "when": ["The user runs the review command with --model set to a different model name"],
+      "then": ["The request uses the given model name instead of the default claude-opus-5-6"]
+    },
+    {
+      "criterion": "Use adaptive thinking and streaming, `max_tokens` 8000, a 120-second request timeout, and the SDK's own 2 retries. Add no custom retry loop.",
+      "name": "A failing provider is retried only by the SDK's own policy, never by a custom loop",
+      "given": ["The review provider fails twice before succeeding on the third attempt"],
+      "when": ["The user runs the review command"],
+      "then": ["The provider is called no more than the SDK's own allowance of 2 retries", "The review still completes successfully", "The request carries a 120 second timeout and a max_tokens of 8000"]
+    },
+    {
+      "criterion": "Given a `refusal` or `schema_enforcement_failed` stop reason, write the report without the review panel, print why, and exit 4.",
+      "name": "A refusal or schema enforcement failure produces the Atlas report without a review panel",
+      "given": ["The review provider returns a refusal or schema_enforcement_failed stop reason"],
+      "when": ["The user runs the review command"],
+      "then": ["The HTML report is written without a review panel", "The reason is printed", "The command exits with status code 4"]
+    },
+    {
+      "criterion": "Given a timeout or a provider error, write the normal Atlas report and exit 4.",
+      "name": "A provider timeout or error still produces the normal Atlas report",
+      "given": ["The review provider request times out or returns an error"],
+      "when": ["The user runs the review command"],
+      "then": ["The normal Atlas report is written", "The command exits with status code 4"]
+    },
+    {
+      "criterion": "Never let the API key appear in the report, logs, `--dry-run` output, or any error message.",
+      "name": "The API key never appears in output, reports, or error messages",
+      "given": ["A credential is configured"],
+      "when": ["The user runs the review command across its dry-run, success, refusal, timeout, and over-ceiling paths"],
+      "then": ["The API key does not appear in the written report", "The API key does not appear in any printed output", "The API key does not appear in any error message"]
+    },
+    {
+      "criterion": "Use a fake `ReviewProvider` in every automated test. CI MUST make no network call and MUST NOT set a key.",
+      "name": "The automated test suite exercises review entirely through a fake provider",
+      "given": ["The automated test suite runs in CI"],
+      "when": ["The review command's behavior is tested"],
+      "then": ["Every test uses a fake review provider in place of the real one", "No test makes a network call", "No test requires ANTHROPIC_API_KEY to be set"]
+    },
+    {
+      "criterion": "Keep `scan` making no network call; only `review` calls the provider.",
+      "name": "Scanning alone never calls the provider",
+      "given": ["A target directory to scan"],
+      "when": ["The user runs the scan command"],
+      "then": ["No network call is made", "Only the review command calls the review provider"]
+    },
+    {
+      "criterion": "State in the README exactly what leaves the machine with and without `--include-source`.",
+      "name": "The README documents exactly what data leaves the machine with and without --include-source",
+      "given": ["The project's README"],
+      "when": ["A reader looks up what the review command sends to the provider"],
+      "then": ["The README states exactly what is sent without --include-source", "The README states exactly what is sent with --include-source"]
+    },
+    {
+      "criterion": "Keep the `pnpm-lock.yaml` diff limited to the `saturday-atlas` importer's entries.",
+      "name": "Adding the review feature changes only the saturday-atlas importer's entries in the lockfile",
+      "given": ["The repository's pnpm-lock.yaml before this feature's dependency changes"],
+      "when": ["The feature's new dependencies are added"],
+      "then": ["The resulting diff to pnpm-lock.yaml touches only the saturday-atlas importer's entries"]
+    }
+  ],
+  "retrieval": {
+    "domainTerms": ["Site Model", "Layer", "Dependency (Edge)", "Verdict", "Smell", "Finding", "Atlas", "Layer map", "Preset", "Layer rule", "Matcher", "Unmapped node", "Review", "Rules pack", "Rule id", "Review input", "Provider"],
+    "issueRefs": ["intake/atlas-ai-review", "features/saturday-atlas-ai-review.md"]
+  }
+}

@@ -1,0 +1,1 @@
+That background `find` command (superseded once the template was located manually) has finished and can be disregarded — the devops-report.md above is already complete.

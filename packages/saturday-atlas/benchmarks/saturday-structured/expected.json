@@ -1,0 +1,15 @@
+{
+  "suite": "saturday-structured",
+  "style": "After, for both pairs: the same ten scenarios as Cucumber features on a Saturday site model (Shop site, five pages, three flows, two custom elements)",
+  "vocabulary": "site, page, flow, element, step",
+  "expected": [
+    {
+      "id": "SS-FP-1",
+      "rule": "wrong-direction",
+      "smell": "Atlas false positive: world.ts refers to its own World class, which Atlas places in the test layer",
+      "refactor": "Atlas fix: ignore a test file that refers to a class it declares, and judge test to test as sideways. ye-olde-magic-shop shows the same 2 red edges (world.ts, hooks.ts).",
+      "file": "features/support/world.ts",
+      "falsePositive": true
+    }
+  ]
+}

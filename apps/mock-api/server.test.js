@@ -455,3 +455,28 @@ test('geodesicDistanceKm', () => {
   const closeDistance = app.geodesicDistanceKm({ lat: 10, lng: 20 }, { lat: 10.001, lng: 20 }, 6000);
   assert.ok(closeDistance < 1);
 });
+
+/**
+ * @issue mock-api-atomic-write
+ * @ac writeJSON - a reader never sees the target file empty or half written while it is saved,
+ *     because the new content is written elsewhere and renamed into place.
+ */
+test('writeJSON replaces the file without ever leaving it empty', (t) => {
+  const directory = fs.mkdtempSync(path.join(require('os').tmpdir(), 'mock-api-write-'));
+  const target = path.join(directory, 'expeditions.json');
+  fs.writeFileSync(target, JSON.stringify([{ name: 'old' }]), 'utf8');
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+
+  const contentSeenDuringWrite = [];
+  const realWriteFileSync = fs.writeFileSync;
+  t.mock.method(fs, 'writeFileSync', (file, ...rest) => {
+    realWriteFileSync(file, ...rest);
+    contentSeenDuringWrite.push(fs.readFileSync(target, 'utf8'));
+  });
+
+  assert.equal(app.writeJSON(target, [{ name: 'new' }]), true);
+
+  assert.deepEqual(contentSeenDuringWrite, [JSON.stringify([{ name: 'old' }])]);
+  assert.deepEqual(JSON.parse(fs.readFileSync(target, 'utf8')), [{ name: 'new' }]);
+  assert.deepEqual(fs.readdirSync(directory), ['expeditions.json']);
+});
