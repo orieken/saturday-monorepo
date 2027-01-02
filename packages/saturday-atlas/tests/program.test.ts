@@ -36,6 +36,29 @@ describe('buildProgram', () => {
     expect(aliased.declarations?.[0]?.getSourceFile().fileName).toBe('lib/a.ts');
   });
 
+  it.each([
+    ['./b.js', 'lib/b.js', ts.Extension.Js],
+    ['./b.mjs', 'lib/b.mjs', ts.Extension.Mjs],
+    ['./b.cjs', 'lib/b.cjs', ts.Extension.Cjs],
+    ['./b', 'lib/b/index.js', ts.Extension.Js],
+  ] as const)('resolveModuleNames resolves %s to %s with extension %s', (specifier, resolvedPath, extension) => {
+    const byPath = new Map([[resolvedPath, parseSource(resolvedPath, 'export class B {}')]]);
+    const host = createHost(byPath);
+    const [resolved] = host.resolveModuleNames!([specifier], 'lib/a.ts', undefined, undefined, {} as ts.CompilerOptions);
+    expect(resolved).toEqual({ resolvedFileName: resolvedPath, extension });
+  });
+
+  it('resolves cross-file symbols through a .js import, not just .ts', () => {
+    const a = parseSource('lib/a.js', `export class A {}`);
+    const b = parseSource('lib/b.js', `import { A } from './a';\nexport class B extends A {}`);
+    const { checker, program } = buildProgram([a, b]);
+    const bFile = program.getSourceFile('lib/b.js')!;
+    const importedA = ((bFile.statements[0] as ts.ImportDeclaration).importClause!.namedBindings as ts.NamedImports).elements[0].name;
+    const symbol = checker.getSymbolAtLocation(importedA)!;
+    const aliased = checker.getAliasedSymbol(symbol);
+    expect(aliased.declarations?.[0]?.getSourceFile().fileName).toBe('lib/a.js');
+  });
+
   it('leaves a relative import unresolved when it points at a file outside the scanned list', () => {
     const files = [parseSource('lib/a.ts', `import { Missing } from './missing';\nexport class A {}`)];
     const { checker, program } = buildProgram(files);
