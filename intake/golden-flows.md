@@ -15,7 +15,7 @@ autonomy: inherit
 depends-on: [golden-test-ids]
 budget:
   max-attempts: 2
-  max-usd: 25
+  max-usd: 50
   max-hours: 3
 scope:
   paths: [apps/ye-olde-magic-shop/lib/**, apps/ye-olde-magic-shop/tests/**, docs/**]
@@ -88,3 +88,9 @@ app. Changing `.feature` files is out of scope for every golden order.
 ## Re-run
 
 2026-12-30: re-claimed after pre-ship check "ui-suite" failed with exit 3 because Docker was not running on the factory host. No change to the request.
+
+2027-01-02: re-claimed after pre-ship check "ui-suite" failed with exit 1: the mock API read an
+empty `expeditions.json` mid-write ("Unexpected end of JSON input"). PR #48 writes those files
+atomically; it merged after this order's worktree was branched, so the order runs again from main.
+The budget rises to $50 because it covers every attempt: $11.71 is spent and one full pass costs
+about $24. No change to the request.
