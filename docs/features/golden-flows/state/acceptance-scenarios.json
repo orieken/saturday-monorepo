@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "feature": "golden-flows",
+  "scenarios": [
+    {
+      "criterion": "login.flow.ts and checkout.flow.ts MUST exist in lib/site/flows/, each extend BaseFlow, take typed parameters, and call only pages from the site, never another Flow.",
+      "name": "LoginFlow and CheckoutFlow are flows that only call pages, never another flow",
+      "given": [
+        "the site's flow layer follows the established BaseFlow contract"
+      ],
+      "when": [
+        "a test author inspects LoginFlow and CheckoutFlow"
+      ],
+      "then": [
+        "both LoginFlow and CheckoutFlow extend BaseFlow",
+        "both declare a dedicated typed parameters interface for execute()",
+        "execute() calls only methods reached through this.getPage<T>('pageName'), never another Flow"
+      ]
+    },
+    {
+      "criterion": "CheckoutFlow.execute() takes { addProduct? } and calls only HomePage (addFirstProductToCart/addRandomProductToCart, goToCart) and CartPage.completeTransaction().",
+      "name": "CheckoutFlow defaults to adding the first product when addProduct is omitted",
+      "given": [
+        "checkoutFlow is available on the site"
+      ],
+      "when": [
+        "a test author calls checkoutFlow.execute() with no addProduct parameter"
+      ],
+      "then": [
+        "the flow calls HomePage.addFirstProductToCart()",
+        "the flow does not call HomePage.addRandomProductToCart()",
+        "the flow goes to the cart and calls CartPage.completeTransaction()"
+      ]
+    },
+    {
+      "criterion": "CheckoutFlow.execute() takes { addProduct? } and calls only HomePage (addFirstProductToCart/addRandomProductToCart, goToCart) and CartPage.completeTransaction().",
+      "name": "CheckoutFlow adds a random product when addProduct is 'random'",
+      "given": [
+        "checkoutFlow is available on the site"
+      ],
+      "when": [
+        "a test author calls checkoutFlow.execute({ addProduct: 'random' })"
+      ],
+      "then": [
+        "the flow calls HomePage.addRandomProductToCart()",
+        "the flow does not call HomePage.addFirstProductToCart()",
+        "the flow goes to the cart and calls CartPage.completeTransaction()"
+      ]
+    },
+    {
+      "criterion": "LoginFlow.execute() takes { email, password } and calls only LoginPage.navigate() and LoginPage.login(email, password).",
+      "name": "LoginFlow drives a login using only LoginPage",
+      "given": [
+        "loginFlow is available on the site"
+      ],
+      "when": [
+        "a test author calls loginFlow.execute({ email, password })"
+      ],
+      "then": [
+        "the flow calls LoginPage.navigate()",
+        "the flow calls LoginPage.login(email, password)",
+        "the flow calls no page or flow other than LoginPage"
+      ]
+    },
+    {
+      "criterion": "Both flows define a dedicated <Name>Params interface, implement execute(params?: Record<string, unknown>) casting via `params as unknown as XParams`, and reach pages through this.getPage<T>('pageName'), matching DrawLineFlow's pattern exactly.",
+      "name": "New flows follow the established DrawLineFlow authoring pattern",
+      "given": [
+        "draw-line.flow.ts already defines the flow-authoring pattern for this site"
+      ],
+      "when": [
+        "a developer compares LoginFlow and CheckoutFlow against DrawLineFlow"
+      ],
+      "then": [
+        "each new flow sits beside draw-line.flow.ts in lib/site/flows/",
+        "each new flow defines its own <Name>Params interface and casts params the same way DrawLineFlow does",
+        "each new flow resolves its pages through this.getPage<T>('pageName') exactly as DrawLineFlow does"
+      ]
+    },
+    {
+      "criterion": "this.registerFlow('loginFlow', LoginFlow); this.registerFlow('checkoutFlow', CheckoutFlow); plus get loginFlow(): LoginFlow and get checkoutFlow(): CheckoutFlow getters.",
+      "name": "MagicShop exposes loginFlow and checkoutFlow as typed flows",
+      "given": [
+        "MagicShop.initializeFlows() runs during site construction"
+      ],
+      "when": [
+        "a test author accesses site.loginFlow or site.checkoutFlow"
+      ],
+      "then": [
+        "site.loginFlow returns the instance registered as 'loginFlow' and is typed LoginFlow",
+        "site.checkoutFlow returns the instance registered as 'checkoutFlow' and is typed CheckoutFlow",
+        "neither getter's name collides with any page-level getter on the site"
+      ]
+    },
+    {
+      "criterion": "login.flow.spec.ts asserts calls deepEqual ['navigate', 'login:email:password']; checkout.flow.spec.ts asserts the default and 'random' addProduct branches separately.",
+      "name": "Each flow's test fails when a call is removed from execute()",
+      "given": [
+        "login.flow.spec.ts and checkout.flow.spec.ts drive each flow against stubbed pages"
+      ],
+      "when": [
+        "a maintainer removes a call from a flow's execute()"
+      ],
+      "then": [
+        "the corresponding spec's assertion on the exact recorded call sequence fails"
+      ]
+    },
+    {
+      "criterion": "Every new or changed function MUST have cyclomatic complexity below 7, every changed line MUST be covered by a test that can fail, and no file outside scope.paths MUST change except this run's own delivery record under docs/features/golden-flows/.",
+      "name": "Delivery stays within its complexity, coverage, and file-scope budget",
+      "given": [
+        "the changed files are limited to lib/site/flows, magic-shop.site.ts, and docs"
+      ],
+      "when": [
+        "the pipeline measures complexity and coverage on the changed lines and diffs the file list"
+      ],
+      "then": [
+        "every new or changed function has cyclomatic complexity below 7",
+        "every changed line is covered by a test that can fail",
+        "git diff touches no file outside scope.paths except this run's own delivery record under docs/features/golden-flows/"
+      ]
+    }
+  ]
+}
