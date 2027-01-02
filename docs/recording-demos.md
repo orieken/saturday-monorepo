@@ -124,40 +124,40 @@ demo: `make demo` in a Go module, or `pnpm run demo` in a Node package.
 
 Commit tapes and scripts with the feature. Commit the media only after a person reviews it.
 
-## Go CLI (VHS)
+## Saturday CLI (VHS)
 
-`apps/saturday-go-cli` records its demos differently than the rest of this page: every take is
-disposable, and **none of them is committed**. This is a deliberate exception to "Commit only
-media that a README shows" above — the Go CLI's README links to this section instead of
-embedding a GIF, because `make demo-check` exists to prove the recordings still work, not to
-produce media for distribution yet.
+`apps/saturday-go-cli/demo/` holds one VHS tape for each command: `help`, `version`, `sat`,
+`plugin-add`, `plugin-list`, `plugin-remove`, `doctor` and `atlas`. The `atlas` tape runs
+`saturday atlas init` and `saturday atlas scan` on a copy of the demo shop.
 
-`apps/saturday-go-cli/demos/*.tape` holds one [VHS](https://github.com/charmbracelet/vhs) tape
-per slice-1 command: `help.tape`, `version.tape`, `plugin-add.tape`, `plugin-list.tape`,
-`plugin-remove.tape`, `doctor.tape`. Each tape types the command a human would type; none hardcode
-a path or a `SATURDAY_HOME`, reading the environment the check script sets up instead.
+1. Build the Atlas plugin:
 
-```sh
-cd apps/saturday-go-cli
-make demo-check
-```
+   ```sh
+   pnpm --filter @orieken/saturday-atlas run build
+   ```
 
-`make demo-check` depends on `build`, then:
+2. Record every tape:
 
-1. Checks whether `vhs` is installed. If it isn't, it prints that and exits `0` without failing —
-   `vhs` is a local nicety, never a CI requirement.
-2. Stages the just-built native-OS `dist/` binary and a `sat` symlink into a temporary directory
-   prepended to `PATH`, and builds the module's own no-op fake-plugin fixture
-   (`internal/testsupport/fakeplugin`) alongside it — the tapes never touch a real plugin or a
-   real credential.
-3. Runs the six tapes, in the fixed order above, against one shared temporary `SATURDAY_HOME` —
-   `plugin-list.tape` and `plugin-remove.tape` depend on `plugin-add.tape` having already
-   registered the fake plugin in the same run.
-4. Writes every recording to a temporary directory outside the repository, so `git status` shows
-   nothing new afterward.
+   ```sh
+   cd apps/saturday-go-cli
+   make demo
+   ```
 
-Run it yourself to see the recordings; nothing from that run persists. Install VHS as
-[A demo for a new feature](#a-demo-for-a-new-feature) shows.
+3. Review each GIF in `demo/out/`. Commit the GIFs only after a person approves them.
+
+`make demo` builds the binary. Then `scripts/demo.sh` does these steps:
+
+- It puts `saturday`, `sat` and a fake plugin fixture on `PATH`.
+- It copies the demo shop's tracked files to a temporary folder, so `atlas init` never writes into
+  the repository.
+- It runs the tapes in the order above, because `plugin-list` and `plugin-remove` need the plugin
+  that `plugin-add` registers.
+
+Every tape sets `SATURDAY_HOME` to `/tmp/saturday-demo`, and the script deletes that folder before
+and after a run.
+
+`make demo-check` runs `vhs validate` on every tape and records nothing. Both targets exit 2 and
+print `brew install vhs` when VHS is not installed. Neither target runs in CI.
 
 ## Measured on 2027-01-01
 

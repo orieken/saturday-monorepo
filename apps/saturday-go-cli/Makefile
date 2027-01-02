@@ -5,7 +5,7 @@ LDFLAGS     := -X 'main.version=$(VERSION)' -X 'main.commit=$(COMMIT)'
 DIST        := dist
 PREFIX      ?= /usr/local
 
-.PHONY: build install test lint clean demo-check
+.PHONY: build install test lint clean demo demo-check
 
 build:
 	mkdir -p $(DIST)
@@ -28,5 +28,8 @@ lint:
 clean:
 	rm -rf $(DIST) coverage.out
 
-demo-check: build
-	bash scripts/demo-check.sh
+demo: build
+	bash scripts/demo.sh record
+
+demo-check:
+	bash scripts/demo.sh validate
