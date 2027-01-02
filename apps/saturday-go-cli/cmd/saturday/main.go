@@ -134,10 +134,13 @@ func (a *app) pluginAddCmd() *cobra.Command {
 		Short: "Register a plugin binary after validating its __metadata handshake",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if err := dispatch.AddPlugin(a.store, a.fetcher, args[0], force); err != nil {
+			entry, err := dispatch.AddPlugin(a.store, a.fetcher, args[0], force)
+			if err != nil {
 				_, _ = fmt.Fprintln(cmd.ErrOrStderr(), err)
 				a.exitCode = 2
+				return nil
 			}
+			render.PluginAdded(cmd.OutOrStdout(), entry)
 			return nil
 		},
 	}
@@ -167,7 +170,9 @@ func (a *app) pluginRemoveCmd() *cobra.Command {
 			if err := dispatch.RemovePlugin(a.store, args[0]); err != nil {
 				_, _ = fmt.Fprintln(cmd.ErrOrStderr(), err)
 				a.exitCode = 1
+				return nil
 			}
+			render.PluginRemoved(cmd.OutOrStdout(), args[0])
 			return nil
 		},
 	}

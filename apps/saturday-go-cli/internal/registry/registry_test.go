@@ -76,6 +76,16 @@ func TestStore_Remove_DeletesOnlyTheRegistryEntry(t *testing.T) {
 	assert.False(t, found)
 }
 
+func TestStore_Remove_RejectsANameThatIsNotRegisteredWithoutWriting(t *testing.T) {
+	store := registry.New(t.TempDir())
+
+	err := store.Remove("ghost")
+
+	assert.ErrorIs(t, err, registry.ErrNotRegistered)
+	assert.Contains(t, err.Error(), `plugin "ghost" is not registered`)
+	assert.NoFileExists(t, filepath.Join(store.Dir, "plugins.json"))
+}
+
 func TestStore_WritesAreAtomicAndPermissioned(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("POSIX file-mode semantics only")

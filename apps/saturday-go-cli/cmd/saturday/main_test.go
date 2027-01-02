@@ -94,7 +94,7 @@ func TestRun_PluginAddListRemove(t *testing.T) {
 	code := run([]string{"plugin", "add", fakePath})
 	addOutput := stop()
 	assert.Equal(t, 0, code)
-	assert.Empty(t, addOutput)
+	assert.Equal(t, "Added plugin fake 1.0.0\n", addOutput)
 
 	stop = captureStdout(t)
 	code = run([]string{"plugin", "list"})
@@ -106,14 +106,31 @@ func TestRun_PluginAddListRemove(t *testing.T) {
 	code = run([]string{"fake"})
 	assert.Equal(t, 0, code)
 
+	stop = captureStdout(t)
 	code = run([]string{"plugin", "remove", "fake"})
+	removeOutput := stop()
 	assert.Equal(t, 0, code)
+	assert.Equal(t, "Removed plugin fake\n", removeOutput)
 
 	stop = captureStdout(t)
 	code = run([]string{"plugin", "list"})
 	listOutput = stop()
 	assert.Equal(t, 0, code)
 	assert.NotContains(t, listOutput, "fake")
+}
+
+func TestRun_PluginRemove_ReportsANameThatIsNotRegistered(t *testing.T) {
+	withSaturdayHome(t)
+
+	stopOut := captureStdout(t)
+	stopErr := captureStderr(t)
+	code := run([]string{"plugin", "remove", "ghost"})
+	errOutput := stopErr()
+	output := stopOut()
+
+	assert.Equal(t, 1, code)
+	assert.Empty(t, output, "a failed remove must not print a confirmation")
+	assert.Contains(t, errOutput, `plugin "ghost" is not registered`)
 }
 
 func TestRun_PluginAdd_RejectsAnInvalidHandshakeWithoutWriting(t *testing.T) {

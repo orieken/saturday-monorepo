@@ -58,9 +58,11 @@ func TestAddPlugin_RegistersAValidPlugin(t *testing.T) {
 	registrar := &fakeRegistrar{}
 	fetcher := fakeFetcher{metadata: domain.PluginMetadata{Name: "fake", Version: "1.0.0"}, status: domain.StatusOK}
 
-	err := dispatch.AddPlugin(registrar, fetcher, path, false)
+	entry, err := dispatch.AddPlugin(registrar, fetcher, path, false)
 
 	require.NoError(t, err)
+	assert.Equal(t, "fake", entry.Name)
+	assert.Equal(t, "1.0.0", entry.Version)
 	require.Len(t, registrar.added, 1)
 	assert.Equal(t, "fake", registrar.added[0].Name)
 	assert.Equal(t, "1.0.0", registrar.added[0].Version)
@@ -74,7 +76,7 @@ func TestAddPlugin_RejectsANonExecutablePathWithoutWriting(t *testing.T) {
 	registrar := &fakeRegistrar{}
 	fetcher := fakeFetcher{status: domain.StatusOK}
 
-	err := dispatch.AddPlugin(registrar, fetcher, path, false)
+	_, err := dispatch.AddPlugin(registrar, fetcher, path, false)
 
 	assert.Error(t, err)
 	assert.Empty(t, registrar.added)
@@ -87,7 +89,7 @@ func TestAddPlugin_RejectsInvalidMetadataWithoutWriting(t *testing.T) {
 	registrar := &fakeRegistrar{}
 	fetcher := fakeFetcher{status: domain.StatusIncompatible}
 
-	err := dispatch.AddPlugin(registrar, fetcher, path, false)
+	_, err := dispatch.AddPlugin(registrar, fetcher, path, false)
 
 	assert.Error(t, err)
 	assert.Empty(t, registrar.added)
@@ -100,7 +102,7 @@ func TestAddPlugin_PassesForceThrough(t *testing.T) {
 	registrar := &fakeRegistrar{}
 	fetcher := fakeFetcher{metadata: domain.PluginMetadata{Name: "fake"}, status: domain.StatusOK}
 
-	err := dispatch.AddPlugin(registrar, fetcher, path, true)
+	_, err := dispatch.AddPlugin(registrar, fetcher, path, true)
 
 	require.NoError(t, err)
 	assert.True(t, registrar.addForceCalled)
@@ -113,9 +115,10 @@ func TestAddPlugin_PropagatesARegistrarNameCollisionError(t *testing.T) {
 	registrar := &fakeRegistrar{addErr: errors.New("plugin \"fake\" is already registered")}
 	fetcher := fakeFetcher{metadata: domain.PluginMetadata{Name: "fake"}, status: domain.StatusOK}
 
-	err := dispatch.AddPlugin(registrar, fetcher, path, false)
+	entry, err := dispatch.AddPlugin(registrar, fetcher, path, false)
 
 	assert.Error(t, err)
+	assert.Empty(t, entry.Name, "a failed registration must not report an entry as added")
 }
 
 func TestRemovePlugin_DelegatesToTheRegistrar(t *testing.T) {

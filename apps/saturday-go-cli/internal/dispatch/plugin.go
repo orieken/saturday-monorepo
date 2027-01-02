@@ -17,19 +17,23 @@ import (
 const maxConcurrentMetadataFetches = 8
 
 // AddPlugin resolves path to an absolute, symlink-free location, runs its
-// __metadata handshake, and registers it. It writes nothing to the registry
+// __metadata handshake, and registers it. It returns the registered entry so
+// the caller can confirm what was added, and writes nothing to the registry
 // on any validation failure.
-func AddPlugin(registrar PluginRegistrar, fetcher MetadataFetcher, path string, force bool) error {
+func AddPlugin(registrar PluginRegistrar, fetcher MetadataFetcher, path string, force bool) (domain.PluginEntry, error) {
 	absPath, err := resolveExecutablePath(path)
 	if err != nil {
-		return err
+		return domain.PluginEntry{}, err
 	}
 	metadata, status := fetcher.Fetch(absPath)
 	if status != domain.StatusOK {
-		return fmt.Errorf("%s did not answer a valid __metadata handshake", path)
+		return domain.PluginEntry{}, fmt.Errorf("%s did not answer a valid __metadata handshake", path)
 	}
 	entry := domain.PluginEntry{Name: metadata.Name, Path: absPath, Version: metadata.Version, AddedAt: time.Now().UTC()}
-	return registrar.Add(entry, force)
+	if err := registrar.Add(entry, force); err != nil {
+		return domain.PluginEntry{}, err
+	}
+	return entry, nil
 }
 
 // RemovePlugin deletes only the registry entry for name; it never touches a
