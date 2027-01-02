@@ -17,6 +17,7 @@ const COMPILER_OPTIONS: ts.CompilerOptions = {
   noLib: true,
   types: [],
   skipLibCheck: true,
+  allowJs: true,
 };
 
 /**
@@ -55,11 +56,21 @@ function normalize(fileName: string): string {
   return fileName.replace(/^(\.\/|\/)/, '');
 }
 
+const RELATIVE_SUFFIXES = ['', '.ts', '.js', '.mjs', '.cjs', '/index.ts', '/index.js'];
+
 /** Resolves a relative import against the scanned file list only; a bare specifier (a package) is always unresolved. */
 function resolveRelative(moduleName: string, containingFile: string, byPath: Map<string, SourceFile>): ts.ResolvedModuleFull | undefined {
   if (!moduleName.startsWith('.')) return undefined;
   const fromDirectory = posix.dirname(normalize(containingFile));
   const base = posix.normalize(posix.join(fromDirectory, moduleName));
-  const candidate = [base, `${base}.ts`, `${base}/index.ts`].map(normalize).find((path) => byPath.has(path));
-  return candidate ? { resolvedFileName: candidate, extension: ts.Extension.Ts } : undefined;
+  const candidate = RELATIVE_SUFFIXES.map((suffix) => normalize(`${base}${suffix}`)).find((path) => byPath.has(path));
+  return candidate ? { resolvedFileName: candidate, extension: extensionOf(candidate) } : undefined;
+}
+
+/** The candidate's own suffix names its extension — an explicit `.js` import resolves to a `.js` file, never `.ts`. */
+function extensionOf(path: string): ts.Extension {
+  if (path.endsWith('.mjs')) return ts.Extension.Mjs;
+  if (path.endsWith('.cjs')) return ts.Extension.Cjs;
+  if (path.endsWith('.js')) return ts.Extension.Js;
+  return ts.Extension.Ts;
 }

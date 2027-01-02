@@ -8,7 +8,7 @@ import { LayerMap } from '../config/layer-map';
 import { PRESETS, PRESET_NAMES, PresetName, isPresetName } from '../config/presets';
 import { ConfigError } from '../config/matchers';
 import { ParsedConfig, parseConfig } from '../config/schema';
-import { ClassIndex, fixtureNodeId } from './class-index';
+import { ClassIndex, fixtureNodeId, testNodeId } from './class-index';
 import { classEdges, fixtureDeclarations, importsOfTests, readSiteRegistry, registeredElements, testEdges } from './dependencies';
 import { buildProgram } from './program';
 import { readSourceFiles, SourceFile } from './source-files';
@@ -31,13 +31,16 @@ export function buildAtlas(files: SourceFile[], root: string, options: ScanOptio
   const { layerMap, presetName, presetReason } = resolveLayering(root, files, options);
   const index = new ClassIndex(files, checker, layerMap);
   const registry = readSiteRegistry(index);
-  const testIds = new Map(files.filter((file) => file.isTest).map((file) => [file.path, `test:${file.path}`]));
+  const testIds = new Map(files.filter((file) => file.isTest).map((file) => [file.path, testNodeId(file.path)]));
   const testNodes = files.filter((file) => file.isTest).map(testNode);
   testNodes.forEach((node) => index.nodes.set(node.id, node));
   fixtureNodesIn(files, layerMap).forEach((node) => index.nodes.set(node.id, node));
   layerMap.warnUnmatchedUserRules();
 
-  index.modelClasses().forEach((declared) => registeredElements(declared, index.nodes.get(index.idOf(declared))!));
+  index.modelClasses().forEach((declared) => {
+    const node = index.nodes.get(index.idOf(declared));
+    if (node) registeredElements(declared, node);
+  });
   const rawEdges: RawEdge[] = [
     ...index.modelClasses().flatMap((declared) => classEdges(declared, index, registry)),
     ...files.filter((file) => file.isTest).flatMap((file) => testEdges(file, testIds.get(file.path)!, index, registry)),
@@ -123,7 +126,7 @@ function reportSyntaxErrors(program: ts.Program, files: SourceFile[]): void {
 }
 
 function testNode(file: SourceFile): AtlasNode {
-  return { id: `test:${file.path}`, name: basename(file.path), kind: 'test', file: file.path, line: 1, isExternal: false, elements: [], lineCount: file.lines.length, publicMemberCount: 0 };
+  return { id: testNodeId(file.path), name: basename(file.path), kind: 'test', file: file.path, line: 1, isExternal: false, elements: [], lineCount: file.lines.length, publicMemberCount: 0 };
 }
 
 /** A test file that never touches the site model and has no finding adds only noise. */

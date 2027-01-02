@@ -192,6 +192,35 @@ describe('buildAtlas on small sources', () => {
   });
 });
 
+describe('excluded-class registerElement guard', () => {
+  it('does not crash when a base class extended by 2+ same-layer subclasses calls registerElement', () => {
+    const base = parseSource(
+      'lib/page.ts',
+      "import { BasePage } from '@orieken/saturday-core';\nexport default class Page extends BasePage {\n  init() { this.registerElement('shared', ButtonElement, '.shared'); }\n}\n",
+    );
+    const a = parseSource('lib/a.page.ts', "import Page from './page';\nexport class APage extends Page {}");
+    const b = parseSource('lib/b.page.ts', "import Page from './page';\nexport class BPage extends Page {}");
+    expect(() => buildAtlas([base, a, b], '/suite')).not.toThrow();
+  });
+
+  it('does not crash when a class declared inside a test file calls registerElement', () => {
+    const steps = parseSource(
+      'features/step_definitions/x.steps.ts',
+      "export class WorldImpl {\n  init() { this.registerElement('shared', ButtonElement, '.shared'); }\n}\n",
+    );
+    expect(() => buildAtlas([steps], '/suite')).not.toThrow();
+  });
+});
+
+describe('.js/.mjs/.cjs suites scan like .ts ones', () => {
+  it('maps a Cypress-style .js suite the same way as an equivalent .ts suite', () => {
+    const page = parseSource('cypress/pages/login.page.js', "export class LoginPage {\n  open() {}\n}\n");
+    const test = parseSource('cypress/e2e/login.cy.js', "import { LoginPage } from '../pages/login.page';\ndescribe('login', () => { it('works', () => { LoginPage.open(); }); });\n");
+    const atlas = buildAtlas([page, test], '/suite');
+    expect(atlas.nodes.some((n) => n.name === 'login.cy.js' && n.kind === 'test')).toBe(true);
+  });
+});
+
 describe('smell scope on the Partial layer', () => {
   it('flags a raw locator in a Partial-layer class extending BasePartial', () => {
     const file = parseSource(

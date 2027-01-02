@@ -44,6 +44,8 @@ export interface AtlasNode {
   publicMemberCount: number;
   /** The layer rule that placed this node, for the node detail panel. Absent for an unmapped node. */
   placedBy?: string;
+  /** A base class this node extends that was excluded from the graph as a shared base class. */
+  extends?: string;
 }
 
 /** A dependency as the scanner saw it, before the rules judge its direction. */
