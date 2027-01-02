@@ -14,7 +14,8 @@ export class LoginPage extends BasePage {
 
   async navigate() {
     const url = `${(this.site as any).baseUrl}${this.path}`;
-    await this.page.goto(url, { waitUntil: 'networkidle' });
+    await this.page.goto(url);
+    await this.page.getByTestId('email-input').waitFor();
   }
 
   async login(email: string, password: string) {
