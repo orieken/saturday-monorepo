@@ -223,3 +223,35 @@ test.describe('Saturday atlas page, opened from disk', () => {
     nonSnippetFixtureLines.forEach((line) => expect(html).not.toContain(line));
   });
 });
+
+test.describe('Saturday atlas page, a subclass of an excluded base class', () => {
+  // benchmarks/wdio-getters' Page class is extended by 5 page-layer classes, so it is excluded
+  // from the graph (no node, no finding) per the base-class acceptance criterion — each
+  // subclass's `extends` field names it instead. This exercises template.ts's renderNode()
+  // 'Extends: ' line in a real browser: render.test.ts runs under vitest's node environment and
+  // only asserts the embedded JSON payload, never the client script, so this line (like the
+  // pre-existing, structurally identical `placedBy` line beside it) had no test that could fail
+  // if the rendering broke. See implementation-notes.md's Deviations section.
+  const WDIO_FIXTURE = fileURLToPath(new URL('../benchmarks/wdio-getters', import.meta.url));
+  const wdioAtlas = scanDirectory(WDIO_FIXTURE);
+  const wdioHtml = renderAtlasPage(wdioAtlas);
+  const wdioTempDir = mkdtempSync(join(tmpdir(), 'atlas-page-wdio-test-'));
+  const wdioHtmlPath = join(wdioTempDir, 'atlas.html');
+  writeFileSync(wdioHtmlPath, wdioHtml);
+  const wdioFileUrl = pathToFileURL(wdioHtmlPath).href;
+
+  test.afterAll(() => {
+    rmSync(wdioTempDir, { recursive: true, force: true });
+  });
+
+  test('names the excluded base class on each of its subclasses, and gets no node of its own', async ({ page }) => {
+    const loginPage = wdioAtlas.nodes.find((node) => node.name === 'LoginPage');
+    expect(loginPage?.extends).toBe('Page');
+    expect(wdioAtlas.nodes.some((node) => node.name === 'Page')).toBe(false);
+
+    await page.goto(wdioFileUrl);
+    await page.locator('[aria-label="page LoginPage"]').click();
+    await expect(page.locator('#panel .muted', { hasText: 'Extends: Page' })).toHaveCount(1);
+    await expect(page.locator('[aria-label="page Page"]')).toHaveCount(0);
+  });
+});

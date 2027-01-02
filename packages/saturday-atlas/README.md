@@ -5,12 +5,15 @@
 [Watch the 30-second demo (MP4)](docs/atlas-demo.mp4). Regenerate both with `pnpm demo:media`. To
 record a review in a terminal, see [Recording demos](../../docs/recording-demos.md).
 
-Saturday Atlas reads a Saturday suite's TypeScript source and draws its site model as a map: tests,
-sites, flows, pages, partials and elements in columns, left to right. It does not run the tests.
+Saturday Atlas reads a suite's `.ts`, `.mjs`, `.cjs` and `.js` source and draws its site model as a
+map: tests, sites, flows, pages, partials and elements in columns, left to right. It does not run
+the tests.
 
 The scanner resolves every class reference through a `ts.Program` type checker, not by matching
-identifier text. Two classes with the same name in different files, an aliased import, and a class
-re-exported through a barrel `index.ts` each resolve to the class their own file actually imports.
+identifier text. Two classes with the same name in different files, an aliased import, a class
+re-exported through a barrel `index.ts`, and an instance export (`export default new LoginPage()`
+or `export const loginPage = new LoginPage()`) each resolve to the class their own file actually
+imports or instantiates.
 
 - A dependency that points **down** the layers (Test → Site → Flow → Page → Partial → Element) is
   green and flows in its direction.
@@ -171,6 +174,18 @@ hits a pre-existing bug in this file's own argument parsing (`parseArgs` raises
 | `4` | `review`'s provider declined to answer, its structured output failed schema validation, the request timed out, or the provider returned an error. Writes the normal Atlas report, without the review panel. |
 | `5` | `review`'s input is still over `--max-input-tokens` after dropping every green edge. Writes no file and sends nothing. |
 
+## Files and test paths
+
+Atlas scans `.ts`, `.mjs`, `.cjs` and `.js` files under the directory you give it, and skips `.d.ts`,
+`.d.mts` and `.d.cts` declaration files. It skips `node_modules`, `dist`, `build`, `.git`,
+`coverage`, `reports`, `test-results` and `playwright-report` everywhere, and `downloads`, `videos`
+and `screenshots` immediately under a `cypress/` directory — a top-level `videos/` with no
+`cypress/` parent is not skipped.
+
+A file is a test when its name ends in `.spec`, `.test`, `.steps`, `.cy` or `.e2e` before its
+extension, or when it sits under `step_definitions/`, `features/support/` or `cypress/e2e/`,
+whatever its extension. `cypress/e2e/login.cy.js` and `test/specs/checkout.e2e.ts` both count.
+
 ## Layers
 
 A class's layer comes from its **Layer map**: `atlas.config.json`'s own `layers` rules first, then
@@ -181,8 +196,13 @@ the one `unmapped-classes` info finding (see Smells below) and shows in the repo
 column. The node detail panel names the rule that placed each mapped node (or the preset default,
 or `atlas.config.json`'s own rule).
 
-A test is any `*.spec.ts`, `*.test.ts`, `*.steps.ts`, or file under `step_definitions/` or
-`features/support/`, regardless of preset.
+A **base class** — one that two or more mapped classes in the same layer directly extend — gets no
+node and no finding of its own; each subclass's node detail panel shows an `Extends: <name>` line
+naming it. A base class only one subclass extends still keeps its own node. A class declared inside
+a test file is never a node of its own either — it is folded into that file's test node, and a
+dependency between two test nodes draws no edge and produces no finding.
+
+A test is any file matching the test patterns above, regardless of preset.
 
 The scanner follows `registerPage('cartPage', CartPage)` and `getPage('cartPage')` names, and site
 accessors such as `site.cartPage`, so a flow or test that reaches a page through the site still

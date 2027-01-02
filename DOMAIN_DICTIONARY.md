@@ -139,6 +139,8 @@ Saturday Framework terms in section 6 that the map visualizes.
 | **Layer rule** | One entry of a Layer map: a Matcher and the Layer it assigns. | `mapping rule`, `entry` |
 | **Matcher** | What a Layer rule tests a class against: `extends` (a base class name), `path` (a glob) or `name` (a class-name glob). | `pattern` (too generic alone) |
 | **Unmapped node** | A class no Layer rule matches. Node kind `unmapped`; it carries no Verdict and creates no Finding. | `unknown node`, `orphan` |
+| **Base class** | A class that two or more mapped classes in one Layer extend. It gets no node and no Finding; each subclass's node detail panel names it. A class only one subclass extends still gets its own node. | `superclass` (too generic alone), `parent class` |
+| **Instance export** | `export default new LoginPage()` or `export const loginPage = new LoginPage()`. A Dependency on the export targets the instance's class, not the export statement. | `singleton export` |
 
 ---
 

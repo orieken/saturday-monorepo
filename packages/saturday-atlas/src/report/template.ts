@@ -393,6 +393,7 @@ function renderNode(n) {
   panel.appendChild(html('p', 'where', n.file + (n.line ? ':' + n.line : '')));
   if (!n.isExternal && n.kind !== 'test') panel.appendChild(html('p', 'muted', n.publicMemberCount + ' public members, ' + n.lineCount + ' lines'));
   if (n.placedBy) panel.appendChild(html('p', 'muted', 'Placed by: ' + n.placedBy));
+  if (n.extends) panel.appendChild(html('p', 'muted', 'Extends: ' + n.extends));
   dependencyList(panel, 'Depends on', atlas.edges.filter(function (e) { return e.from === n.id; }), 'to');
   dependencyList(panel, 'Used by', atlas.edges.filter(function (e) { return e.to === n.id; }), 'from');
   if (n.elements.length) elementTable(panel, n.elements);
