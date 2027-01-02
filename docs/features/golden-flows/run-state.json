@@ -1,0 +1,524 @@
+{
+  "schemaVersion": 10,
+  "planName": "deliver-feature",
+  "createdBy": "executor",
+  "featureName": "golden-flows",
+  "specPath": ".claude/factory/claims/golden-flows.md",
+  "specSha256": "67fd0bcb0c7b08bef1ae87ed78eea5d69a847d6b6fe2069e9a64ae397be03e4c",
+  "provider": "claude",
+  "startedAt": "2026-11-28T05:16:52.578155Z",
+  "startCommit": "6d08da9cf209cf719ec471f50fd40d01e8ac10b0",
+  "diffLines": {
+    "confirm-design": 6695,
+    "confirm-security": 6695,
+    "confirm-ship": 6695
+  },
+  "reviewedDigest": "16d17b4726ca2df81bc4c89e8f8650c987961688bfd1ec680a3a6b1e1496310b",
+  "stages": {
+    "acceptance-scenarios": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T07:07:29.181764Z",
+      "finishedAt": "2027-01-02T07:08:39.099241Z",
+      "artifactPath": ".claude/feature-workspace/golden-flows/state/acceptance-scenarios.json",
+      "artifactSha256": "855e6e7aac6a8df645fde24d7af98c1ffb984a2ec5f3d926d73a4a9b1a984853",
+      "sequence": 11,
+      "previousStatus": "COMPLETED",
+      "staleReason": "SPEC_CHANGED",
+      "foundSha256": "4e47e83917ca38fe3a1547964f7eaf1873958bbc997bca9ad6bfe124662580ac",
+      "iteration": 1,
+      "stateKind": "scenarios",
+      "agent": "qa-engineer",
+      "viewPath": ".claude/feature-workspace/golden-flows/acceptance-scenarios.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 18,
+        "outputTokens": 21291,
+        "cacheReadTokens": 547787,
+        "cacheCreationTokens": 192780,
+        "costUsd": 1.0936234
+      }
+    },
+    "accessibility-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2027-01-02T07:06:07.277312Z",
+      "sequence": 6,
+      "skipReason": "the analysis declares no UI surface",
+      "iteration": 1
+    },
+    "analyst": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T07:03:46.747367Z",
+      "finishedAt": "2027-01-02T07:06:07.224766Z",
+      "artifactPath": ".claude/feature-workspace/golden-flows/state/analyst.json",
+      "artifactSha256": "ee17439ec768234ec6e59b572827d259e563663bff27a059863cc87b9cff6c37",
+      "sequence": 2,
+      "previousStatus": "COMPLETED",
+      "staleReason": "SPEC_CHANGED",
+      "foundSha256": "f56edf1c1f83c57c80d72fe26445cc04f6de979ce2112cbf6447bf517c455ef0",
+      "iteration": 1,
+      "stateKind": "analysis",
+      "agent": "analyst",
+      "viewPath": ".claude/feature-workspace/golden-flows/analysis.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 64,
+        "outputTokens": 47088,
+        "cacheReadTokens": 2820638,
+        "cacheCreationTokens": 262427,
+        "costUsd": 2.0848436
+      }
+    },
+    "architect": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T07:06:07.278658Z",
+      "finishedAt": "2027-01-02T07:07:29.180539Z",
+      "artifactPath": ".claude/feature-workspace/golden-flows/state/architect.json",
+      "artifactSha256": "7d54bae7906587a66069687cc8464f14906da456e0b15514149a5926a486a302",
+      "sequence": 10,
+      "previousStatus": "COMPLETED",
+      "staleReason": "SPEC_CHANGED",
+      "foundSha256": "33e9847b5de38f2e2d8b5a994490d9ce8acc6f48704169a9d71205e4685cb596",
+      "iteration": 1,
+      "stateKind": "architecture",
+      "agent": "architect",
+      "viewPath": ".claude/feature-workspace/golden-flows/architecture-notes.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 48,
+        "outputTokens": 24663,
+        "cacheReadTokens": 1916007,
+        "cacheCreationTokens": 214884,
+        "costUsd": 1.4894634
+      }
+    },
+    "code-reviewer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T07:27:17.186837Z",
+      "finishedAt": "2027-01-02T07:28:32.042478Z",
+      "artifactPath": ".claude/feature-workspace/golden-flows/state/code-reviewer.json",
+      "artifactSha256": "e01c503af3bdbb59601fa317972dc38d379b8b49add99faf323533373ed25204",
+      "sequence": 13,
+      "previousStatus": "COMPLETED",
+      "staleReason": "SPEC_CHANGED",
+      "foundSha256": "a36ae9934d7d9d8c0d8a39ae8b2589afd1118d2327de1ca0f52a5fc488bb3b55",
+      "iteration": 1,
+      "stateKind": "review",
+      "agent": "code-reviewer",
+      "viewPath": ".claude/feature-workspace/golden-flows/code-review-report.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 82,
+        "outputTokens": 24046,
+        "cacheReadTokens": 3725898,
+        "cacheCreationTokens": 261970,
+        "costUsd": 2.0336836000000007
+      }
+    },
+    "context-engineer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T07:01:12.869314Z",
+      "finishedAt": "2027-01-02T07:03:46.745901Z",
+      "artifactPath": ".claude/feature-workspace/golden-flows/state/context-engineer.json",
+      "artifactSha256": "f58cb7a3c86e5f5d94b99ec9ba418ec8799d3d27002759de4041ca42a2d70df9",
+      "sequence": 1,
+      "previousStatus": "COMPLETED",
+      "staleReason": "SPEC_CHANGED",
+      "foundSha256": "769819e3f1e60deb47b4067a310ca38ad9efd4b6ed583a5be6a65ecad12bbaa4",
+      "iteration": 1,
+      "stateKind": "context",
+      "agent": "context-engineer",
+      "viewPath": ".claude/feature-workspace/golden-flows/context-manifest.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 120,
+        "outputTokens": 40059,
+        "cacheReadTokens": 5478354,
+        "cacheCreationTokens": 271351,
+        "costUsd": 2.5819047999999998
+      }
+    },
+    "data-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2027-01-02T07:06:07.277054Z",
+      "sequence": 5,
+      "skipReason": "no data-model change to sequence",
+      "iteration": 1
+    },
+    "developer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T07:08:39.132569Z",
+      "finishedAt": "2026-11-28T17:39:13.278083Z",
+      "artifactPath": ".claude/feature-workspace/golden-flows/state/developer.json",
+      "artifactSha256": "08bee9bd4c247344f43606e60295dce9be742fda4b5f6dd0300684bc0765121f",
+      "gate": "confirm-design",
+      "sequence": 12,
+      "staleReason": "SPEC_CHANGED",
+      "foundSha256": "08bee9bd4c247344f43606e60295dce9be742fda4b5f6dd0300684bc0765121f",
+      "iteration": 1,
+      "stateKind": "implementation",
+      "agent": "developer",
+      "viewPath": ".claude/feature-workspace/golden-flows/implementation-notes.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 72,
+        "outputTokens": 16896,
+        "cacheReadTokens": 3934190,
+        "cacheCreationTokens": 110865,
+        "costUsd": 1.3994019999999998
+      }
+    },
+    "devops-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2027-01-02T07:06:07.278103Z",
+      "gate": "confirm-ship",
+      "sequence": 9,
+      "skipReason": "the analysis lists no DevOps tasks",
+      "iteration": 1
+    },
+    "performance-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2027-01-02T07:06:07.276778Z",
+      "sequence": 4,
+      "skipReason": "no performance requirement carries a threshold with a number and a unit",
+      "iteration": 1
+    },
+    "pre-ship-checks": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T07:51:59.330015Z",
+      "finishedAt": "2027-01-02T07:59:22.763721Z",
+      "artifactPath": ".claude/feature-workspace/golden-flows/pre-ship-checks.md",
+      "artifactSha256": "e7f1314b3feccd55324ccb82b9bc2348757ab3cb350aadeeab2d11f6f9c31d34",
+      "sequence": 17,
+      "iteration": 1,
+      "agent": "pre-ship-checks"
+    },
+    "qa-engineer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T07:29:16.709531Z",
+      "finishedAt": "2026-12-30T14:57:55.122594Z",
+      "artifactPath": ".claude/feature-workspace/golden-flows/state/qa-engineer.json",
+      "artifactSha256": "6799e398709fa305169d8911a979ce8784c817c293dc5b1de476cb066fe429d9",
+      "gate": "confirm-security",
+      "sequence": 15,
+      "staleReason": "SPEC_CHANGED",
+      "foundSha256": "6799e398709fa305169d8911a979ce8784c817c293dc5b1de476cb066fe429d9",
+      "editedAfterReview": true,
+      "iteration": 1,
+      "stateKind": "qa",
+      "agent": "qa-engineer",
+      "viewPath": ".claude/feature-workspace/golden-flows/qa-report.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 86,
+        "outputTokens": 28757,
+        "cacheReadTokens": 4641575,
+        "cacheCreationTokens": 139320,
+        "costUsd": 1.7733370000000002
+      }
+    },
+    "router": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T07:06:07.227527Z",
+      "finishedAt": "2027-01-02T07:06:07.275964Z",
+      "artifactPath": ".claude/feature-workspace/golden-flows/state/router.json",
+      "artifactSha256": "a7608abcfef4987b8566e0450ec6555c5b5e3e3038c79ea0b436e9378f147f5d",
+      "sequence": 3,
+      "previousStatus": "COMPLETED",
+      "staleReason": "SPEC_CHANGED",
+      "foundSha256": "a7608abcfef4987b8566e0450ec6555c5b5e3e3038c79ea0b436e9378f147f5d",
+      "iteration": 1,
+      "stateKind": "route",
+      "agent": "router",
+      "viewPath": ".claude/feature-workspace/golden-flows/route.md"
+    },
+    "security-reviewer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T07:28:32.04314Z",
+      "finishedAt": "2027-01-02T07:29:16.672949Z",
+      "artifactPath": ".claude/feature-workspace/golden-flows/state/security-reviewer.json",
+      "artifactSha256": "f732ce1ddb5121163eac3f1e4c2703f8672239f8370467b0436571d220c98d95",
+      "sequence": 14,
+      "previousStatus": "COMPLETED",
+      "staleReason": "SPEC_CHANGED",
+      "foundSha256": "7c269c46b376f8a005d83ddb3ba58d6052f3632a427e36c0a7131042cab4d508",
+      "iteration": 1,
+      "stateKind": "security",
+      "agent": "security-reviewer",
+      "viewPath": ".claude/feature-workspace/golden-flows/security-report.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 48,
+        "outputTokens": 14974,
+        "cacheReadTokens": 1859603,
+        "cacheCreationTokens": 211706,
+        "costUsd": 1.3685806
+      }
+    },
+    "sre-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2027-01-02T07:06:07.277731Z",
+      "sequence": 8,
+      "skipReason": "the analysis declares no served runtime surface, so no availability or latency SLI applies",
+      "iteration": 1
+    },
+    "tech-writer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T07:50:42.118784Z",
+      "finishedAt": "2027-01-02T07:51:59.3294Z",
+      "artifactPath": ".claude/feature-workspace/golden-flows/tech-writer.md",
+      "artifactSha256": "0988e6af28f481ed45f3535f852f89ca22034d038c17c54d1b5027ab642946d4",
+      "sequence": 16,
+      "previousStatus": "COMPLETED",
+      "staleReason": "SPEC_CHANGED",
+      "foundSha256": "070713f0a4ba26169b0a8bcacea326aa3a23cc9e366adc6373e0d787b357f6d1",
+      "editedAfterReview": true,
+      "iteration": 1,
+      "agent": "tech-writer",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 82,
+        "outputTokens": 23162,
+        "cacheReadTokens": 3470385,
+        "cacheCreationTokens": 236103,
+        "costUsd": 1.870273
+      }
+    },
+    "visual-qa-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2027-01-02T07:06:07.277533Z",
+      "sequence": 7,
+      "skipReason": "the analysis declares no UI surface, so there is nothing to look at",
+      "iteration": 1
+    }
+  },
+  "approvals": {
+    "confirm-design": {
+      "approvedAt": "2027-01-02T07:27:17.143906Z",
+      "method": "flag",
+      "approver": "oscarrieken",
+      "artifactDigests": {
+        "acceptance-scenarios": "855e6e7aac6a8df645fde24d7af98c1ffb984a2ec5f3d926d73a4a9b1a984853",
+        "analyst": "ee17439ec768234ec6e59b572827d259e563663bff27a059863cc87b9cff6c37",
+        "architect": "7d54bae7906587a66069687cc8464f14906da456e0b15514149a5926a486a302",
+        "context-engineer": "f58cb7a3c86e5f5d94b99ec9ba418ec8799d3d27002759de4041ca42a2d70df9",
+        "router": "a7608abcfef4987b8566e0450ec6555c5b5e3e3038c79ea0b436e9378f147f5d"
+      }
+    },
+    "confirm-security": {
+      "approvedAt": "2027-01-02T07:50:42.049368Z",
+      "method": "flag",
+      "approver": "oscarrieken",
+      "artifactDigests": {
+        "acceptance-scenarios": "855e6e7aac6a8df645fde24d7af98c1ffb984a2ec5f3d926d73a4a9b1a984853",
+        "analyst": "ee17439ec768234ec6e59b572827d259e563663bff27a059863cc87b9cff6c37",
+        "architect": "7d54bae7906587a66069687cc8464f14906da456e0b15514149a5926a486a302",
+        "code-reviewer": "e01c503af3bdbb59601fa317972dc38d379b8b49add99faf323533373ed25204",
+        "context-engineer": "f58cb7a3c86e5f5d94b99ec9ba418ec8799d3d27002759de4041ca42a2d70df9",
+        "developer": "08bee9bd4c247344f43606e60295dce9be742fda4b5f6dd0300684bc0765121f",
+        "router": "a7608abcfef4987b8566e0450ec6555c5b5e3e3038c79ea0b436e9378f147f5d",
+        "security-reviewer": "f732ce1ddb5121163eac3f1e4c2703f8672239f8370467b0436571d220c98d95"
+      }
+    },
+    "confirm-ship": {
+      "approvedAt": "2027-01-02T08:11:46.697515Z",
+      "method": "flag",
+      "approver": "oscarrieken",
+      "artifactDigests": {
+        "acceptance-scenarios": "855e6e7aac6a8df645fde24d7af98c1ffb984a2ec5f3d926d73a4a9b1a984853",
+        "analyst": "ee17439ec768234ec6e59b572827d259e563663bff27a059863cc87b9cff6c37",
+        "architect": "7d54bae7906587a66069687cc8464f14906da456e0b15514149a5926a486a302",
+        "code-reviewer": "e01c503af3bdbb59601fa317972dc38d379b8b49add99faf323533373ed25204",
+        "context-engineer": "f58cb7a3c86e5f5d94b99ec9ba418ec8799d3d27002759de4041ca42a2d70df9",
+        "developer": "08bee9bd4c247344f43606e60295dce9be742fda4b5f6dd0300684bc0765121f",
+        "pre-ship-checks": "e7f1314b3feccd55324ccb82b9bc2348757ab3cb350aadeeab2d11f6f9c31d34",
+        "qa-engineer": "6799e398709fa305169d8911a979ce8784c817c293dc5b1de476cb066fe429d9",
+        "router": "a7608abcfef4987b8566e0450ec6555c5b5e3e3038c79ea0b436e9378f147f5d",
+        "security-reviewer": "f732ce1ddb5121163eac3f1e4c2703f8672239f8370467b0436571d220c98d95",
+        "tech-writer": "0988e6af28f481ed45f3535f852f89ca22034d038c17c54d1b5027ab642946d4"
+      }
+    }
+  },
+  "baselines": {
+    "confirm-design": {
+      "at": "2027-01-02T07:27:17.143911Z",
+      "reason": "APPROVED",
+      "artifacts": {
+        "acceptance-scenarios": {
+          "stage": "acceptance-scenarios",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-design/acceptance-scenarios.md",
+          "sha256": "9b370b5d5393a66ccf963331b33d71ac6c02e1a7ebfd6310dab1443468d878af",
+          "at": "2027-01-02T07:27:17.144218Z"
+        },
+        "analyst": {
+          "stage": "analyst",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-design/analyst.md",
+          "sha256": "5a27501c04320ace9e617eac6ece7316d551f2cdc3a3ecc50e6380b0c67be0df",
+          "at": "2027-01-02T07:27:17.144601Z"
+        },
+        "architect": {
+          "stage": "architect",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-design/architect.md",
+          "sha256": "08717409c78188e7ba6513f213a535c2323e3a553dfa84fa4bf907d26e52a893",
+          "at": "2027-01-02T07:27:17.144414Z"
+        },
+        "context-engineer": {
+          "stage": "context-engineer",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-design/context-engineer.md",
+          "sha256": "fe8b0a529fe058e8f738ece41bee33c92a93f1a3a936f1e8935dc66437a3ce08",
+          "at": "2027-01-02T07:27:17.144306Z"
+        },
+        "router": {
+          "stage": "router",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-design/router.md",
+          "sha256": "8bd1b336721bcd015eee0adfd406a84ef81fa106e22e1b173ca1a6fbbdb9b224",
+          "at": "2027-01-02T07:27:17.144504Z"
+        }
+      }
+    },
+    "confirm-security": {
+      "at": "2027-01-02T07:50:42.049375Z",
+      "reason": "APPROVED",
+      "artifacts": {
+        "acceptance-scenarios": {
+          "stage": "acceptance-scenarios",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-security/acceptance-scenarios.md",
+          "sha256": "9b370b5d5393a66ccf963331b33d71ac6c02e1a7ebfd6310dab1443468d878af",
+          "at": "2027-01-02T07:50:42.049537Z"
+        },
+        "analyst": {
+          "stage": "analyst",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-security/analyst.md",
+          "sha256": "5a27501c04320ace9e617eac6ece7316d551f2cdc3a3ecc50e6380b0c67be0df",
+          "at": "2027-01-02T07:50:42.04986Z"
+        },
+        "architect": {
+          "stage": "architect",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-security/architect.md",
+          "sha256": "08717409c78188e7ba6513f213a535c2323e3a553dfa84fa4bf907d26e52a893",
+          "at": "2027-01-02T07:50:42.04976Z"
+        },
+        "code-reviewer": {
+          "stage": "code-reviewer",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-security/code-reviewer.md",
+          "sha256": "89f9f278945255e0df92d152a02e52296fa04f81538d333e843ceb1f8023b955",
+          "at": "2027-01-02T07:50:42.050063Z"
+        },
+        "context-engineer": {
+          "stage": "context-engineer",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-security/context-engineer.md",
+          "sha256": "fe8b0a529fe058e8f738ece41bee33c92a93f1a3a936f1e8935dc66437a3ce08",
+          "at": "2027-01-02T07:50:42.049954Z"
+        },
+        "developer": {
+          "stage": "developer",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-security/developer.md",
+          "sha256": "46d5ee247d5bd1f05baacfb0bc8341df7b5000fe154743cd833b5d9f5027f279",
+          "at": "2027-01-02T07:50:42.050163Z"
+        },
+        "router": {
+          "stage": "router",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-security/router.md",
+          "sha256": "8bd1b336721bcd015eee0adfd406a84ef81fa106e22e1b173ca1a6fbbdb9b224",
+          "at": "2027-01-02T07:50:42.050337Z"
+        },
+        "security-reviewer": {
+          "stage": "security-reviewer",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-security/security-reviewer.md",
+          "sha256": "03a8e8ed74d10fa7d0eb07b0240f795de5279de5b241e228856827520e936671",
+          "at": "2027-01-02T07:50:42.050257Z"
+        }
+      }
+    },
+    "confirm-ship": {
+      "at": "2027-01-02T08:11:46.69752Z",
+      "reason": "APPROVED",
+      "artifacts": {
+        "acceptance-scenarios": {
+          "stage": "acceptance-scenarios",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-ship/acceptance-scenarios.md",
+          "sha256": "9b370b5d5393a66ccf963331b33d71ac6c02e1a7ebfd6310dab1443468d878af",
+          "at": "2027-01-02T08:11:46.699061Z"
+        },
+        "analyst": {
+          "stage": "analyst",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-ship/analyst.md",
+          "sha256": "5a27501c04320ace9e617eac6ece7316d551f2cdc3a3ecc50e6380b0c67be0df",
+          "at": "2027-01-02T08:11:46.698983Z"
+        },
+        "architect": {
+          "stage": "architect",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-ship/architect.md",
+          "sha256": "08717409c78188e7ba6513f213a535c2323e3a553dfa84fa4bf907d26e52a893",
+          "at": "2027-01-02T08:11:46.698888Z"
+        },
+        "code-reviewer": {
+          "stage": "code-reviewer",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-ship/code-reviewer.md",
+          "sha256": "89f9f278945255e0df92d152a02e52296fa04f81538d333e843ceb1f8023b955",
+          "at": "2027-01-02T08:11:46.698697Z"
+        },
+        "context-engineer": {
+          "stage": "context-engineer",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-ship/context-engineer.md",
+          "sha256": "fe8b0a529fe058e8f738ece41bee33c92a93f1a3a936f1e8935dc66437a3ce08",
+          "at": "2027-01-02T08:11:46.698027Z"
+        },
+        "developer": {
+          "stage": "developer",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-ship/developer.md",
+          "sha256": "46d5ee247d5bd1f05baacfb0bc8341df7b5000fe154743cd833b5d9f5027f279",
+          "at": "2027-01-02T08:11:46.698781Z"
+        },
+        "pre-ship-checks": {
+          "stage": "pre-ship-checks",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-ship/pre-ship-checks.md",
+          "sha256": "e7f1314b3feccd55324ccb82b9bc2348757ab3cb350aadeeab2d11f6f9c31d34",
+          "at": "2027-01-02T08:11:46.698439Z"
+        },
+        "qa-engineer": {
+          "stage": "qa-engineer",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-ship/qa-engineer.md",
+          "sha256": "fd7d1f3b7062106f204e612d7eb1c3f35338de4e8189a6843b5978f2533760c6",
+          "at": "2027-01-02T08:11:46.697766Z"
+        },
+        "router": {
+          "stage": "router",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-ship/router.md",
+          "sha256": "8bd1b336721bcd015eee0adfd406a84ef81fa106e22e1b173ca1a6fbbdb9b224",
+          "at": "2027-01-02T08:11:46.698528Z"
+        },
+        "security-reviewer": {
+          "stage": "security-reviewer",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-ship/security-reviewer.md",
+          "sha256": "03a8e8ed74d10fa7d0eb07b0240f795de5279de5b241e228856827520e936671",
+          "at": "2027-01-02T08:11:46.697934Z"
+        },
+        "tech-writer": {
+          "stage": "tech-writer",
+          "path": ".claude/feature-workspace/golden-flows/.approved/confirm-ship/tech-writer.md",
+          "sha256": "0988e6af28f481ed45f3535f852f89ca22034d038c17c54d1b5027ab642946d4",
+          "at": "2027-01-02T08:11:46.69822Z"
+        }
+      }
+    }
+  },
+  "spend": {
+    "model": "claude-sonnet-5",
+    "inputTokens": 620,
+    "outputTokens": 240936,
+    "cacheReadTokens": 28394437,
+    "cacheCreationTokens": 1901406,
+    "costUsd": 15.695111400000002
+  },
+  "budget": {
+    "maxUsd": 50,
+    "maxHours": 3
+  },
+  "updatedAt": "2027-01-02T08:11:46.810989Z"
+}

@@ -144,7 +144,23 @@ Saturday Framework terms in section 6 that the map visualizes.
 
 ---
 
-## 9. Product Domain: Saturday CLI (Plugin Runtime)
+## 9. Product Domain: eslint-plugin-saturday (Editor Lint Rules)
+
+Terms from `features/eslint-plugin-saturday.md`. `@orieken/eslint-plugin-saturday` is an ESLint
+flat-config plugin that reports per-file test smells line by line in the editor; it does not read
+the whole suite or draw a graph, so its own **Layer** and **Preset** terms name a different thing
+than Saturday Atlas's terms of the same name in section 8. Where ambiguous in prose, write "Atlas
+Layer" or "lint Layer" to say which one.
+
+| Term | Description | Synonyms to AVOID |
+|---|---|---|
+| **Layer** (lint) | Where one file sits for this plugin's rules: `test` (spec or step file), `model` (site, page, element, flow, partial) or `other` (matches no glob; layer rules skip it). Set per project by Layer globs, not inferred from a base class like Atlas's Layer. Distinct from Atlas's six-rank Layer (section 8). | `tier`, `level` (too generic), `Atlas Layer` (unless that's what is meant) |
+| **Layer globs** | The `settings.saturday.layers` config mapping file-path globs to a lint Layer (`test`, `model`, `ignore`). | `layer map` (reserved for Atlas, section 8), `config` (too generic alone) |
+| **Preset** (lint) | A named ESLint flat-config export this plugin ships — `recommended`, `page-object`, `cypress`, `webdriverio` — each setting default Layer globs and turning on every `saturday/*` rule. Distinct from Atlas's three Presets (`saturday`, `page-object`, `playwright-fixtures`, section 8); `page-object` is a name both tools use but each defines its own glob set. | `profile`, `template`, `Atlas Preset` (unless that's what is meant) |
+| **Driver call** | A call whose receiver is `page`, `this.page`, `cy` or `browser`, or a bare `$`/`$$` call — the rule vocabulary `test-bypasses-model` and `assertion-in-model` match against. A call on `this.locator` or another element's locator is not a driver call. | `raw call`, `browser call` |
+| **Suppression** | One entry in ESLint's `eslint-suppressions.json` (bulk suppressions, ESLint 9.24+) recording a violation that existed before a `saturday/*` rule was turned on, so lint passes today and fails only on new violations. | `baseline`, `ignore list`, `exemption` |
+
+## 10. Product Domain: Saturday CLI (Plugin Runtime)
 
 Terms from slice 1 of `features/saturday-cli.md`. `saturday` (and its alias `sat`) is a Go
 dispatcher; these terms name its own domain, not a specific plugin's.

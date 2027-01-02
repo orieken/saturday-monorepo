@@ -8,6 +8,8 @@ import { LoginPage } from './login.page';
 import { AccountPage } from './account.page';
 import { ReagentMapPage } from './reagent-map.page';
 import { DrawLineFlow } from './flows/draw-line.flow';
+import { LoginFlow } from './flows/login.flow';
+import { CheckoutFlow } from './flows/checkout.flow';
 
 export class MagicShop extends BaseSite {
   constructor(page: Page) {
@@ -25,6 +27,8 @@ export class MagicShop extends BaseSite {
 
   protected initializeFlows(): void {
     this.registerFlow('drawLine', DrawLineFlow);
+    this.registerFlow('loginFlow', LoginFlow);
+    this.registerFlow('checkoutFlow', CheckoutFlow);
   }
 
   get homePage(): HomePage {
@@ -53,5 +57,13 @@ export class MagicShop extends BaseSite {
 
   get drawLine(): DrawLineFlow {
     return this.getFlow<DrawLineFlow>('drawLine');
+  }
+
+  get loginFlow(): LoginFlow {
+    return this.getFlow<LoginFlow>('loginFlow');
+  }
+
+  get checkoutFlow(): CheckoutFlow {
+    return this.getFlow<CheckoutFlow>('checkoutFlow');
   }
 }
