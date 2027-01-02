@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 2,
+  "feature": "golden-flows",
+  "summary": "Ye Olde Magic Shop's Site layer has one Flow class (DrawLineFlow) but MagicShop.initializeFlows() registered nothing, so the exemplar never demonstrated the Flow layer. This chore adds LoginFlow and CheckoutFlow, BaseFlow subclasses that encapsulate the login journey (LoginPage.navigate + login) and the checkout journey (HomePage add-to-cart + goToCart, then CartPage.completeTransaction), registers both in initializeFlows(), exposes them through typed getters matching the page-getter pattern, and backs each with a unit test that drives it against stubbed pages. This is a second re-run: the prior attempt's design is unchanged, and re-verification against the current working tree (34 commits ahead of the previous attempt, with the golden-test-ids/golden-site-file-names renames merged) confirms login.flow.ts, checkout.flow.ts, both spec files, and the magic-shop.site.ts registration already exist and already satisfy every acceptance criterion against the current file names and data-testid locators. No behavior of the running app or its existing Playwright/Cucumber suites changes.",
+  "acceptanceCriteria": [
+    {
+      "statement": "login.flow.ts and checkout.flow.ts MUST exist in lib/site/flows/, each extend BaseFlow, take typed parameters, and call only pages from the site, never another Flow.",
+      "examples": [
+        "LoginFlow.execute() takes { email, password } and calls only LoginPage.navigate() and LoginPage.login(email, password).",
+        "CheckoutFlow.execute() takes { addProduct? } and calls only HomePage (addFirstProductToCart/addRandomProductToCart, goToCart) and CartPage.completeTransaction()."
+      ]
+    },
+    {
+      "statement": "The new flows MUST follow the shape of draw-line.flow.ts and sit beside it in apps/ye-olde-magic-shop/lib/site/flows/.",
+      "examples": [
+        "Both flows define a dedicated <Name>Params interface, implement execute(params?: Record<string, unknown>) casting via `params as unknown as XParams`, and reach pages through this.getPage<T>('pageName'), matching DrawLineFlow's pattern exactly."
+      ]
+    },
+    {
+      "statement": "MagicShop MUST register both flows in initializeFlows() and expose each through a typed getter, the same way pages and drawLine are exposed.",
+      "examples": [
+        "this.registerFlow('loginFlow', LoginFlow); this.registerFlow('checkoutFlow', CheckoutFlow); plus get loginFlow(): LoginFlow and get checkoutFlow(): CheckoutFlow getters."
+      ]
+    },
+    {
+      "statement": "Each flow MUST have a unit test that drives it against stubbed pages, asserts the exact calls it makes, and fails when a call is removed from execute().",
+      "examples": [
+        "login.flow.spec.ts asserts calls deepEqual ['navigate', 'login:email:password']; checkout.flow.spec.ts asserts the default and 'random' addProduct branches separately."
+      ]
+    },
+    {
+      "statement": "Every new or changed function MUST have cyclomatic complexity below 7, every changed line MUST be covered by a test that can fail, and no file outside scope.paths MUST change except this run's own delivery record under docs/features/golden-flows/."
+    }
+  ],
+  "nonFunctionalRequirements": [],
+  "proposedFitnessFunctions": [
+    {
+      "property": "Cyclomatic complexity of every new or changed function stays below 7",
+      "verification": "ESLint complexity rule capped at 6 per shared/rules/typescript-conventions.md, run in the existing lint step",
+      "owner": "DevOps",
+      "judgmentOnly": false
+    },
+    {
+      "property": "Each flow's unit test demonstrably fails when a page call is removed from execute()",
+      "verification": "No mutation-testing tool (StrykerJS) is wired for this app; developer manually removes one call per flow, confirms the test goes RED, restores it, and records both results in implementation-notes.md",
+      "owner": "Developer",
+      "judgmentOnly": true
+    },
+    {
+      "property": "A flow calls only Page methods, never another Flow",
+      "verification": "BaseFlow exposes a protected getFlow() alongside getPage(), so nothing in the type system stops a Flow calling another Flow; code-reviewer must manually check each flow's execute() body uses only getPage()",
+      "owner": "Code Reviewer",
+      "judgmentOnly": true
+    },
+    {
+      "property": "Only files under apps/ye-olde-magic-shop/lib/**, apps/ye-olde-magic-shop/tests/**, and docs/** change",
+      "verification": "git diff --name-only checked against the spec's scope.paths before the PR is opened",
+      "owner": "DevOps",
+      "judgmentOnly": false
+    }
+  ],
+  "outOfScope": [
+    "Changing step definitions (login.steps.ts, checkout.steps.ts, cart.steps.ts) to call the new flows instead of pages directly — tracked separately as golden-steps-through-site."
+  ],
+  "surfaces": {
+    "ui": false,
+    "runtime": false
+  },
+  "boundedContext": {
+    "owning": "Saturday Site-Centric test layer (BaseFlow) for ye-olde-magic-shop",
+    "crossings": [
+      "packages/saturday-core — consumes the existing BaseFlow/BaseSite contract (getPage/getFlow, registerFlow) without modifying it"
+    ]
+  },
+  "domainEvents": {
+    "commands": [
+      "Log in with email and password",
+      "Check out the current cart"
+    ],
+    "eventsProduced": [],
+    "owningAggregates": [],
+    "readModels": []
+  },
+  "affectedComponents": [
+    {
+      "path": "apps/ye-olde-magic-shop/lib/site/flows/login.flow.ts",
+      "reason": "Already present in the working tree: BaseFlow subclass encapsulating LoginPage.navigate() + LoginPage.login(email, password); verified it calls only real LoginPage methods with matching signatures."
+    },
+    {
+      "path": "apps/ye-olde-magic-shop/lib/site/flows/checkout.flow.ts",
+      "reason": "Already present: BaseFlow subclass encapsulating HomePage's add-to-cart + goToCart, then CartPage.completeTransaction(); verified against current home.page.ts and cart.page.ts method signatures."
+    },
+    {
+      "path": "apps/ye-olde-magic-shop/lib/site/flows/login.flow.spec.ts",
+      "reason": "Already present: unit test driving LoginFlow against a stubbed loginPage, asserting the exact navigate-then-login call sequence and arguments."
+    },
+    {
+      "path": "apps/ye-olde-magic-shop/lib/site/flows/checkout.flow.spec.ts",
+      "reason": "Already present: unit test driving CheckoutFlow against stubbed homePage/cartPage, asserting both the default ('first') and 'random' addProduct branches."
+    },
+    {
+      "path": "apps/ye-olde-magic-shop/lib/site/magic-shop.site.ts",
+      "reason": "Already modified, uncommitted: registers LoginFlow and CheckoutFlow in initializeFlows() and adds typed loginFlow/checkoutFlow getters alongside the existing drawLine getter."
+    },
+    {
+      "path": "apps/ye-olde-magic-shop/lib/site/magic-shop.site.spec.ts",
+      "reason": "Already present, not required by AC4 but additive: verifies MagicShop resolves loginFlow and checkoutFlow via registerFlow/getFlow with no runtime error."
+    },
+    {
+      "path": "docs/features/README.md",
+      "reason": "Already modified, uncommitted: adds the golden-flows row to the delivered-features index."
+    },
+    {
+      "path": "docs/features/golden-flows/",
+      "reason": "Already holds the prior run's persisted pipeline artifacts; this run still needs a delivery-summary.md reflecting the re-run outcome."
+    }
+  ],
+  "dataModelChanges": [],
+  "apiChanges": [],
+  "newDependencies": [],
+  "architecturalFlags": [
+    "BaseFlow.getFlow() is protected but accessible to any Flow subclass, so 'a Flow must use only pages, never another Flow' (AC1) is not structurally enforced by the base class — it is judgment-only, checked by code-reviewer, not by the compiler or a lint rule.",
+    "apps/ye-olde-magic-shop has no vitest wiring (no package.json test script, no vitest.config.ts); the existing flow specs use node:test + ts-node/register directly. This is pre-existing app-level test-tooling debt, not something this chore's scope requires fixing."
+  ],
+  "retrieval": {
+    "domainTerms": ["BaseFlow", "BaseSite", "BasePage"],
+    "issueRefs": ["golden-flows"],
+    "linkedAdrs": [],
+    "linkedKis": []
+  },
+  "tasks": {
+    "developer": [
+      "Re-verify login.flow.ts against LoginPage's current navigate()/login(email, password) signatures — confirmed matching; no change needed unless code-reviewer finds a regression.",
+      "Re-verify checkout.flow.ts against HomePage's current addFirstProductToCart()/addRandomProductToCart()/goToCart() and CartPage's current completeTransaction() signatures — confirmed matching; no change needed.",
+      "Re-verify magic-shop.site.ts registers both flows and exposes both getters matching the drawLine pattern — confirmed present and uncommitted; stage for commit.",
+      "The prior implementation-notes.md (dated 2026-11-28) predates the golden-test-ids renames and is stale: write a fresh implementation-notes.md for this re-run. Temporarily remove one call from each flow's execute(), run the corresponding spec, confirm RED, restore the call, confirm GREEN, and record both results.",
+      "Confirm cyclomatic complexity of login.flow.ts, checkout.flow.ts, and the magic-shop.site.ts diff stays below 7 per shared/rules/typescript-conventions.md."
+    ],
+    "qa": [
+      "Run `node -r ts-node/register --test apps/ye-olde-magic-shop/lib/site/flows/*.spec.ts apps/ye-olde-magic-shop/lib/site/magic-shop.site.spec.ts` and confirm all pass.",
+      "Independently repeat the RED/GREEN check for each flow's spec rather than trusting the developer's recorded evidence.",
+      "Run the Playwright suite via scripts/ui-suite-in-chrome.sh, one runner image at a time, waiting for each run to finish (about two minutes, 30-minute stage budget), to confirm MagicShop still constructs correctly with two more flows registered and no existing scenario regresses.",
+      "Run `npm run test:bdd` (Cucumber) against the same running app to confirm existing login/cart/checkout step definitions still pass unchanged.",
+      "Confirm via git diff --name-only that no file outside apps/ye-olde-magic-shop/lib/**, apps/ye-olde-magic-shop/tests/**, and docs/** changed."
+    ],
+    "techWriter": [
+      "Write delivery-summary.md in docs/features/golden-flows/ for this re-run, noting the exemplar now demonstrates Site → Flow → Page → Element with drawLine, loginFlow, and checkoutFlow all registered.",
+      "Confirm the docs/features/README.md row already added for golden-flows is accurate and dated correctly for this delivery.",
+      "Flag the missing vitest wiring for apps/ye-olde-magic-shop (package.json script, vitest.config.ts) as a known follow-up outside this chore's scope."
+    ],
+    "devops": []
+  },
+  "edgeCases": [
+    {
+      "case": "CheckoutFlow must choose between HomePage.addFirstProductToCart() and addRandomProductToCart() when composing the flow.",
+      "handling": "Takes the choice as an optional typed parameter (addProduct?: 'first' | 'random') defaulting to 'first', mirroring draw-line.flow.ts's optional 'save' parameter — confirmed implemented this way."
+    },
+    {
+      "case": "execute() receives params missing a required field.",
+      "handling": "Follows draw-line.flow.ts's existing precedent: casts via `params as unknown as XParams` with no runtime validation, so a missing field surfaces as a TypeError at first use — confirmed consistent with the established pattern, not a new defensive check."
+    },
+    {
+      "case": "A flow's getter name could collide with a future page getter.",
+      "handling": "Getters are named loginFlow / checkoutFlow, not login/checkout, so they read unambiguously as Flows and never collide with a page-level getter — confirmed in magic-shop.site.ts."
+    },
+    {
+      "case": "A future maintainer removes a call from inside a flow's execute().",
+      "handling": "Each flow's unit test asserts the exact call sequence against stub pages via assert.deepEqual, so removing a call fails that assertion — verification of this property is this run's developer task, since the prior recorded evidence predates the current file layout."
+    }
+  ],
+  "definitionOfDone": [
+    "login.flow.ts and checkout.flow.ts exist in apps/ye-olde-magic-shop/lib/site/flows/, each extending BaseFlow with a typed params interface — confirmed present.",
+    "MagicShop.initializeFlows() registers both flows; magic-shop.site.ts exposes loginFlow and checkoutFlow typed getters — confirmed present, uncommitted.",
+    "login.flow.spec.ts and checkout.flow.spec.ts exist beside the flows, drive each against stubbed pages, and are freshly verified this run to fail when a call is removed.",
+    "Every new or changed function has cyclomatic complexity below 7.",
+    "git diff touches only apps/ye-olde-magic-shop/lib/**, apps/ye-olde-magic-shop/tests/** (if used), and docs/** (README.md index entry plus docs/features/golden-flows/ delivery record).",
+    "The existing Playwright suite (scripts/ui-suite-in-chrome.sh) and Cucumber suite (npm run test:bdd) pass unchanged.",
+    "code-reviewer has approved the implementation against ARCHITECTURE_RULES.md and shared/rules/design-principles.md, specifically confirming no flow calls getFlow()."
+  ],
+  "openQuestions": []
+}

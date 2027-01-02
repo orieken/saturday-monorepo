@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 2,
+  "feature": "golden-flows",
+  "filesCreated": [
+    "apps/ye-olde-magic-shop/lib/site/flows/login.flow.ts",
+    "apps/ye-olde-magic-shop/lib/site/flows/checkout.flow.ts",
+    "apps/ye-olde-magic-shop/lib/site/flows/login.flow.spec.ts",
+    "apps/ye-olde-magic-shop/lib/site/flows/checkout.flow.spec.ts"
+  ],
+  "filesModified": [
+    "apps/ye-olde-magic-shop/lib/site/magic-shop.site.ts"
+  ],
+  "filesDeleted": [],
+  "interfaceDesign": [
+    "export interface LoginFlowParams { email: string; password: string }",
+    "export class LoginFlow extends BaseFlow — execute(params?: Record<string, unknown>): Promise<void>, calls LoginPage.navigate() then LoginPage.login(email, password)",
+    "export interface CheckoutFlowParams { addProduct?: 'first' | 'random' }",
+    "export class CheckoutFlow extends BaseFlow — execute(params?: Record<string, unknown>): Promise<void>, calls HomePage.addFirstProductToCart()/addRandomProductToCart() then HomePage.goToCart() then CartPage.completeTransaction()",
+    "MagicShop: registerFlow('loginFlow', LoginFlow) and registerFlow('checkoutFlow', CheckoutFlow) in initializeFlows(); get loginFlow(): LoginFlow and get checkoutFlow(): CheckoutFlow"
+  ],
+  "refactoringLog": [],
+  "selfReview": [
+    { "item": "Every public method has an intention-revealing name (no process/handle/manage)", "checked": true },
+    { "item": "No function exceeds 30 LOC", "checked": true, "note": "Longest is CheckoutFlow.execute() at 11 lines" },
+    { "item": "Cyclomatic complexity < 7 on all new functions", "checked": true, "note": "LoginFlow.execute() complexity 1; CheckoutFlow.execute() complexity 2 (single if/else); getters complexity 1" },
+    { "item": "No primitive obsession", "checked": true, "note": "addProduct is a narrow 'first'|'random' union matching HomePage's two existing methods, not a raw string" },
+    { "item": "No feature envy", "checked": true, "note": "Each flow calls only methods on the Page it retrieves via getPage<T>(), mirroring DrawLineFlow" },
+    { "item": "No magic numbers or strings", "checked": true, "note": "'loginPage'/'homePage'/'cartPage' registration keys match the existing string-keyed registerPage pattern already used throughout magic-shop.site.ts" },
+    { "item": "Dependency direction verified: nothing in inner layers imports from outer layers", "checked": true, "note": "Flows import only Page types and @orieken/saturday-core's BaseFlow, consistent with draw-line.flow.ts" }
+  ],
+  "simpleDesign": [
+    { "item": "Passes all tests", "checked": true, "note": "node -r ts-node/register --test (TS_NODE_PROJECT=tsconfig.cucumber.json) on both spec files: 3/3 passing" },
+    { "item": "Reveals intention", "checked": true, "note": "LoginFlow/CheckoutFlow names and loginFlow/checkoutFlow getters read unambiguously as Flows, matching the spec's own naming guidance" },
+    { "item": "No duplication", "checked": true, "note": "No shared logic duplicated; each flow sequences existing Page methods with no new helper needed" },
+    { "item": "Fewest elements", "checked": true, "note": "No new abstraction beyond the two Params interfaces the spec requires; follows DrawLineFlow's exact existing shape" }
+  ],
+  "keyDecisions": [
+    {
+      "decision": "Built packages/saturday-core's dist/ (gitignored build output, untracked) via `pnpm --filter @orieken/saturday-core run build` before running the new specs.",
+      "reasoning": "dist/ did not exist in this worktree, so `@orieken/saturday-core`'s types/exports were unresolvable to both tsc and ts-node. This is a local build artifact, not a scope.paths violation — git status confirms nothing under packages/ was created or modified as a tracked file."
+    },
+    {
+      "decision": "Ran `pnpm install --filter @orieken/ye-olde-magic-shop... --offline` to populate node_modules before testing, since the worktree had none installed.",
+      "reasoning": "Required to resolve workspace package symlinks (@orieken/saturday-core, etc.) for ts-node/register; resolved entirely from the local pnpm store with no network access and no lockfile changes."
+    },
+    {
+      "decision": "CheckoutFlow's execute() defaults to addFirstProductToCart() when addProduct is omitted or not 'random'.",
+      "reasoning": "Matches analysis.md task 2 and architecture-notes.md's described default; mirrors DrawLineFlow's optional 'save' parameter precedent."
+    }
+  ],
+  "deviations": [],
+  "dependenciesAdded": [],
+  "notesForQa": [
+    "node -r ts-node/register --test (with TS_NODE_PROJECT=tsconfig.cucumber.json so ts-node compiles to CommonJS) is required to run the two new spec files — the app's default tsconfig.json uses ESM output which ts-node/register's require() hook can't load.",
+    "Mutation check performed manually: removed LoginPage.navigate() from LoginFlow and HomePage.goToCart() from CheckoutFlow, reran both spec files — all 3 tests (login, checkout-default, checkout-random) went RED with exact-sequence diffs; restored both calls and reran — all 3 green again. Please independently re-verify per analysis.md QA task 3.",
+    "packages/saturday-core/dist/ must be built (`pnpm --filter @orieken/saturday-core run build`) before these specs — or any other code importing @orieken/saturday-core in this app — will resolve, since the worktree had no dist/ and no node_modules installed at all.",
+    "Existing Playwright suite (scripts/ui-suite-in-chrome.sh) and `npm run test:bdd` were not run by the developer — they need a running app server, which is a QA-stage task per analysis.md QA tasks 1-2. The code changes only add two new flow registrations to initializeFlows(); no existing Page or Site behavior was altered.",
+    "No ESLint/complexity tool is wired for this app (confirmed absent), so the complexity fitness function was verified by manual inspection only, consistent with architecture-notes.md's Open Architectural Questions."
+  ],
+  "notesForDevops": [],
+  "retrieval": {
+    "domainTerms": ["Flow", "BaseFlow", "BaseSite"],
+    "issueRefs": ["golden-flows"],
+    "linkedAdrs": [],
+    "linkedKis": []
+  }
+}
