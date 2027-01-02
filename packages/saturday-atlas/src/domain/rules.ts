@@ -25,6 +25,7 @@ export function buildEdges(rawEdges: RawEdge[], nodes: Map<string, AtlasNode>): 
     const from = nodes.get(raw.from);
     const to = nodes.get(raw.to);
     if (!from || !to || from.id === to.id) continue;
+    if (from.kind === 'test' && to.kind === 'test') continue;
     if (!isRanked(from.kind) || !isRanked(to.kind)) continue;
     mergeEdge(merged, raw, judgeDirection(from.kind, to.kind));
   }

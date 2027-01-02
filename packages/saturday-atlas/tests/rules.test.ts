@@ -55,6 +55,18 @@ describe('buildEdges', () => {
     ], mixed);
     expect(edges).toEqual([]);
   });
+
+  it('draws no edge and produces no finding between two distinct test nodes', () => {
+    const testNodes = new Map([node('T1', 'test'), node('T2', 'test')].map((n) => [n.id, n]));
+    const edges = buildEdges([{ from: 'T1', to: 'T2', file: 'T1.ts', line: 1, via: 'type' }], testNodes);
+    expect(edges).toEqual([]);
+  });
+
+  it('still judges an edge where only one end is a test node', () => {
+    const mixed = new Map([node('A', 'page'), node('T', 'test')].map((n) => [n.id, n]));
+    const edges = buildEdges([{ from: 'A', to: 'T', file: 'A.ts', line: 1, via: 'reference' }], mixed);
+    expect(edges).toEqual([{ id: 'A->T', from: 'A', to: 'T', verdict: 'wrong', count: 1, file: 'A.ts', line: 1, via: ['reference'] }]);
+  });
 });
 
 describe('unmappedClassFindings', () => {

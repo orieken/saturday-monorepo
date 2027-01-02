@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "feature": "atlas-suite-files",
+  "scenarios": [
+    {
+      "criterion": "Given a .js, .mjs or .cjs file, Atlas MUST map it exactly as it maps a .ts file. Atlas MUST skip .d.ts.",
+      "name": "A Cypress suite written in JavaScript is mapped the same as an equivalent TypeScript suite",
+      "given": ["A Cypress suite exists entirely in .js, .mjs and .cjs files", "An equivalent Cypress suite exists in .ts files"],
+      "when": ["Atlas scans both suites"],
+      "then": ["Atlas produces the same map structure for the JavaScript suite as for the TypeScript suite"]
+    },
+    {
+      "criterion": "Given a .js, .mjs or .cjs file, Atlas MUST map it exactly as it maps a .ts file. Atlas MUST skip .d.ts.",
+      "name": "Declaration files are skipped",
+      "given": ["A suite contains one or more .d.ts files"],
+      "when": ["Atlas scans the suite"],
+      "then": ["Atlas creates no node for any .d.ts file"]
+    },
+    {
+      "criterion": "Atlas MUST skip node_modules, dist, build, coverage, cypress/downloads, cypress/videos and cypress/screenshots, as well as the directories it skips today (.git, reports, test-results, playwright-report).",
+      "name": "Cypress artifact directories are skipped, but only directly under cypress/",
+      "given": ["A suite has cypress/downloads, cypress/videos and cypress/screenshots directories", "The same suite has a top-level videos/ directory that is not under cypress/"],
+      "when": ["Atlas scans the suite"],
+      "then": ["Atlas skips cypress/downloads, cypress/videos and cypress/screenshots", "Atlas does not skip the top-level videos/ directory"]
+    },
+    {
+      "criterion": "Atlas MUST treat a file as a test when its name ends in .spec, .test, .steps, .cy or .e2e before the extension, or when it is under step_definitions/, features/support/ or cypress/e2e/, regardless of which supported extension it has.",
+      "name": "Files are classified as tests by suffix or by directory, regardless of extension",
+      "given": ["test/specs/checkout.e2e.ts exists", "cypress/e2e/login.cy.js exists"],
+      "when": ["Atlas scans the suite"],
+      "then": ["Atlas treats both checkout.e2e.ts and login.cy.js as test nodes"]
+    },
+    {
+      "criterion": "Given an instance export (export default new LoginPage() or export const loginPage = new LoginPage()), when another file refers to the exported instance, the edge MUST target the instance's class, not disappear.",
+      "name": "A dependency on an exported page instance resolves to the page's class",
+      "given": ["ItemPage.ts declares class ItemPage and exports a default instance of it", "purchase.flow.ts references the default-exported instance's btnAddToCart member"],
+      "when": ["Atlas scans the suite"],
+      "then": ["Atlas draws an edge from purchase.flow.ts to ItemPage's class node"]
+    },
+    {
+      "criterion": "Given a base class (a class that two or more mapped classes in one layer extend), it MUST get no node and no finding. Each subclass's node detail panel MUST name that base class. A class only one subclass extends MUST still get its own node.",
+      "name": "A base class extended by two or more same-layer classes gets no node and no finding",
+      "given": ["wdio-getters' Page class is extended by 5 page-layer classes"],
+      "when": ["Atlas scans the suite"],
+      "then": ["Atlas creates no node and reports no finding for Page", "Each of the 5 page classes' detail panel names Page as the class it extends"]
+    },
+    {
+      "criterion": "Given a base class (a class that two or more mapped classes in one layer extend), it MUST get no node and no finding. Each subclass's node detail panel MUST name that base class. A class only one subclass extends MUST still get its own node.",
+      "name": "A class extended by exactly one subclass keeps its own node",
+      "given": ["A class is extended by exactly one mapped subclass"],
+      "when": ["Atlas scans the suite"],
+      "then": ["Atlas creates a node for that class as it does for any other class"]
+    },
+    {
+      "criterion": "Given a class declared in a test file, it MUST be part of that file's test node, not a node of its own.",
+      "name": "A class declared in a test file is not a node of its own",
+      "given": ["ShopWorldImpl is declared inside features/support/world.ts, a test file"],
+      "when": ["Atlas scans the suite"],
+      "then": ["Atlas represents ShopWorldImpl as part of world.ts's test node", "Atlas creates no separate class node for ShopWorldImpl"]
+    },
+    {
+      "criterion": "Given a dependency between two test nodes, Atlas MUST draw no edge and report no finding.",
+      "name": "A dependency between two test files produces no edge and no finding",
+      "given": ["hooks.ts references a type declared in world.ts", "Both hooks.ts and world.ts are test nodes"],
+      "when": ["Atlas scans the suite"],
+      "then": ["Atlas draws no edge between hooks.ts and world.ts", "Atlas reports no finding for this dependency"]
+    },
+    {
+      "criterion": "benchmarks/wdio-getters MUST catch WD-1, WD-1b and WD-5, and MUST report no unused-page finding except WD-6b.",
+      "name": "The wdio-getters benchmark catches its target findings without new false positives",
+      "given": ["The wdio-getters benchmark suite is available"],
+      "when": ["Atlas runs its analysis against wdio-getters"],
+      "then": ["Atlas reports findings WD-1, WD-1b and WD-5", "Atlas reports no unused-page finding other than WD-6b"]
+    },
+    {
+      "criterion": "benchmarks/saturday-structured MUST report no finding (the SS-FP-1 false positive on world.ts is gone).",
+      "name": "The saturday-structured benchmark reports no finding",
+      "given": ["The saturday-structured benchmark suite is available"],
+      "when": ["Atlas runs its analysis against saturday-structured"],
+      "then": ["Atlas reports no finding", "Atlas does not report the SS-FP-1 false positive on world.ts"]
+    },
+    {
+      "criterion": "apps/ye-olde-magic-shop MUST lose exactly its two World-class red edges (world.ts, hooks.ts); nothing else about its findings MUST change.",
+      "name": "ye-olde-magic-shop loses only its two World-class red edges",
+      "given": ["The findings from scanning apps/ye-olde-magic-shop before this change are recorded"],
+      "when": ["Atlas scans apps/ye-olde-magic-shop after this change"],
+      "then": ["The two red edges involving world.ts, hooks.ts and the World class no longer appear", "Every other finding from the prior scan is unchanged"]
+    },
+    {
+      "criterion": "fixtures/tangled-suite MUST still give 18 green, 1 amber and 4 red edges with the same findings as today (regression check — no locally declared base class there is extended by 2+ same-layer classes, and no class is declared inside a test file).",
+      "name": "tangled-suite's regression results stay unchanged",
+      "given": ["fixtures/tangled-suite has no locally declared base class extended by 2+ same-layer classes", "fixtures/tangled-suite has no class declared inside a test file"],
+      "when": ["Atlas scans fixtures/tangled-suite after this change"],
+      "then": ["Atlas reports 18 green, 1 amber and 4 red edges", "The findings are identical to those reported before this change"]
+    },
+    {
+      "criterion": "benchmarks/RESULTS.md MUST be regenerated by running pnpm --filter @orieken/saturday-atlas run benchmark in the same PR.",
+      "name": "The benchmark results file is regenerated in this PR",
+      "given": ["This change has been implemented"],
+      "when": ["The command `pnpm --filter @orieken/saturday-atlas run benchmark` is run"],
+      "then": ["benchmarks/RESULTS.md reflects the regenerated benchmark output, committed in this PR"]
+    },
+    {
+      "criterion": "Every function touched by this change MUST keep cyclomatic complexity under 7, and changed lines MUST reach at least 85% test coverage.",
+      "name": "Changed code meets complexity and coverage budgets",
+      "given": ["This change has been implemented"],
+      "when": ["The test suite is run with coverage against the changed files"],
+      "then": ["Every touched function has cyclomatic complexity under 7", "Changed lines reach at least 85% test coverage"]
+    },
+    {
+      "criterion": "This slice MUST add no new runtime dependency; if one proves unavoidable, the pnpm-lock.yaml diff MUST stay limited to the @orieken/saturday-atlas importer.",
+      "name": "No new runtime dependency leaks outside the atlas package",
+      "given": ["This change has been implemented"],
+      "when": ["pnpm-lock.yaml is diffed against its pre-change state"],
+      "then": ["No new runtime dependency appears, or if one is unavoidable the diff is limited to the @orieken/saturday-atlas importer"]
+    }
+  ],
+  "retrieval": {
+    "domainTerms": ["Base class", "Instance export"]
+  }
+}
