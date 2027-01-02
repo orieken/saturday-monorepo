@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 2,
+  "feature": "saturday-cli-plugins",
+  "testFilesCreated": [],
+  "testFilesModified": [
+    "apps/saturday-go-cli/cmd/saturday/main_test.go"
+  ],
+  "testFilesDeleted": [],
+  "coverage": {
+    "acceptanceCriteriaCovered": 37,
+    "acceptanceCriteriaTotal": 38,
+    "newTests": 1,
+    "statements": [
+      { "unit": "apps/saturday-go-cli/cmd/saturday", "percent": 89.5 },
+      { "unit": "apps/saturday-go-cli/internal/dispatch", "percent": 92.8 },
+      { "unit": "apps/saturday-go-cli/internal/domain", "percent": 100 },
+      { "unit": "apps/saturday-go-cli/internal/metadata", "percent": 93.1 },
+      { "unit": "apps/saturday-go-cli/internal/registry", "percent": 86.3 },
+      { "unit": "apps/saturday-go-cli/internal/render", "percent": 93.8 },
+      { "unit": "apps/saturday-go-cli/internal/testsupport (test fixture, no independent tests — exercised indirectly by every test that calls BuildFakePlugin)", "percent": 0 },
+      { "unit": "apps/saturday-go-cli/internal/testsupport/fakeplugin (test fixture binary, same as above)", "percent": 0 },
+      { "unit": "packages/saturday-atlas/src (all files; src/cli.ts itself is excluded from coverage measurement by this package's own pre-existing vitest.config.ts, unrelated to this feature — it is still exercised by an explicit passing __metadata test)", "percent": 95.97 }
+    ]
+  },
+  "testResults": {
+    "passed": 382,
+    "failed": 0,
+    "skipped": 0,
+    "skipReasons": []
+  },
+  "accessibilityCheck": [],
+  "bugsFound": [
+    {
+      "description": "internal/registry/registry.go's collectPathPlugins had cyclomatic complexity 7 (gocyclo -over 6), violating this feature's explicit AC that every function in the new Go code must stay under complexity 7. golangci-lint's configured gocyclo linter (min-complexity: 7) did not flag it — its threshold behaves as strictly-greater-than, so a complexity-exactly-7 function silently passes `golangci-lint run` while the standalone gocyclo tool correctly reports it. No other function in the new Go tree exceeded the budget.",
+      "resolution": "Extracted the per-entry validation logic into a new helper, pathPluginCandidate (Extract Function, per design-principles.md), dropping collectPathPlugins to complexity 4 and the new helper to complexity 5. Re-ran gocyclo -over 6 (clean), go build, go test ./... -race (all packages still pass, registry package coverage unchanged at 86.3%), golangci-lint run ./... (0 issues), and go vet ./... (clean) after the change. Also flagging the golangci-lint gocyclo off-by-one for whoever owns .golangci.yml next: min-complexity may need to be 6, not 7, to actually enforce '< 7' as a CI gate."
+    },
+    {
+      "description": "The security-reviewer's HIGH finding (unsanitized plugin-supplied Version/Description enabling terminal escape-sequence injection) had a unit-level regression test in internal/render/render_test.go, but nothing exercised the fix through the real __metadata handshake, JSON decode, and PATH-discovery path end to end — the exact path an attacker-controlled PATH plugin would actually use, as the security-reviewer's own notesForQa asked QA to verify.",
+      "resolution": "Added TestRun_PluginList_SanitizesEscapeSequencesFromAPathPluginEndToEnd to cmd/saturday/main_test.go: builds the shared fake-plugin fixture, places it on PATH as saturday-fake, has its __metadata response carry a real CSI and a real OSC52 clipboard-write escape byte (via valid JSON \\u001b/\\u0007 escapes) in version/description, then asserts both `saturday plugin list` and `saturday help` render the surrounding text but never emit the raw escape bytes. Passes."
+    }
+  ],
+  "knownGaps": [
+    {
+      "criterion": ".github/workflows/packages.yml MUST gain a go-cli job, pinned per iac-conventions.md, running go test ./... and golangci-lint run; this job is Approval Gate #7.",
+      "reason": "Not yet present in .github/workflows/packages.yml as of this QA pass. This is devops-engineer's stage, which runs after tech-writer in this pipeline — correctly not yet done, not a regression. go test ./... and golangci-lint run ./... both pass locally in apps/saturday-go-cli right now (verified this session with -race), so the job devops-engineer wires in should go green on first run."
+    },
+    {
+      "criterion": "packages/saturday-atlas/README.md documents plugin registration (part of the __metadata AC).",
+      "reason": "The README's documented example is `saturday plugin add packages/saturday-atlas/dist/cli.js` followed by `saturday atlas --help`. Verified this session (transcript below) that `saturday atlas --help` dispatches correctly to Atlas but Atlas itself then crashes with an uncaught ERR_PARSE_ARGS_UNKNOWN_OPTION — a pre-existing bug in cli.ts's parseArgs call, confirmed unrelated to this feature by running `node dist/cli.js --help` directly against the unmodified binary (identical crash). saturday's dispatch mechanics are correct (stdio connected, exit code 1 mirrored); it's the documented example command that a reader following the README literally would see fail. Recommend tech-writer either swap the example for a working invocation (e.g. `saturday atlas scan <dir> --out atlas.html`) or file a follow-up ticket for the Atlas --help bug before treating this AC's spirit as fully closed."
+    },
+    {
+      "criterion": "Nothing saturday or saturday-atlas's __metadata handshake does may print, log, or write a credential's value.",
+      "reason": "Verified by code audit, not by a dedicated executable regression test: internal/metadata/fetch.go does no logging at all (reads stdout, decodes JSON, returns — no env var access, no file writes); cmd/saturday never logs environment contents; saturday-atlas's printMetadata() only reads its own package.json and writes one JSON line, touching no env vars or credentials. This is an absence-of-behavior property that a code audit can support but a unit test can't exhaustively prove. Flagging per the test-repair-contract's honesty principle rather than silently counting it as test-covered."
+    }
+  ],
+  "notesForTechWriter": [
+    "REQUIRED TRANSCRIPT (AC: 'this transcript MUST be shown in the QA report') — run with a fresh temporary SATURDAY_HOME against apps/saturday-go-cli/dist/saturday-darwin-arm64:\n$ saturday plugin add packages/saturday-atlas/dist/cli.js\n(exit 0, no output)\n$ saturday plugin list\nPLUGINS\n  atlas                registry   0.0.1      Maps a Saturday suite's site model (sites, flows, pages, elements, tests) and flags dependencies that point the wrong way.\n(exit 0)\n$ saturday atlas --help\nnode:internal/util/parse_args/parse_args:102 ... TypeError [ERR_PARSE_ARGS_UNKNOWN_OPTION]: Unknown option '--help'. ... (exit 1)\nSeparately confirmed with a valid Atlas subcommand that dispatch itself is fully correct end-to-end: `saturday atlas scan <dir> --out <dir>/atlas.html` produced `preset: saturday (default) / 0 nodes, 0 dependencies (0 pointing back up), 0 findings -> .../atlas.html` and exited 0. The --help crash is Atlas's own pre-existing argument-parsing bug (confirmed independent of this feature — see knownGaps), not a dispatch failure.",
+    "VHS / demo-check status (AC: 'QA report MUST state whether vhs was installed and whether make demo-check ran or was skipped') — vhs 2.0.1 WAS installed on this machine (Homebrew). `make demo-check` was run and exited 0, recording all six tapes (help, version, plugin-add, plugin-list, plugin-remove, doctor) to a temporary directory outside the repo; `git status` showed no new GIF/cast file anywhere afterward. Separately simulated the vhs-NOT-installed path by restricting PATH: scripts/demo-check.sh correctly printed 'demo-check: vhs is not installed; skipping demo recording' and exited 0 without failing.",
+    "DOMAIN_DICTIONARY.md does not yet carry plugin/registry/dispatch/handshake/__metadata as CLI product-domain terms (checked this session) — part of this feature's definitionOfDone, owned by tech-writer's stage.",
+    "A fitness-function note for devops-engineer: .golangci.yml's gocyclo setting (min-complexity: 7) did not catch a complexity-exactly-7 function that the standalone gocyclo tool did; consider min-complexity: 6 so the CI gate actually enforces 'complexity < 7' rather than 'complexity < 8'."
+  ],
+  "retrieval": {
+    "domainTerms": ["plugin", "registry", "dispatch", "handshake", "__metadata", "SATURDAY_HOME", "schemaVersion"],
+    "issueRefs": ["intake/saturday-cli-plugins"],
+    "linkedAdrs": [],
+    "linkedKis": []
+  }
+}

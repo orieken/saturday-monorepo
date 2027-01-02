@@ -93,6 +93,44 @@ This saves the AI review panel of a report as a PNG at 2x scale, and prints the 
 Set `CHROMIUM_PATH` to use a browser that is already installed. If the report has no panel, the
 script fails after 15 seconds.
 
+## Go CLI (VHS)
+
+`apps/saturday-go-cli` records its demos differently than the rest of this page: every take is
+disposable, and **none of them is committed**. This is a deliberate exception to "Commit only
+media that a README shows" above — the Go CLI's README links to this section instead of
+embedding a GIF, because `make demo-check` exists to prove the recordings still work, not to
+produce media for distribution yet.
+
+`apps/saturday-go-cli/demos/*.tape` holds one [VHS](https://github.com/charmbracelet/vhs) tape
+per slice-1 command: `help.tape`, `version.tape`, `plugin-add.tape`, `plugin-list.tape`,
+`plugin-remove.tape`, `doctor.tape`. Each tape types the command a human would type; none hardcode
+a path or a `SATURDAY_HOME`, reading the environment the check script sets up instead.
+
+```sh
+cd apps/saturday-go-cli
+make demo-check
+```
+
+`make demo-check` depends on `build`, then:
+
+1. Checks whether `vhs` is installed. If it isn't, it prints that and exits `0` without failing —
+   `vhs` is a local nicety, never a CI requirement.
+2. Stages the just-built native-OS `dist/` binary and a `sat` symlink into a temporary directory
+   prepended to `PATH`, and builds the module's own no-op fake-plugin fixture
+   (`internal/testsupport/fakeplugin`) alongside it — the tapes never touch a real plugin or a
+   real credential.
+3. Runs the six tapes, in the fixed order above, against one shared temporary `SATURDAY_HOME` —
+   `plugin-list.tape` and `plugin-remove.tape` depend on `plugin-add.tape` having already
+   registered the fake plugin in the same run.
+4. Writes every recording to a temporary directory outside the repository, so `git status` shows
+   nothing new afterward.
+
+Run it yourself to see the recordings; nothing from that run persists. Install VHS first:
+
+```sh
+brew install vhs
+```
+
 ## Measured on 2027-01-01
 
 | Take | Result |

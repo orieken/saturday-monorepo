@@ -9,3 +9,4 @@ Index of delivered features in this repository:
 | [mcp-expand](./mcp-expand/) | 2026-07-22 | Complete | Add framework-tooling capabilities plan (`mcp-expand-plan.md`) |
 | [leaflet-local-tiles](./leaflet-local-tiles/) | 2026-11-18 | Complete | Replace the OpenStreetMap tile layer in the shop-locations map with a local in-repo image, so the view loads with no network access |
 | [atlas-presets](./atlas-presets/) | 2026-12-31 | Complete | Add a Layer map to Saturday Atlas — `atlas.config.json`, three presets (`saturday`, `page-object`, `playwright-fixtures`), preset auto-detection, `init`, and an unmapped node kind for classes no rule places |
+| [saturday-cli-plugins](./saturday-cli-plugins/) | 2027-01-02 | Complete | Replace the empty `apps/saturday-go-cli` gitlink with a Go CLI (`saturday`/`sat`) that dispatches to registry- or `PATH`-discovered plugins via a `__metadata` handshake; `saturday-atlas` becomes its first plugin; adds VHS demos for every slice-1 command |

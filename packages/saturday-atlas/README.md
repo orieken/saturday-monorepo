@@ -140,6 +140,26 @@ credits, and record the result here. Until then, treat the spec's under-$0.50 ta
 With `--provider ollama` the review costs nothing. On 2027-01-01, `qwen3.5:9b` on an M3 Max
 reviewed the demo shop in 103 s, with about 9,190 input tokens by Ollama's count.
 
+## Use as a saturday plugin
+
+`saturday-atlas` answers the [`saturday` CLI](../../apps/saturday-go-cli/README.md)'s plugin
+handshake, so it can be registered and run through `saturday atlas` instead of `pnpm --filter`:
+
+```bash
+pnpm --filter @orieken/saturday-atlas build
+saturday plugin add packages/saturday-atlas/dist/cli.js
+saturday atlas scan ../../apps/ye-olde-magic-shop --out atlas.html
+```
+
+`saturday plugin add` runs `dist/cli.js __metadata`, which prints one JSON object
+(`schemaVersion`, `name: "atlas"`, `version` read from this package's own `package.json`, and a
+`description`) and exits 0 — it prints nothing else. Once registered, `saturday atlas <args...>`
+runs exactly as `saturday-atlas <args...>` would: the same flags, exit codes, and network
+boundary documented above apply unchanged. `saturday atlas --help` is not that example: `--help`
+hits a pre-existing bug in this file's own argument parsing (`parseArgs` raises
+`ERR_PARSE_ARGS_UNKNOWN_OPTION` on any option it doesn't list), unrelated to plugin dispatch —
+`saturday` passes `--help` through correctly either way.
+
 ## Exit codes
 
 | Code | When |

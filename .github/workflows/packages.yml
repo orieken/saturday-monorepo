@@ -27,6 +27,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Verify the Atlas plugin handshake added no dependency
+        run: |
+          git fetch --depth=1 origin main
+          git diff --exit-code origin/main -- pnpm-lock.yaml
+
       - name: Install Playwright browsers
         run: pnpm --filter @orieken/saturday-atlas exec playwright install --with-deps chromium
 
@@ -125,3 +130,61 @@ jobs:
            pnpm publish -r --filter @orieken/saturday-playwright-test-starter --no-git-checks --access public || echo "Publish skipped for @orieken/saturday-playwright-test-starter"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  # Approval Gate #7 (shared/rules/approval-gates.md): a new fitness function.
+  # Every `uses:` below is pinned to a full commit SHA, unlike the two jobs
+  # above, per architecture-notes.md structural decision 9 -- intentional for
+  # this job, not a gap to "fix" by loosening it to match the others.
+  go-cli:
+    name: Go CLI (apps/saturday-go-cli)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # scripts/diff-coverage.sh needs a merge-base against origin/main
+
+      - name: Verify apps/saturday-go-cli carries no gitlink
+        run: |
+          if git ls-files -s apps/saturday-go-cli | grep -q '^160000'; then
+            echo "apps/saturday-go-cli is still a submodule gitlink (mode 160000); this job expects a real Go module" >&2
+            exit 1
+          fi
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/saturday-go-cli/go.mod
+
+      - name: go build
+        working-directory: apps/saturday-go-cli
+        run: go build ./...
+
+      - name: go test (with coverage)
+        working-directory: apps/saturday-go-cli
+        run: go test ./... -coverprofile=coverage.out
+
+      - name: Changed-line coverage >= 85%
+        working-directory: apps/saturday-go-cli
+        run: ./scripts/diff-coverage.sh
+
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
+        with:
+          version: v2.16.0
+          working-directory: apps/saturday-go-cli
+
+      - name: make install and verify the sat symlink
+        working-directory: apps/saturday-go-cli
+        run: |
+          install_dir="$(mktemp -d)"
+          make install PREFIX="$install_dir"
+          resolved="$(readlink "$install_dir/bin/sat")"
+          if [ "$resolved" != "saturday" ]; then
+            echo "expected $install_dir/bin/sat to be a symlink to saturday, got '$resolved'" >&2
+            exit 1
+          fi
+
+      - name: Dispatch overhead benchmark (informational -- not gating in slice 1)
+        working-directory: apps/saturday-go-cli
+        run: go test -bench=. -run=^$ ./internal/dispatch

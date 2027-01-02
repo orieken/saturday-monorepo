@@ -1,0 +1,45 @@
+version: "2"
+
+linters:
+  enable:
+    - errcheck
+    - govet
+    - staticcheck
+    - unused
+    - gocyclo
+    - depguard
+  settings:
+    gocyclo:
+      # min-complexity is exclusive-of-the-threshold in gocyclo's own CLI (>6 flags),
+      # but golangci-lint's gocyclo wrapper treats it as the reported value that
+      # triggers (>=7), so "7" let a complexity-exactly-7 function through silently
+      # (qa-report.md, saturday-cli-plugins delivery). 6 is the value that actually
+      # enforces the framework-wide "< 7" budget under golangci-lint's semantics.
+      min-complexity: 6
+    depguard:
+      rules:
+        domain-has-no-internal-dependencies:
+          files:
+            - "**/internal/domain/*.go"
+            - "!**/internal/domain/*_test.go"
+          deny:
+            - pkg: "saturday/cli/internal"
+              desc: "internal/domain must not depend on any other internal package"
+            - pkg: "os/exec"
+              desc: "internal/domain must stay I/O-free"
+        dispatch-never-imports-its-adapters-directly:
+          files:
+            - "**/internal/dispatch/*.go"
+            - "!**/internal/dispatch/*_test.go"
+          deny:
+            - pkg: "saturday/cli/internal/registry"
+              desc: "internal/dispatch defines PluginResolver/PluginRegistrar; only cmd/saturday wires the concrete registry adapter in"
+            - pkg: "saturday/cli/internal/metadata"
+              desc: "internal/dispatch defines MetadataFetcher; only cmd/saturday wires the concrete metadata adapter in"
+
+issues:
+  exclude-dirs:
+    - dist
+
+run:
+  timeout: 3m
