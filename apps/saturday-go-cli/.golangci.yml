@@ -8,6 +8,9 @@ linters:
     - unused
     - gocyclo
     - depguard
+  exclusions:
+    paths:
+      - dist
   settings:
     gocyclo:
       # min-complexity is exclusive-of-the-threshold in gocyclo's own CLI (>6 flags),
@@ -36,10 +39,6 @@ linters:
               desc: "internal/dispatch defines PluginResolver/PluginRegistrar; only cmd/saturday wires the concrete registry adapter in"
             - pkg: "saturday/cli/internal/metadata"
               desc: "internal/dispatch defines MetadataFetcher; only cmd/saturday wires the concrete metadata adapter in"
-
-issues:
-  exclude-dirs:
-    - dist
 
 run:
   timeout: 3m
