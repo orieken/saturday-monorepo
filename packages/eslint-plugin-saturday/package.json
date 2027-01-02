@@ -1,0 +1,48 @@
+{
+  "name": "@orieken/eslint-plugin-saturday",
+  "version": "0.1.0",
+  "description": "ESLint flat-config plugin that reports Saturday test smells line by line in the editor.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --dts --format cjs,esm --out-dir dist --external @typescript-eslint/utils --external @typescript-eslint/parser --external minimatch",
+    "clean": "rimraf dist",
+    "prepack": "npm run clean && npm run build",
+    "test": "vitest run --coverage",
+    "benchmark": "npm run build --silent && node scripts/run-benchmarks.mjs"
+  },
+  "peerDependencies": {
+    "eslint": "^9.24.0 || ^10.0.0"
+  },
+  "dependencies": {
+    "@typescript-eslint/parser": "^8.79.0",
+    "@typescript-eslint/utils": "^8.79.0",
+    "minimatch": "^11.0.33"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@typescript-eslint/typescript-estree": "^8.79.0",
+    "@vitest/coverage-v8": "^4.0.16",
+    "eslint": "9.39.1",
+    "eslint-plugin-cypress": "^6.4.4",
+    "eslint-plugin-playwright": "^2.12.3",
+    "eslint-plugin-wdio": "9.23.0",
+    "rimraf": "^6.0.1",
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.3",
+    "vitest": "^4.0.16"
+  }
+}

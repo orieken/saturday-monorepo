@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 2,
+  "feature": "eslint-plugin-saturday-core",
+  "scenarios": [
+    {
+      "criterion": "packages/eslint-plugin-saturday exports an ESLint flat-config plugin with rules, meta (name and version read from package.json), and configs.recommended, configs['page-object'], configs.cypress, configs.webdriverio.",
+      "name": "Plugin exports all four flat-config presets with rules and meta",
+      "given": ["The eslint-plugin-saturday package is installed in a project using ESLint flat config"],
+      "when": ["The project imports the default export of @orieken/eslint-plugin-saturday"],
+      "then": [
+        "The export has a rules object and a meta object whose name and version match package.json",
+        "configs.recommended, configs['page-object'], configs.cypress, and configs.webdriverio are all defined"
+      ]
+    },
+    {
+      "criterion": "The package declares peerDependencies.eslint \"^9.24.0 || ^10.0.0\", and is developed and tested against eslint 9.39.5 — the version magic-shop-playwright-lint uses — so the lockfile holds one eslint version across the monorepo.",
+      "name": "Package pins the eslint peer range and dev version",
+      "given": [],
+      "when": ["The package.json for @orieken/eslint-plugin-saturday is inspected"],
+      "then": [
+        "peerDependencies.eslint equals \"^9.24.0 || ^10.0.0\"",
+        "devDependencies.eslint equals \"9.39.5\""
+      ]
+    },
+    {
+      "criterion": "Rules parse TypeScript and JavaScript through typescript-eslint's parser; no rule needs type information, a network call, or a browser.",
+      "name": "Rules lint TypeScript and JavaScript without type information",
+      "given": ["A project file is written in .ts, .js, .mjs, or .cjs"],
+      "when": ["ESLint runs a saturday/* rule against the file using typescript-eslint's parser with no parserOptions.project configured"],
+      "then": ["The rule runs to completion without requesting type information, making a network call, or requiring a browser"]
+    },
+    {
+      "criterion": "settings.saturday.layers accepts test, model and ignore glob lists; each preset supplies its own default test/model globs.",
+      "name": "Layer settings accept test, model, and ignore globs per preset",
+      "given": ["A project configures settings.saturday.layers with test, model, and ignore glob lists, or omits them to use a preset's defaults"],
+      "when": ["ESLint resolves layer globs for a file under each of the four presets"],
+      "then": [
+        "Each preset applies its own documented default test and model globs when the user supplies none",
+        "Each preset applies the user's globs instead when the user supplies them"
+      ]
+    },
+    {
+      "criterion": "A file matching no test/model/ignore glob is layer other, and layer-aware rules skip it.",
+      "name": "A file matching no layer glob is classified as layer other",
+      "given": ["A file does not match any configured or default test, model, or ignore glob"],
+      "when": ["A layer-aware saturday/* rule evaluates the file"],
+      "then": ["The file is classified as layer other and the rule reports no findings for it"]
+    },
+    {
+      "criterion": "Every preset turns on every saturday/* rule this package ships at that rule's listed severity. site-file-names is not implemented in this slice (it ships in slice 2) so no preset references it yet.",
+      "name": "Every preset enables every shipped rule at its listed severity",
+      "given": ["The plugin ships exactly the rules test-bypasses-model and assertion-in-model in this slice"],
+      "when": ["configs.recommended, configs['page-object'], configs.cypress, and configs.webdriverio are inspected"],
+      "then": [
+        "Each config turns on both saturday/* rules at their documented severity",
+        "No config references a rule named site-file-names"
+      ]
+    },
+    {
+      "criterion": "Every rule defines meta.docs.url pointing at its README section, a messageId, and a message that names the fix in one sentence.",
+      "name": "Every rule documents its URL, messageId, and a fix-naming message",
+      "given": ["Each saturday/* rule module is loaded"],
+      "when": ["The rule's meta object and message templates are inspected"],
+      "then": ["meta.docs.url points at that rule's README section, every report uses a declared messageId, and every message names the fix in one sentence"]
+    },
+    {
+      "criterion": "A driver call is a call whose receiver is page, this.page, cy or browser, or a bare $ or $$ call; a call on this.locator or another element's locator is not a driver call. Both slice 1a rules share this definition.",
+      "name": "Driver call detection matches page, this.page, cy, browser, and bare $/$$ calls only",
+      "given": [
+        "A call expression's receiver is page, this.page, cy, or browser, or the call is a bare $ or $$ call",
+        "A second call expression's receiver is this.locator or another element's locator"
+      ],
+      "when": ["test-bypasses-model and assertion-in-model each evaluate both call expressions using the shared driver-call definition"],
+      "then": ["Both rules treat the first call expression as a driver call and the second as not a driver call"]
+    },
+    {
+      "criterion": "test-bypasses-model reports each driver call inside a test-layer file, supports an allow option (array of call names) to exempt specific calls, and defaults to severity error in recommended.",
+      "name": "test-bypasses-model flags driver calls in test-layer files unless allowed",
+      "given": [
+        "A test-layer file contains a driver call",
+        "The rule's allow option optionally lists specific call names to exempt"
+      ],
+      "when": ["ESLint runs test-bypasses-model, under configs.recommended by default, against the file"],
+      "then": [
+        "The rule reports every driver call not named in allow",
+        "The rule reports nothing for a call name listed in allow",
+        "The recommended preset runs this rule at severity error"
+      ]
+    },
+    {
+      "criterion": "assertion-in-model reports expect(, .should(, assert.* calls, and imports of expect from @playwright/test, chai, or node:assert, inside a model-layer file. Severity error.",
+      "name": "assertion-in-model flags assertions and assertion imports inside model-layer files",
+      "given": ["A model-layer file contains an expect(, .should(, or assert.* call, or imports expect from @playwright/test, chai, or node:assert"],
+      "when": ["ESLint runs assertion-in-model against the file"],
+      "then": ["The rule reports each occurrence at severity error"]
+    },
+    {
+      "criterion": "Each of the two rules has RuleTester (Vitest) unit tests, per the spec's Test Approach.",
+      "name": "Both rules have RuleTester suites run under Vitest",
+      "given": ["The package's test suite includes RuleTester-based specs for test-bypasses-model and assertion-in-model"],
+      "when": ["pnpm --filter @orieken/eslint-plugin-saturday run test executes the suite"],
+      "then": ["Both RuleTester suites run and pass under Vitest"]
+    },
+    {
+      "criterion": "pnpm --filter @orieken/eslint-plugin-saturday run benchmark runs ESLint, plus the matching public Playwright/Cypress/WebdriverIO plugin, over each suite under packages/saturday-atlas/benchmarks/ with the suite as base path, and writes packages/eslint-plugin-saturday/benchmarks/RESULTS.md, always exiting 0.",
+      "name": "The benchmark script lints every benchmark suite with this plugin and the matching public plugin",
+      "given": ["packages/saturday-atlas/benchmarks/ contains suites for Playwright, Cypress, WebdriverIO, and Saturday-structured patterns"],
+      "when": ["pnpm --filter @orieken/eslint-plugin-saturday run benchmark runs"],
+      "then": [
+        "ESLint and the matching public Playwright/Cypress/WebdriverIO plugin both run over each suite using that suite as the base path",
+        "The script writes packages/eslint-plugin-saturday/benchmarks/RESULTS.md and exits 0"
+      ]
+    },
+    {
+      "criterion": "An id counts as caught when at least one report of its mapped rule lands in the id's file, and on the marker line when the id has one. A saturday/* report matching no id is unexpected. Public-plugin rows are listed in the results and are not gated.",
+      "name": "A benchmark id is caught only by a report on its mapped rule and marker line",
+      "given": ["A benchmark suite contains marker ids, each mapped to either test-bypasses-model or assertion-in-model"],
+      "when": ["The benchmark harness matches saturday/* reports against each id's mapped rule and marker line"],
+      "then": [
+        "An id counts as caught only when its mapped rule reports in the id's file, and on its marker line when one is given",
+        "A saturday/* report matching no id is recorded as unexpected",
+        "Public-plugin rows appear in the results without being gated on catching anything"
+      ]
+    },
+    {
+      "criterion": "benchmarks/RESULTS.md shows every id mapped to test-bypasses-model (AG-1 to AG-4, CY-7, PW-7, WD-7, UN-1, UN-2) and assertion-in-model (AG-5, CY-4, PW-4, WD-4) as caught, and no unexpected saturday/* report on saturday-structured.",
+      "name": "RESULTS.md shows every mapped benchmark id caught with no unexpected report on the structured suite",
+      "given": ["The benchmark harness has run against all suites"],
+      "when": ["packages/eslint-plugin-saturday/benchmarks/RESULTS.md is inspected"],
+      "then": [
+        "AG-1 through AG-4, CY-7, PW-7, WD-7, UN-1, and UN-2 are all shown caught by test-bypasses-model",
+        "AG-5, CY-4, PW-4, and WD-4 are all shown caught by assertion-in-model",
+        "The saturday-structured suite shows no unexpected saturday/* report"
+      ]
+    },
+    {
+      "criterion": "The package README covers install, all four presets, the layer settings, and one section each for test-bypasses-model and assertion-in-model, in docs/writing-docs.md style, produced by the document-feature skill in the tech-writer stage. The README states the demo tape waits for slice 1b.",
+      "name": "The README documents install, all four presets, layer settings, and both rules",
+      "given": ["The document-feature skill has run in the tech-writer stage"],
+      "when": ["packages/eslint-plugin-saturday/README.md is inspected"],
+      "then": [
+        "The README covers installation, all four presets, the layer settings, and one section each for test-bypasses-model and assertion-in-model, written in docs/writing-docs.md style",
+        "The README states that the demo tape waits for slice 1b"
+      ]
+    },
+    {
+      "criterion": "Every function added or changed stays under cyclomatic complexity 7; changed lines carry at least 85% test coverage.",
+      "name": "Changed code stays under complexity 7 with at least 85% coverage on changed lines",
+      "given": ["Every function added or changed in this slice is analyzed"],
+      "when": ["The analyze-complexity skill and the coverage report run against the changed lines"],
+      "then": [
+        "Every added or changed function has cyclomatic complexity under 7",
+        "Changed lines carry at least 85% test coverage"
+      ]
+    },
+    {
+      "criterion": "settings.saturday.layers accepts test, model and ignore glob lists; each preset supplies its own default test/model globs.",
+      "name": "A file matching both a test and a model glob is classified as test",
+      "given": ["A file path matches both a configured test glob and a configured model glob"],
+      "when": ["A layer-aware saturday/* rule classifies the file's layer"],
+      "then": ["The file is classified as layer test, not layer model"]
+    },
+    {
+      "criterion": "Rules parse TypeScript and JavaScript through typescript-eslint's parser; no rule needs type information, a network call, or a browser.",
+      "name": "A plain JavaScript source file is layer-classified and rule-checked identically to TypeScript",
+      "given": ["A source file uses a .js, .mjs, or .cjs extension instead of .ts"],
+      "when": ["ESLint resolves its layer and runs test-bypasses-model and assertion-in-model against it"],
+      "then": ["Layer-glob matching and driver-call matching behave identically to an equivalent .ts file"]
+    }
+  ],
+  "retrieval": {
+    "domainTerms": ["Layer", "Layer globs", "Preset", "Driver call", "Suppression"]
+  }
+}

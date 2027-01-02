@@ -45,6 +45,7 @@ jobs:
           pnpm --filter @orieken/saturday-ml-analyzer run build
           pnpm --filter @orieken/saturday-playwright run build
           pnpm --filter @orieken/saturday-playwright-heatmap run build
+          pnpm --filter @orieken/eslint-plugin-saturday run build
 
       - name: Test Packages
         run: |
@@ -60,6 +61,7 @@ jobs:
           pnpm --filter @orieken/saturday-cucumber-starter run test
           pnpm --filter @orieken/saturday-playwright-test-starter run test
           pnpm --filter @orieken/saturday-atlas run test
+          pnpm --filter @orieken/eslint-plugin-saturday run test
 
       - name: Test saturday-atlas page
         run: pnpm --filter @orieken/saturday-atlas run test:page
