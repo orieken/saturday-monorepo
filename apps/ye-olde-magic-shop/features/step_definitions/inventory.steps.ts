@@ -24,9 +24,8 @@ Then('I should see a list of products with their names and prices', async functi
   if (!this.site) throw new Error('Site not initialized');
   const items = await this.site.homePage.getItems();
   for (const item of items) {
-    const name = await item.getByTestId('item-name').innerText();
+    await expect(item.getByTestId('item-name')).not.toBeEmpty();
     const price = await item.getByTestId('item-price').innerText();
-    expect(name).toBeTruthy();
     expect(price).toMatch(/\d+\sgp/); // Simple regex to check for price format like 120 gp
   }
 });
@@ -45,9 +44,8 @@ Then('each product should display an image and a price', async function (this: T
   if (!this.site) throw new Error('Site not initialized');
   const items = await this.site.homePage.getItems();
   for (const item of items) {
-    const name = await item.getByTestId('item-name').innerText();
+    await expect(item.getByTestId('item-name')).not.toBeEmpty();
     const price = await item.getByTestId('item-price').innerText();
-    expect(name).toBeTruthy();
     expect(price).toMatch(/\d+\sgp/); // Simple regex to check for price format like 120 gp
   }
 });
