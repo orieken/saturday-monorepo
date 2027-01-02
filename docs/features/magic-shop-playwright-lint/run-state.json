@@ -1,0 +1,503 @@
+{
+  "schemaVersion": 10,
+  "planName": "deliver-feature",
+  "createdBy": "executor",
+  "featureName": "magic-shop-playwright-lint",
+  "specPath": ".claude/factory/claims/magic-shop-playwright-lint.md",
+  "specSha256": "6ebe5d071c53926d61da78190002031acae792695fd735c9a317f056ab3e4f31",
+  "provider": "claude",
+  "startedAt": "2027-01-01T20:12:04.301186Z",
+  "startCommit": "4c156b66ca8e34add9ea5249427fff9dbd8bc9ec",
+  "diffLines": {
+    "confirm-design": 6755,
+    "confirm-security": 6755,
+    "confirm-ship": 6755
+  },
+  "reviewedDigest": "9feee7fadd9df389df250203f19a5f81009908adf32fc0731311e0f1bb71c481",
+  "stages": {
+    "acceptance-scenarios": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-01T20:18:37.266641Z",
+      "finishedAt": "2027-01-01T20:19:39.536683Z",
+      "artifactPath": ".claude/feature-workspace/magic-shop-playwright-lint/state/acceptance-scenarios.json",
+      "artifactSha256": "2e0d92293559e351c9b0af6fd6101f0327e2ef2452ab9795f840e5f6a1bbfd0b",
+      "sequence": 10,
+      "iteration": 1,
+      "stateKind": "scenarios",
+      "agent": "qa-engineer",
+      "viewPath": ".claude/feature-workspace/magic-shop-playwright-lint/acceptance-scenarios.md",
+      "usage": {
+        "inputTokens": 12,
+        "outputTokens": 6203,
+        "cacheReadTokens": 431779,
+        "cacheCreationTokens": 64236,
+        "costUsd": 0.40617689999999995
+      }
+    },
+    "accessibility-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2027-01-01T20:16:21.695893Z",
+      "sequence": 6,
+      "skipReason": "the analysis declares no UI surface",
+      "iteration": 1
+    },
+    "analyst": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-01T20:14:08.69972Z",
+      "finishedAt": "2027-01-01T20:16:21.646993Z",
+      "artifactPath": ".claude/feature-workspace/magic-shop-playwright-lint/state/analyst.json",
+      "artifactSha256": "fd45d0711d4b7e3131cfdfed1743564f05be61a46e9856d0f2511d3a9f856ed3",
+      "sequence": 2,
+      "iteration": 1,
+      "stateKind": "analysis",
+      "agent": "analyst",
+      "viewPath": ".claude/feature-workspace/magic-shop-playwright-lint/analysis.md",
+      "usage": {
+        "inputTokens": 20,
+        "outputTokens": 14638,
+        "cacheReadTokens": 821566,
+        "cacheCreationTokens": 78603,
+        "costUsd": 0.6259368000000001
+      }
+    },
+    "architect": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-01T20:16:21.696526Z",
+      "finishedAt": "2027-01-01T20:18:37.265966Z",
+      "artifactPath": ".claude/feature-workspace/magic-shop-playwright-lint/state/architect.json",
+      "artifactSha256": "ec6ae34cc35cfda3af745261a3ffb90e536e722dd89d494aa605f73dae810702",
+      "sequence": 9,
+      "iteration": 1,
+      "stateKind": "architecture",
+      "agent": "architect",
+      "viewPath": ".claude/feature-workspace/magic-shop-playwright-lint/architecture-notes.md",
+      "usage": {
+        "inputTokens": 16,
+        "outputTokens": 11744,
+        "cacheReadTokens": 651036,
+        "cacheCreationTokens": 77000,
+        "costUsd": 0.5569229
+      }
+    },
+    "code-reviewer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T05:02:26.795925Z",
+      "finishedAt": "2027-01-02T05:05:37.841854Z",
+      "artifactPath": ".claude/feature-workspace/magic-shop-playwright-lint/state/code-reviewer.json",
+      "artifactSha256": "e22af01586784cb3101508535d6bd017a0e97375a30dc9934bbbca9534e1b150",
+      "sequence": 12,
+      "iteration": 1,
+      "stateKind": "review",
+      "agent": "code-reviewer",
+      "viewPath": ".claude/feature-workspace/magic-shop-playwright-lint/code-review-report.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 46,
+        "outputTokens": 16184,
+        "cacheReadTokens": 2337518,
+        "cacheCreationTokens": 102846,
+        "costUsd": 1.0408196
+      }
+    },
+    "context-engineer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-01T20:12:04.308542Z",
+      "finishedAt": "2027-01-01T20:14:08.699269Z",
+      "artifactPath": ".claude/feature-workspace/magic-shop-playwright-lint/state/context-engineer.json",
+      "artifactSha256": "2085ae827d5cffcfef553f9e2935f50b81924fb48bbccf701d83c54762b61840",
+      "sequence": 1,
+      "iteration": 1,
+      "stateKind": "context",
+      "agent": "context-engineer",
+      "viewPath": ".claude/feature-workspace/magic-shop-playwright-lint/context-manifest.md",
+      "usage": {
+        "inputTokens": 26,
+        "outputTokens": 10695,
+        "cacheReadTokens": 1181674,
+        "cacheCreationTokens": 91489,
+        "costUsd": 0.8565170000000002
+      }
+    },
+    "data-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2027-01-01T20:16:21.695727Z",
+      "sequence": 5,
+      "skipReason": "no data-model change to sequence",
+      "iteration": 1
+    },
+    "developer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T04:55:48.347087Z",
+      "finishedAt": "2027-01-02T05:02:26.795217Z",
+      "artifactPath": ".claude/feature-workspace/magic-shop-playwright-lint/state/developer.json",
+      "artifactSha256": "b061f77c827de5f75aea98d40b3db5b8860a5f865621e1bc33da40640b01fccc",
+      "gate": "confirm-design",
+      "sequence": 11,
+      "iteration": 1,
+      "stateKind": "implementation",
+      "agent": "developer",
+      "viewPath": ".claude/feature-workspace/magic-shop-playwright-lint/implementation-notes.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 132,
+        "outputTokens": 28119,
+        "cacheReadTokens": 8880440,
+        "cacheCreationTokens": 154170,
+        "costUsd": 2.6742220000000003
+      }
+    },
+    "devops-engineer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T06:05:13.91811Z",
+      "finishedAt": "2027-01-02T06:06:34.551928Z",
+      "artifactPath": ".claude/feature-workspace/magic-shop-playwright-lint/devops-engineer.md",
+      "artifactSha256": "435c4ceba9fbb7ebf8b89f3aee9ac438907961b4a551c664a3427af071306450",
+      "gate": "confirm-ship",
+      "sequence": 17,
+      "editedAfterReview": true,
+      "iteration": 1,
+      "agent": "devops-engineer",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 28,
+        "outputTokens": 7182,
+        "cacheReadTokens": 1153280,
+        "cacheCreationTokens": 72071,
+        "costUsd": 0.590816
+      }
+    },
+    "performance-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2027-01-01T20:16:21.69555Z",
+      "sequence": 4,
+      "skipReason": "no performance requirement carries a threshold with a number and a unit",
+      "iteration": 1
+    },
+    "pre-ship-checks": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T05:50:38.124184Z",
+      "finishedAt": "2027-01-02T05:58:24.957626Z",
+      "artifactPath": ".claude/feature-workspace/magic-shop-playwright-lint/pre-ship-checks.md",
+      "artifactSha256": "d9961c04b1640d19bb1bebffc4f403253c4be3bbbf1e34ec40d02dc97db29487",
+      "sequence": 16,
+      "iteration": 1,
+      "agent": "pre-ship-checks"
+    },
+    "qa-engineer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T05:44:23.480029Z",
+      "finishedAt": "2027-01-02T05:49:15.362425Z",
+      "artifactPath": ".claude/feature-workspace/magic-shop-playwright-lint/state/qa-engineer.json",
+      "artifactSha256": "339e457795976f01becc49ac326ab1601533b23f158d2de4acc14bb9f1098493",
+      "gate": "confirm-security",
+      "sequence": 14,
+      "editedAfterReview": true,
+      "iteration": 1,
+      "stateKind": "qa",
+      "agent": "qa-engineer",
+      "viewPath": ".claude/feature-workspace/magic-shop-playwright-lint/qa-report.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 80,
+        "outputTokens": 20055,
+        "cacheReadTokens": 4150835,
+        "cacheCreationTokens": 104403,
+        "costUsd": 1.4484890000000001
+      }
+    },
+    "router": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-01T20:16:21.647385Z",
+      "finishedAt": "2027-01-01T20:16:21.695241Z",
+      "artifactPath": ".claude/feature-workspace/magic-shop-playwright-lint/state/router.json",
+      "artifactSha256": "b7e355994b4c0ce89f418b36b7d58aeaef9e7aa5718210e971f9dd9e33c7de1a",
+      "sequence": 3,
+      "iteration": 1,
+      "stateKind": "route",
+      "agent": "router",
+      "viewPath": ".claude/feature-workspace/magic-shop-playwright-lint/route.md"
+    },
+    "security-reviewer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T05:05:37.842496Z",
+      "finishedAt": "2027-01-02T05:07:04.532818Z",
+      "artifactPath": ".claude/feature-workspace/magic-shop-playwright-lint/state/security-reviewer.json",
+      "artifactSha256": "f9e99a2aa35dcac1e69740e952f656aee0b960df5c68829266908e07e5f22e9c",
+      "sequence": 13,
+      "iteration": 1,
+      "stateKind": "security",
+      "agent": "security-reviewer",
+      "viewPath": ".claude/feature-workspace/magic-shop-playwright-lint/security-report.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 18,
+        "outputTokens": 6296,
+        "cacheReadTokens": 704341,
+        "cacheCreationTokens": 72870,
+        "costUsd": 0.49534420000000007
+      }
+    },
+    "sre-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2027-01-01T20:16:21.696291Z",
+      "sequence": 8,
+      "skipReason": "the analysis declares no served runtime surface, so no availability or latency SLI applies",
+      "iteration": 1
+    },
+    "tech-writer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T05:49:15.363072Z",
+      "finishedAt": "2027-01-02T05:50:38.123674Z",
+      "artifactPath": ".claude/feature-workspace/magic-shop-playwright-lint/tech-writer.md",
+      "artifactSha256": "95ccdfd8d505421d2fdb0256a7d4f6b66932ff9cdda037c5abe2f1fc827906fc",
+      "sequence": 15,
+      "editedAfterReview": true,
+      "iteration": 1,
+      "agent": "tech-writer",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 32,
+        "outputTokens": 7666,
+        "cacheReadTokens": 1377426,
+        "cacheCreationTokens": 78182,
+        "costUsd": 0.6649372000000001
+      }
+    },
+    "visual-qa-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2027-01-01T20:16:21.696091Z",
+      "sequence": 7,
+      "skipReason": "the analysis declares no UI surface, so there is nothing to look at",
+      "iteration": 1
+    }
+  },
+  "approvals": {
+    "confirm-design": {
+      "approvedAt": "2027-01-02T04:55:48.300236Z",
+      "method": "flag",
+      "approver": "oscarrieken",
+      "artifactDigests": {
+        "acceptance-scenarios": "2e0d92293559e351c9b0af6fd6101f0327e2ef2452ab9795f840e5f6a1bbfd0b",
+        "analyst": "fd45d0711d4b7e3131cfdfed1743564f05be61a46e9856d0f2511d3a9f856ed3",
+        "architect": "ec6ae34cc35cfda3af745261a3ffb90e536e722dd89d494aa605f73dae810702",
+        "context-engineer": "2085ae827d5cffcfef553f9e2935f50b81924fb48bbccf701d83c54762b61840",
+        "router": "b7e355994b4c0ce89f418b36b7d58aeaef9e7aa5718210e971f9dd9e33c7de1a"
+      }
+    },
+    "confirm-security": {
+      "approvedAt": "2027-01-02T05:44:23.384071Z",
+      "method": "flag",
+      "approver": "oscarrieken",
+      "artifactDigests": {
+        "acceptance-scenarios": "2e0d92293559e351c9b0af6fd6101f0327e2ef2452ab9795f840e5f6a1bbfd0b",
+        "analyst": "fd45d0711d4b7e3131cfdfed1743564f05be61a46e9856d0f2511d3a9f856ed3",
+        "architect": "ec6ae34cc35cfda3af745261a3ffb90e536e722dd89d494aa605f73dae810702",
+        "code-reviewer": "e22af01586784cb3101508535d6bd017a0e97375a30dc9934bbbca9534e1b150",
+        "context-engineer": "2085ae827d5cffcfef553f9e2935f50b81924fb48bbccf701d83c54762b61840",
+        "developer": "b061f77c827de5f75aea98d40b3db5b8860a5f865621e1bc33da40640b01fccc",
+        "router": "b7e355994b4c0ce89f418b36b7d58aeaef9e7aa5718210e971f9dd9e33c7de1a",
+        "security-reviewer": "f9e99a2aa35dcac1e69740e952f656aee0b960df5c68829266908e07e5f22e9c"
+      }
+    },
+    "confirm-ship": {
+      "approvedAt": "2027-01-02T06:05:13.813648Z",
+      "method": "flag",
+      "approver": "oscarrieken",
+      "artifactDigests": {
+        "acceptance-scenarios": "2e0d92293559e351c9b0af6fd6101f0327e2ef2452ab9795f840e5f6a1bbfd0b",
+        "analyst": "fd45d0711d4b7e3131cfdfed1743564f05be61a46e9856d0f2511d3a9f856ed3",
+        "architect": "ec6ae34cc35cfda3af745261a3ffb90e536e722dd89d494aa605f73dae810702",
+        "code-reviewer": "e22af01586784cb3101508535d6bd017a0e97375a30dc9934bbbca9534e1b150",
+        "context-engineer": "2085ae827d5cffcfef553f9e2935f50b81924fb48bbccf701d83c54762b61840",
+        "developer": "b061f77c827de5f75aea98d40b3db5b8860a5f865621e1bc33da40640b01fccc",
+        "pre-ship-checks": "d9961c04b1640d19bb1bebffc4f403253c4be3bbbf1e34ec40d02dc97db29487",
+        "qa-engineer": "339e457795976f01becc49ac326ab1601533b23f158d2de4acc14bb9f1098493",
+        "router": "b7e355994b4c0ce89f418b36b7d58aeaef9e7aa5718210e971f9dd9e33c7de1a",
+        "security-reviewer": "f9e99a2aa35dcac1e69740e952f656aee0b960df5c68829266908e07e5f22e9c",
+        "tech-writer": "95ccdfd8d505421d2fdb0256a7d4f6b66932ff9cdda037c5abe2f1fc827906fc"
+      }
+    }
+  },
+  "baselines": {
+    "confirm-design": {
+      "at": "2027-01-02T04:55:48.300242Z",
+      "reason": "APPROVED",
+      "artifacts": {
+        "acceptance-scenarios": {
+          "stage": "acceptance-scenarios",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-design/acceptance-scenarios.md",
+          "sha256": "2a0fb49ba829af9907061c958162463207c407d9a7883472c5c4f38aa82227e9",
+          "at": "2027-01-02T04:55:48.300515Z"
+        },
+        "analyst": {
+          "stage": "analyst",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-design/analyst.md",
+          "sha256": "660f06ba1bf99a06fbf805fb27a0ffa5d34c9a9aaa59f3686985703dab6f16cd",
+          "at": "2027-01-02T04:55:48.300652Z"
+        },
+        "architect": {
+          "stage": "architect",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-design/architect.md",
+          "sha256": "859d2bddb2579394ea1ef06a519e79ac715998351ad7f85fb767f65ab998cc5e",
+          "at": "2027-01-02T04:55:48.30088Z"
+        },
+        "context-engineer": {
+          "stage": "context-engineer",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-design/context-engineer.md",
+          "sha256": "cf5f845bf7b941afa0fa0dced0ceb666d22c2c2637dac3c8fd147afdd01b99bd",
+          "at": "2027-01-02T04:55:48.30118Z"
+        },
+        "router": {
+          "stage": "router",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-design/router.md",
+          "sha256": "a71279f6dfe48165b2bce0d398e221787d9c1d1b5938423a9078600569587dfc",
+          "at": "2027-01-02T04:55:48.301092Z"
+        }
+      }
+    },
+    "confirm-security": {
+      "at": "2027-01-02T05:44:23.384076Z",
+      "reason": "APPROVED",
+      "artifacts": {
+        "acceptance-scenarios": {
+          "stage": "acceptance-scenarios",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-security/acceptance-scenarios.md",
+          "sha256": "2a0fb49ba829af9907061c958162463207c407d9a7883472c5c4f38aa82227e9",
+          "at": "2027-01-02T05:44:23.384825Z"
+        },
+        "analyst": {
+          "stage": "analyst",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-security/analyst.md",
+          "sha256": "660f06ba1bf99a06fbf805fb27a0ffa5d34c9a9aaa59f3686985703dab6f16cd",
+          "at": "2027-01-02T05:44:23.385072Z"
+        },
+        "architect": {
+          "stage": "architect",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-security/architect.md",
+          "sha256": "859d2bddb2579394ea1ef06a519e79ac715998351ad7f85fb767f65ab998cc5e",
+          "at": "2027-01-02T05:44:23.38517Z"
+        },
+        "code-reviewer": {
+          "stage": "code-reviewer",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-security/code-reviewer.md",
+          "sha256": "a30103a8e4d1250d1d36244b3496ad4d51b24c6f8b71ce420f3a28491d801700",
+          "at": "2027-01-02T05:44:23.384981Z"
+        },
+        "context-engineer": {
+          "stage": "context-engineer",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-security/context-engineer.md",
+          "sha256": "cf5f845bf7b941afa0fa0dced0ceb666d22c2c2637dac3c8fd147afdd01b99bd",
+          "at": "2027-01-02T05:44:23.384271Z"
+        },
+        "developer": {
+          "stage": "developer",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-security/developer.md",
+          "sha256": "679ccc249de5a884dd4ab8e7ea3297fe714114e484b3d124630b481a2accf7cb",
+          "at": "2027-01-02T05:44:23.384455Z"
+        },
+        "router": {
+          "stage": "router",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-security/router.md",
+          "sha256": "a71279f6dfe48165b2bce0d398e221787d9c1d1b5938423a9078600569587dfc",
+          "at": "2027-01-02T05:44:23.384673Z"
+        },
+        "security-reviewer": {
+          "stage": "security-reviewer",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-security/security-reviewer.md",
+          "sha256": "3f9ee7261e246569a21994494e2a9e2e74c2d3d75e9f0894e1015e516cf29f24",
+          "at": "2027-01-02T05:44:23.38475Z"
+        }
+      }
+    },
+    "confirm-ship": {
+      "at": "2027-01-02T06:05:13.813653Z",
+      "reason": "APPROVED",
+      "artifacts": {
+        "acceptance-scenarios": {
+          "stage": "acceptance-scenarios",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-ship/acceptance-scenarios.md",
+          "sha256": "2a0fb49ba829af9907061c958162463207c407d9a7883472c5c4f38aa82227e9",
+          "at": "2027-01-02T06:05:13.814781Z"
+        },
+        "analyst": {
+          "stage": "analyst",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-ship/analyst.md",
+          "sha256": "660f06ba1bf99a06fbf805fb27a0ffa5d34c9a9aaa59f3686985703dab6f16cd",
+          "at": "2027-01-02T06:05:13.814898Z"
+        },
+        "architect": {
+          "stage": "architect",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-ship/architect.md",
+          "sha256": "859d2bddb2579394ea1ef06a519e79ac715998351ad7f85fb767f65ab998cc5e",
+          "at": "2027-01-02T06:05:13.815001Z"
+        },
+        "code-reviewer": {
+          "stage": "code-reviewer",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-ship/code-reviewer.md",
+          "sha256": "a30103a8e4d1250d1d36244b3496ad4d51b24c6f8b71ce420f3a28491d801700",
+          "at": "2027-01-02T06:05:13.814075Z"
+        },
+        "context-engineer": {
+          "stage": "context-engineer",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-ship/context-engineer.md",
+          "sha256": "cf5f845bf7b941afa0fa0dced0ceb666d22c2c2637dac3c8fd147afdd01b99bd",
+          "at": "2027-01-02T06:05:13.814698Z"
+        },
+        "developer": {
+          "stage": "developer",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-ship/developer.md",
+          "sha256": "679ccc249de5a884dd4ab8e7ea3297fe714114e484b3d124630b481a2accf7cb",
+          "at": "2027-01-02T06:05:13.814612Z"
+        },
+        "pre-ship-checks": {
+          "stage": "pre-ship-checks",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-ship/pre-ship-checks.md",
+          "sha256": "d9961c04b1640d19bb1bebffc4f403253c4be3bbbf1e34ec40d02dc97db29487",
+          "at": "2027-01-02T06:05:13.815266Z"
+        },
+        "qa-engineer": {
+          "stage": "qa-engineer",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-ship/qa-engineer.md",
+          "sha256": "9aba98181ac81fae8f2fd74d9fe4f6e60eeffe2dd833657930f00e2377dec355",
+          "at": "2027-01-02T06:05:13.815082Z"
+        },
+        "router": {
+          "stage": "router",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-ship/router.md",
+          "sha256": "a71279f6dfe48165b2bce0d398e221787d9c1d1b5938423a9078600569587dfc",
+          "at": "2027-01-02T06:05:13.815341Z"
+        },
+        "security-reviewer": {
+          "stage": "security-reviewer",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-ship/security-reviewer.md",
+          "sha256": "3f9ee7261e246569a21994494e2a9e2e74c2d3d75e9f0894e1015e516cf29f24",
+          "at": "2027-01-02T06:05:13.81383Z"
+        },
+        "tech-writer": {
+          "stage": "tech-writer",
+          "path": ".claude/feature-workspace/magic-shop-playwright-lint/.approved/confirm-ship/tech-writer.md",
+          "sha256": "95ccdfd8d505421d2fdb0256a7d4f6b66932ff9cdda037c5abe2f1fc827906fc",
+          "at": "2027-01-02T06:05:13.815164Z"
+        }
+      }
+    }
+  },
+  "spend": {
+    "model": "claude-sonnet-5",
+    "inputTokens": 410,
+    "outputTokens": 128782,
+    "cacheReadTokens": 21689895,
+    "cacheCreationTokens": 895870,
+    "costUsd": 9.3601816
+  },
+  "budget": {
+    "maxUsd": 25,
+    "maxHours": 2
+  },
+  "updatedAt": "2027-01-02T06:06:34.551988Z"
+}

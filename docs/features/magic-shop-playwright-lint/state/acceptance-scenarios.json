@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 2,
+  "feature": "magic-shop-playwright-lint",
+  "scenarios": [
+    {
+      "criterion": "Running `pnpm --filter @orieken/ye-olde-magic-shop run lint` MUST run eslint-plugin-playwright's flat/recommended config on tests/**, and the same config with no-standalone-expect, expect-expect, and the test()-block-only rules turned off on features/** and lib/**.",
+      "name": "Lint applies the strict Playwright rule set to spec files",
+      "given": ["The magic shop package has an ESLint flat config in place"],
+      "when": ["A developer runs the lint command for the magic shop package"],
+      "then": ["Files under tests/** are linted against eslint-plugin-playwright's flat/recommended rule set, unmodified"]
+    },
+    {
+      "criterion": "Running `pnpm --filter @orieken/ye-olde-magic-shop run lint` MUST run eslint-plugin-playwright's flat/recommended config on tests/**, and the same config with no-standalone-expect, expect-expect, and the test()-block-only rules turned off on features/** and lib/**.",
+      "name": "Lint relaxes test()-block-only rules for step definitions and page objects",
+      "given": ["The magic shop package has an ESLint flat config in place"],
+      "when": ["A developer runs the lint command for the magic shop package"],
+      "then": ["Files under features/** and lib/** are linted against the same recommended rule set, with no-standalone-expect, expect-expect, and other rules that assume a test() block turned off"]
+    },
+    {
+      "criterion": "The lint run MUST report 0 errors on the finished change.",
+      "name": "Lint run reports zero errors on the finished change",
+      "given": ["All identified rule violations have been fixed in source"],
+      "when": ["A developer runs the lint command for the magic shop package"],
+      "then": ["The command reports 0 ESLint errors"]
+    },
+    {
+      "criterion": "Every fix to a test or page file MUST follow the Test Repair Contract: no assertion removed or weakened, and each fix states what the test could catch before the fix and what it can catch after.",
+      "name": "Every repair to a test or page file preserves its regression signal",
+      "given": ["A lint violation required changing an existing test or page file"],
+      "when": ["The fix for that violation is checked against the Test Repair Contract"],
+      "then": ["No assertion was removed or weakened by the fix", "The fix states what the test could catch before the change and what it can catch after, backed by source-code evidence"]
+    },
+    {
+      "criterion": "Warning-level rule violations MUST stay visible in the lint output and MUST NOT fail the lint run or the CI step.",
+      "name": "Warnings stay visible without failing the lint run",
+      "given": ["The lint configuration leaves no-skipped-test and other warning-level rules enabled"],
+      "when": ["A developer runs the lint command for the magic shop package and warning-level violations exist"],
+      "then": ["The warnings, including any no-skipped-test warning, appear in the lint output", "The lint command still exits successfully"]
+    },
+    {
+      "criterion": "The build-and-test job in .github/workflows/packages.yml MUST add a 'Lint ye-olde-magic-shop' step that fails the job only on ESLint errors, not on warnings.",
+      "name": "CI lint step tolerates warnings",
+      "given": ["The build-and-test job includes a 'Lint ye-olde-magic-shop' step"],
+      "when": ["That step runs and the lint output contains only warning-level violations"],
+      "then": ["The build-and-test job continues and does not fail because of those warnings"]
+    },
+    {
+      "criterion": "The build-and-test job in .github/workflows/packages.yml MUST add a 'Lint ye-olde-magic-shop' step that fails the job only on ESLint errors, not on warnings.",
+      "name": "CI lint step fails the build on errors",
+      "given": ["The build-and-test job includes a 'Lint ye-olde-magic-shop' step"],
+      "when": ["That step runs and the lint output contains at least one error"],
+      "then": ["The build-and-test job fails"]
+    },
+    {
+      "criterion": "Every scenario and test that passed before this change MUST still pass after it.",
+      "name": "Existing BDD and E2E suites are unaffected by the lint change",
+      "given": ["The magic shop package's BDD and E2E suites passed before the lint change"],
+      "when": ["The same suites are run after the lint change"],
+      "then": ["`pnpm --filter @orieken/ye-olde-magic-shop run test:bdd` passes with the same scenario count as before", "`pnpm --filter @orieken/ye-olde-magic-shop run test:e2e` passes with the same spec count as before"]
+    },
+    {
+      "criterion": "The pnpm-lock.yaml diff MUST stay limited to the ye-olde-magic-shop importer entry and the new eslint / eslint-plugin-playwright packages.",
+      "name": "Lockfile diff stays scoped to the magic shop package and its new dependencies",
+      "given": ["pnpm install resolves the new eslint and eslint-plugin-playwright dependencies"],
+      "when": ["The resulting pnpm-lock.yaml is compared against its prior state"],
+      "then": ["The diff touches only the ye-olde-magic-shop importer entry and the new eslint / eslint-plugin-playwright package entries"]
+    }
+  ],
+  "retrieval": {
+    "domainTerms": ["Test Automation"],
+    "issueRefs": ["intake/magic-shop-playwright-lint"],
+    "linkedAdrs": [],
+    "linkedKis": []
+  }
+}

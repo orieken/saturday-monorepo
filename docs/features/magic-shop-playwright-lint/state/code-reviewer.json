@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "feature": "magic-shop-playwright-lint",
+  "verdict": "APPROVED",
+  "designNarrative": "The developer added a single ESLint 9 flat-config file that runs eslint-plugin-playwright's flat/recommended unmodified on tests/**, and a relaxed variant (test()-block-only rules like no-standalone-expect turned off) on features/** and lib/**, since Cucumber step definitions and Page Objects never call test(). The three real rule violations were fixed in source — a networkidle wait replaced with waiting for the login page's own email-input, and two innerText()+toBeTruthy() checks replaced with a web-first not.toBeEmpty() assertion — rather than silenced by config. Behaviour change: yes.",
+  "designScore": {
+    "clarity": 5,
+    "cohesion": 5,
+    "coupling": 5,
+    "craft": 4
+  },
+  "securitySurface": [],
+  "performanceSurface": [],
+  "testDesignReview": [
+    "inventory.steps.ts:27 (`await expect(item.getByTestId('item-name')).not.toBeEmpty()`) — YES, fails if the item name renders empty or never renders.",
+    "inventory.steps.ts:47 (same assertion, second scenario) — YES, same reasoning.",
+    "No new test files were added or modified in this diff — only two step-definition assertions and one page-object wait condition changed; both assertions were judged above."
+  ],
+  "selfReviewCheck": [
+    "Developer's self-review claims verified independently: re-ran `eslint tests features lib` — confirmed 0 errors, 17 warnings, matching the claimed count exactly.",
+    "Verified via `eslint --print-config` that playwright/no-skipped-test resolves to severity 1 (warn) on both tests/** and features/** — never off, matching the self-review's claim and AC4/approval gate 9.",
+    "Verified via a constructed strict-mode config (no relaxation) that no-standalone-expect alone produces 24 errors across features/step_definitions/*.steps.ts — matches the measured baseline exactly, confirming the relaxation isn't masking a different or larger problem.",
+    "Verified pnpm-lock.yaml diff is purely additive (397 insertions, 0 deletions) and confined to the ye-olde-magic-shop importer plus eslint/eslint-plugin-playwright/typescript-eslint and their transitive deps — matches the self-review's dependency-scope claim."
+  ],
+  "behaviorChange": true,
+  "findings": [
+    {
+      "operation": "Prefer full config spread over partial property extraction",
+      "file": "apps/ye-olde-magic-shop/eslint.config.mjs",
+      "smell": "The features/**+lib/** block spreads only `playwright.configs['flat/recommended'].rules`, while the tests/** block spreads the entire flat/recommended object (rules, languageOptions, plugins). This is correct today since flat/recommended currently has no fields besides those three, but it's an implicit assumption that could silently drift if the plugin adds new top-level config in a future release.",
+      "instruction": "Non-blocking. Consider spreading the full `playwright.configs['flat/recommended']` object in the relaxed block too (merging `testBlockOnlyRules` into its `.rules` afterward), so both rule sets stay structurally symmetric and pick up any future non-rules config automatically.",
+      "blocking": false
+    }
+  ],
+  "retrieval": {
+    "domainTerms": ["Test Automation"],
+    "issueRefs": ["intake/magic-shop-playwright-lint"],
+    "linkedAdrs": [],
+    "linkedKis": []
+  }
+}

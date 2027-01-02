@@ -25,6 +25,21 @@ Runs feature files using `@orieken/saturday-cucumber`.
 pnpm --filter @orieken/saturday-web-app run test:bdd
 ```
 
+## Linting
+
+ESLint checks `tests/`, `features/`, and `lib/` with `eslint-plugin-playwright`. The check runs
+`flat/recommended` on `tests/**`. It turns off the rules that assume a `test()` block on
+`features/**` and `lib/**`, because Cucumber step definitions and Saturday Page Objects do not
+call `test()`. `playwright/no-skipped-test` stays on everywhere: marking a test skipped needs
+human approval (see `.claude/rules/approval-gates.md`, gate 9).
+
+```bash
+pnpm --filter @orieken/ye-olde-magic-shop run lint
+```
+
+The command exits with an error only on ESLint errors. Warnings stay visible but do not fail the
+run or the CI lint step.
+
 ## 🤖 AI-Powered Code Generation
 
 Use the Saturday MCP Server with Claude Desktop to generate test code:
