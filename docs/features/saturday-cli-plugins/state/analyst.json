@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 2,
+  "feature": "saturday-cli-plugins",
+  "summary": "Replace the empty apps/saturday-go-cli gitlink with a real Go module that builds saturday (and its alias sat), a thin dispatcher modeled on git <verb>/git-<verb>. An unrecognized subcommand runs saturday-<name>, found first in the registry (~/.saturday/plugins.json, overridable via SATURDAY_HOME) and then on PATH, with stdio connected and its exit code mirrored. saturday plugin add/list/remove registers and inspects plugin binaries through a __metadata JSON handshake that saturday-atlas must answer. This is slice 1 only: doctor ships as a two-line stub (\"doctor is not available yet\", exit 2), and run/the TUI/--fix/network installs/Windows support stay out of scope. The CLI is built on Charm v2 (fang for commands, lipgloss for formatted output) per the pinned spec, and its new CI job is gated behind Approval Gate #7. A 2027-01-01 addendum to the order pulls one piece of the spec's 'Later' slice forward: record a VHS-based terminal demo of every slice-1 command now, through a new make demo-check target that skips cleanly when vhs is absent and never commits recorded media.",
+  "acceptanceCriteria": [
+    {"statement": "`saturday <name> [args...]` MUST run plugin `saturday-<name>` with `[args...]` when `<name>` is not a built-in command, connecting stdin/stdout/stderr and exiting with the plugin's exit code."},
+    {"statement": "Dispatch MUST look for a plugin in the registry first, then on PATH; the first match MUST win."},
+    {"statement": "Given no plugin exists for `<name>`, `saturday` MUST exit 2 and print the list of installed plugins plus a `saturday plugin add` hint."},
+    {"statement": "A plugin MUST NOT replace a built-in command. Given a plugin named like a built-in, `saturday` MUST run the built-in and print exactly one warning to stderr per invocation."},
+    {"statement": "In slice 1, `saturday doctor` MUST print `doctor is not available yet` and exit 2; it MUST implement none of slice 2's doctor behavior."},
+    {"statement": "Given a plugin killed by a signal, `saturday` MUST exit with `128 + <signal number>`."},
+    {"statement": "The binary installed as `sat` MUST behave exactly as `saturday` for every command."},
+    {"statement": "`saturday version` MUST print `saturday <semver> (<commit>)`; `saturday version --json` MUST print the same fields as JSON.", "examples": ["saturday version  →  saturday 0.1.0 (a1b2c3d)"]},
+    {"statement": "`saturday plugin add <path>` MUST run `<path> __metadata`, validate the response, and write `{name, path, version, addedAt}` to the registry."},
+    {"statement": "The registry entry's name MUST come from metadata `name` and MUST match `^[a-z][a-z0-9-]{0,31}$`. Given a name already registered, `plugin add` MUST exit 2 unless `--force` is passed.", "examples": ["'atlas' matches; 'Atlas', '1atlas', '' do not"]},
+    {"statement": "Given a path that is not executable, metadata that is missing or invalid, or a `schemaVersion` other than 1, `plugin add` MUST exit 2 and write nothing to the registry."},
+    {"statement": "The registry file MUST be written atomically (temp file + rename), file mode 0600 inside a directory with mode 0700."},
+    {"statement": "Given a `plugins.json` that is not valid JSON, `saturday` MUST print its path and exit 2, and MUST never overwrite it."},
+    {"statement": "`saturday plugin list` MUST print every plugin with its source (`registry` or `PATH`), version and description; `--json` MUST print the same fields as JSON."},
+    {"statement": "`saturday plugin remove <name>` MUST remove only the registry entry for `<name>`; it MUST NOT affect a same-named PATH binary."},
+    {"statement": "Given a registry entry whose path no longer exists, `plugin list` MUST mark it `missing`, and dispatching that plugin MUST exit 2 with that message."},
+    {"statement": "Given one name registered both in the registry and on PATH, `plugin list` MUST show both entries and mark the PATH one `shadowed`."},
+    {"statement": "A plugin MUST answer `saturday-<name> __metadata` with a JSON object carrying `schemaVersion` (1), `name`, `version`, `description`, and an optional `checks` array.", "examples": ["{\"schemaVersion\":1,\"name\":\"atlas\",\"version\":\"0.0.1\",\"description\":\"...\"}"]},
+    {"statement": "Every `__metadata` call `saturday` makes MUST time out after 2s and MUST read at most 64 KiB of stdout; with `schemaVersion` 1, `saturday` MUST reject a response containing an unknown top-level key."},
+    {"statement": "`saturday help` MUST list built-in commands and every plugin's description. A plugin that does not answer `__metadata` within 2s MUST be listed as `no metadata` and MUST still dispatch. A PATH plugin with an unknown `schemaVersion` MUST be listed as `incompatible` and MUST still dispatch."},
+    {"statement": "`saturday-atlas __metadata` MUST print exactly one JSON object on stdout, with `version` read from `packages/saturday-atlas/package.json`, print nothing else, and exit 0; a vitest test MUST cover this. The Atlas README MUST document registration."},
+    {"statement": "`saturday` MUST run only plugins found on PATH or in the registry; it MUST NOT scan any other folder."},
+    {"statement": "Nothing `saturday` or `saturday-atlas`'s `__metadata` handshake does may print, log, or write a credential's value."},
+    {"statement": "Every external command `saturday` starts for itself (a `__metadata` call) MUST have a timeout of at most 2s. A dispatched plugin MUST run without a timeout imposed by `saturday`."},
+    {"statement": "`git ls-files -s apps/saturday-go-cli` MUST show no mode `160000` entry after this change, and the module MUST have no `package.json`."},
+    {"statement": "`apps/saturday-go-cli/go.mod` MUST declare `go 1.26`."},
+    {"statement": "`make build` MUST write `dist/saturday-{darwin-arm64,darwin-amd64,linux-amd64}` with `CGO_ENABLED=0`. `make install PREFIX=...` MUST copy `saturday` to `$PREFIX/bin` and link `sat` to it."},
+    {"statement": "`.github/workflows/packages.yml` MUST gain a `go-cli` job, pinned per `iac-conventions.md`, running `go test ./...` and `golangci-lint run`; this job is Approval Gate #7."},
+    {"statement": "`go test ./...` and `golangci-lint run` MUST pass in `apps/saturday-go-cli`; no test may need Node, Docker, or a network call."},
+    {"statement": "Given a temporary `SATURDAY_HOME`, running `saturday plugin add packages/saturday-atlas/dist/cli.js` then `saturday atlas --help` MUST run Atlas; this transcript MUST be shown in the QA report."},
+    {"statement": "Every function in the new Go code MUST stay under cyclomatic complexity 7, and lines this feature adds or modifies MUST carry at least 85% test coverage."},
+    {"statement": "The `__metadata` change to `packages/saturday-atlas/src/cli.ts` MUST add no dependency; `pnpm-lock.yaml` MUST stay byte-for-byte unchanged."},
+    {"statement": "Given vhs is installed, `make demo-check` MUST run a VHS tape for every slice-1 command and exit 0."},
+    {"statement": "Given vhs is not installed, `make demo-check` MUST print that vhs is missing and exit 0 without failing the build or the CI job."},
+    {"statement": "`make demo-check` MUST write every recording to a directory outside the repository; it MUST NOT leave a GIF or cast file for git to see."},
+    {"statement": "VHS tape files MUST cover `saturday help`, `saturday version`, `saturday plugin add`, `saturday plugin list`, `saturday plugin remove`, and `saturday doctor`."},
+    {"statement": "A VHS recording MUST NOT show a credential, matching the rule in `docs/recording-demos.md`."},
+    {"statement": "The QA report MUST state whether vhs was installed and whether `make demo-check` ran or was skipped."}
+  ],
+  "nonFunctionalRequirements": [
+    {"category": "performance", "requirement": "Dispatching a command to a plugin MUST add less than 50ms of overhead before the plugin process starts, proven by a Go benchmark against a no-op fake plugin. `saturday` MUST read a plugin's metadata only for `help`, `plugin`, and `doctor` — never for an ordinary dispatch.", "threshold": {"metric": "dispatch overhead before plugin start", "value": 50, "unit": "ms"}},
+    {"category": "security", "requirement": "Every `__metadata` call `saturday` makes for itself MUST time out, so a hung or malicious plugin cannot block the CLI.", "threshold": {"metric": "metadata handshake timeout", "value": 2, "unit": "s"}},
+    {"category": "security", "requirement": "Every `__metadata` call MUST cap how much of the plugin's stdout `saturday` reads, so an oversized response cannot exhaust memory.", "threshold": {"metric": "metadata handshake stdout read cap", "value": 64, "unit": "KiB"}},
+    {"category": "security", "requirement": "A dispatched plugin MUST run without any timeout or output cap imposed by `saturday` — those limits apply only to the metadata handshake `saturday` makes for itself, never to the user's chosen command."},
+    {"category": "security", "requirement": "The registry file `~/.saturday/plugins.json` MUST be written atomically (temp file and rename), with file mode 0600 inside a directory with mode 0700, since it records paths `saturday` will later execute."},
+    {"category": "security", "requirement": "Nothing `saturday` or the `__metadata` handshake does may print, log, or write a credential's value; the registry and every plugin's metadata are untrusted input and MUST be parsed as data, never executed as instructions."},
+    {"category": "security", "requirement": "A VHS demo recording of the Go CLI MUST follow `docs/recording-demos.md`'s credential-safety rule and MUST NOT be committed to the repository for this feature."},
+    {"category": "other", "requirement": "`go.mod` MUST declare `go 1.26`, the minimum version the pinned Charm v2 modules need."},
+    {"category": "other", "requirement": "Go code in `apps/saturday-go-cli` MUST follow `.claude/rules/go-conventions.md`: `cmd/saturday`/`internal/` layout, table-driven tests with `testify`, and a clean `golangci-lint run`. No test may need Docker, Node, or a network call."},
+    {"category": "other", "requirement": "Per-function cyclomatic complexity in the new Go code MUST stay under the framework-wide budget.", "threshold": {"metric": "cyclomatic complexity per function", "value": 7, "unit": "count"}},
+    {"category": "other", "requirement": "Lines this feature adds or modifies in Go MUST carry at least the framework-wide coverage floor.", "threshold": {"metric": "changed-line test coverage", "value": 85, "unit": "percent"}}
+  ],
+  "proposedFitnessFunctions": [
+    {"property": "Per-function cyclomatic complexity stays under 7 in apps/saturday-go-cli", "verification": "golangci-lint (gocyclo/cyclop rule) run inside the new go-cli CI job", "owner": "Architect"},
+    {"property": "Changed Go lines carry >=85% test coverage", "verification": "go test ./... -coverprofile plus a coverage-diff check in the go-cli CI job", "owner": "DevOps"},
+    {"property": "apps/saturday-go-cli carries no gitlink (mode 160000)", "verification": "A `git ls-files -s apps/saturday-go-cli` check with no `160000` line, run in CI or as a pre-merge script", "owner": "DevOps"},
+    {"property": "Dispatch overhead stays under 50ms before a plugin starts", "verification": "`go test -bench=.` benchmark against a no-op fake plugin, checked in CI", "owner": "Architect"},
+    {"property": "The metadata handshake enforces its 2s timeout and 64 KiB read cap", "verification": "Go unit test with a fake plugin that sleeps past 2s and one that writes over 64 KiB, asserting saturday times out / truncates rather than hanging or OOMing", "owner": "Architect"},
+    {"property": "The Atlas __metadata change adds no dependency", "verification": "`git diff --exit-code pnpm-lock.yaml` in CI", "owner": "DevOps"},
+    {"property": "Registry file/directory permissions (0600/0700) are enforced on every write", "verification": "Go unit test asserting `os.Stat` mode bits immediately after `plugin add`", "owner": "Architect"},
+    {"property": "make demo-check runs every VHS tape when vhs is present and skips cleanly when it is absent", "verification": "Local/QA-stage run of `make demo-check`, exit code 0 checked in both paths and recorded in qa-report.md; not wired into the go-cli CI job since vhs is not guaranteed on CI runners", "owner": "DevOps", "judgmentOnly": false}
+  ],
+  "outOfScope": [
+    "doctor's core checks, plugin-declared checks, and --for/--json doctor flags (slice 2) — slice 1 ships only the `doctor is not available yet` stub.",
+    "__metadata for saturday-k6 (apps/saturday-node-cli).",
+    "saturday run and the TUI (bubbletea/bubbles/huh).",
+    "--fix that runs fixes automatically.",
+    "Installing or updating plugins from a network source.",
+    "Windows support.",
+    "Publishing releases.",
+    "Committing recorded demo media (GIF or cast) to the repository for this feature — the order's AC forbids it.",
+    "Extending or modifying the record-demo skill (.claude/skills/record-demo/SKILL.md) for Go CLI VHS demos — not in this order's scope paths; flagged as a follow-up.",
+    "A full VHS-recorded demo of saturday run/the TUI — that stays the spec's 'Later' slice; this order only pulls forward the slice-1 command surface."
+  ],
+  "surfaces": {
+    "ui": false,
+    "runtime": false
+  },
+  "boundedContext": {
+    "owning": "Saturday CLI (Plugin Runtime)",
+    "crossings": [
+      "Saturday Atlas (packages/saturday-atlas) — must answer the __metadata handshake this context defines.",
+      "CI/CD Packages workflow (.github/workflows/packages.yml) — gains the go-cli job and Approval Gate #7.",
+      "Demo/documentation tooling (docs/recording-demos.md) — gains a Go CLI VHS section describing a recording process distinct from the existing asciinema/Playwright one."
+    ]
+  },
+  "domainEvents": {
+    "commands": ["AddPlugin", "ListPlugins", "RemovePlugin", "DispatchPluginCommand", "RequestPluginMetadata"],
+    "eventsProduced": ["PluginRegistered", "PluginRegistrationRejected", "PluginRemoved", "PluginDispatched", "MetadataHandshakeCompleted", "MetadataHandshakeFailed"],
+    "owningAggregates": ["PluginRegistry"],
+    "readModels": ["PluginList (saturday plugin list output)", "HelpListing (saturday help output)"]
+  },
+  "affectedComponents": [
+    {"path": "apps/saturday-go-cli/", "reason": "Gitlink removed and replaced with the new Go module root (go.mod, cmd/saturday, internal/, Makefile)."},
+    {"path": "apps/saturday-go-cli/Makefile", "reason": "Gains a demo-check target that runs VHS tapes when vhs is present and skips cleanly otherwise, writing recordings outside the repo."},
+    {"path": "apps/saturday-go-cli/demos/", "reason": "New directory holding VHS tape files for every slice-1 command (help, version, plugin add/list/remove, doctor)."},
+    {"path": "packages/saturday-atlas/src/cli.ts", "reason": "Gains the __metadata subcommand that answers the plugin handshake with schemaVersion, name, version (from package.json), and description."},
+    {"path": "packages/saturday-atlas/tests/cli.test.ts", "reason": "Gains (or a sibling test file gains) the vitest test proving __metadata prints exactly one JSON object and exits 0."},
+    {"path": "packages/saturday-atlas/README.md", "reason": "Documents the saturday plugin add registration steps the AC requires."},
+    {"path": ".github/workflows/packages.yml", "reason": "Gains the new go-cli job (Approval Gate #7) running go test ./... and golangci-lint run for the new module."},
+    {"path": "docs/recording-demos.md", "reason": "Gains a new section documenting VHS tape recording for the Go CLI's slice-1 commands and the no-commit exception this order's AC requires."},
+    {"path": "DOMAIN_DICTIONARY.md", "reason": "Needs a new product-domain section for Plugin/Registry/Metadata/Check/Status/Need/Purpose/Fix per the DDD Ubiquitous Language rule (tech-writer task)."}
+  ],
+  "dataModelChanges": [],
+  "apiChanges": [],
+  "newDependencies": [
+    "charm.land/fang/v2 (Go — command/help/error framework, pinned per spec)",
+    "charm.land/lipgloss/v2 (Go — doctor/plugin list output formatting, pinned per spec)",
+    "github.com/stretchr/testify (Go — table-driven unit test assertions, per go-conventions.md)",
+    "vhs (Charm, external binary — demo recording only; a check-for-presence dependency, never installed automatically by saturday, CI, or demo-check)"
+  ],
+  "architecturalFlags": [
+    "New Go module/package in apps/saturday-go-cli — first Go CLI workspace under this monorepo's apps/, needs explicit placement confirmation by architect.",
+    "sat secondary binary name: symlink-at-install (Makefile ln -sf) vs single-binary argv[0] dispatch is an open structural decision — see Open Questions.",
+    "Dispatch overhead performance budget (50ms) requires an architect-defined benchmark harness against a no-op fake plugin.",
+    "Go CLI demo recording via VHS is a new tooling path distinct from the existing asciinema/Playwright record-demo skill — architect or a follow-up order should decide whether to unify or keep them separate."
+  ],
+  "retrieval": {
+    "domainTerms": ["Plugin", "Registry", "Metadata", "Fitness Function", "Approval Gate"],
+    "issueRefs": ["intake/saturday-cli-plugins (slice 1 of features/saturday-cli.md)"],
+    "linkedAdrs": [],
+    "linkedKis": []
+  },
+  "tasks": {
+    "developer": [
+      "Remove the apps/saturday-go-cli gitlink (mode 160000) and initialize an ordinary Go module directory in its place.",
+      "Create apps/saturday-go-cli/go.mod declaring go 1.26 with pinned requires on charm.land/fang/v2 and charm.land/lipgloss/v2.",
+      "Add apps/saturday-go-cli/cmd/saturday/main.go wiring a fang-based root command that delegates to internal/dispatch.",
+      "Implement internal/dispatch: match built-ins first, dispatch plugins via registry then PATH, mirror exit codes (or 128+signal), warn once on built-in name collisions, and exit 2 with a hint when nothing matches.",
+      "Implement internal/registry: atomic read/write of plugins.json (temp file + rename), directory mode 0700, file mode 0600, reject invalid JSON without overwriting it, resolve symlinks to an absolute path on add.",
+      "Implement internal/metadata: invoke <path> __metadata with a 2s timeout and 64 KiB stdout cap, validate schemaVersion and name pattern, classify failures as no metadata or incompatible.",
+      "Implement saturday plugin add/list/remove: --force handling, shadowed/missing markers, --json output.",
+      "Implement saturday help (built-ins plus every discoverable plugin's description) and saturday version (with --json).",
+      "Wire sat as a second installed name behaving identically to saturday (architect to confirm symlink-at-install vs argv[0] dispatch — see Open Questions).",
+      "Add apps/saturday-go-cli/Makefile targets build (writes dist/saturday-{darwin-arm64,darwin-amd64,linux-amd64}, CGO_ENABLED=0) and install PREFIX=... (copies saturday, links sat).",
+      "Add table-driven Go unit tests (testify) for dispatch, registry, and metadata, using fake plugin binaries and a temporary SATURDAY_HOME; no test may need Docker, Node, or a network call.",
+      "Add a Go benchmark proving dispatch overhead stays under 50ms against a no-op fake plugin.",
+      "Add the __metadata subcommand to packages/saturday-atlas/src/cli.ts: prints exactly one JSON object to stdout, nothing else, exits 0, adds no new dependency.",
+      "Update packages/saturday-atlas/README.md with the registration steps: pnpm --filter @orieken/saturday-atlas build, then saturday plugin add packages/saturday-atlas/dist/cli.js.",
+      "Add VHS tape files under apps/saturday-go-cli/demos/ covering saturday help, saturday version, saturday plugin add, saturday plugin list, saturday plugin remove, and saturday doctor, each run against a throwaway SATURDAY_HOME and a fake plugin binary so no credential or private data appears.",
+      "Add a demo-check target to apps/saturday-go-cli/Makefile: check `command -v vhs`, skip with a clear message and exit 0 when absent, otherwise run every tape writing its recording to a temporary directory outside the repository and fail if any tape errors."
+    ],
+    "qa": [
+      "Extend packages/saturday-atlas/tests/cli.test.ts (or add a sibling test file) asserting __metadata prints exactly one JSON object matching the handshake schema, reads version from package.json, prints nothing else, and exits 0.",
+      "Write Go table-driven tests covering every Dispatch, Registry, Metadata, and Safety acceptance criterion, including the three slice-1 edge cases (registry-vs-PATH shadowing, unknown-schemaVersion PATH plugin, no-metadata PATH plugin).",
+      "Run the order's required smoke test — in a temporary SATURDAY_HOME, saturday plugin add packages/saturday-atlas/dist/cli.js then saturday atlas --help — and record the transcript in qa-report.md.",
+      "Verify go test ./... and golangci-lint run pass in apps/saturday-go-cli with no test requiring Node, Docker, or network access.",
+      "Measure and report changed-line coverage (>=85%) and per-function cyclomatic complexity (<7) for the new Go code.",
+      "Confirm pnpm-lock.yaml is byte-for-byte unchanged after the Atlas __metadata change.",
+      "Run make demo-check and record in qa-report.md whether vhs was installed, whether the check ran or was skipped, and confirm no GIF or cast file appears in git status."
+    ],
+    "techWriter": [
+      "Add a \"Product Domain: Saturday CLI (Plugin Runner)\" section to DOMAIN_DICTIONARY.md defining Plugin, Registry, Metadata, Check, Status, Need, Purpose, and Fix exactly as the spec's Domain Language table states.",
+      "Write apps/saturday-go-cli/README.md documenting installation (make build, make install PREFIX=...), the saturday <name> dispatch model, plugin registration, and the __metadata handshake contract.",
+      "Verify packages/saturday-atlas/README.md's new registration-steps wording matches the shipped behavior exactly.",
+      "Record the spec's four pinned Decisions (Go module location, Charm stack choice, plugin/registry model, gitlink replacement) as an ADR or decision note under docs/features/saturday-cli-plugins/.",
+      "Add a \"Go CLI (VHS)\" section to docs/recording-demos.md documenting the tape files, the make demo-check target, and why recordings are not committed for this feature — an explicit, stated exception to the page's existing commit rule."
+    ],
+    "devops": [
+      "Add the go-cli job to .github/workflows/packages.yml: working-directory apps/saturday-go-cli, actions/setup-go and golangci-lint pinned by version, every action pinned by commit SHA, permissions: contents: read, running go test ./... and golangci-lint run.",
+      "Flag the go-cli job as Approval Gate #7 (Wiring a New Fitness Function) in the PR description and wait for Oscar's explicit approval — do not treat a green run as approval.",
+      "Confirm the new job runs independently of the existing build-and-test/publish jobs with no unintended needs: coupling."
+    ]
+  },
+  "edgeCases": [
+    {"case": "A plugin named the same in both the registry and on PATH.", "handling": "The registry entry wins for dispatch; plugin list shows both entries and marks the PATH one shadowed."},
+    {"case": "A PATH plugin prints metadata with an unknown schemaVersion.", "handling": "saturday help/plugin list mark it incompatible and it still dispatches; plugin add rejects it outright (exit 2, nothing written)."},
+    {"case": "apps/saturday-node-cli installs saturday-k6 on PATH, which has no __metadata handshake.", "handling": "It shows as plugin k6 with status no metadata in help/plugin list, and still dispatches normally — no __metadata work is done for saturday-k6 in this slice."},
+    {"case": "vhs is not installed on the machine running make demo-check.", "handling": "demo-check exits 0 with a skip message; qa-engineer states this in qa-report.md rather than treating it as a failure."},
+    {"case": "A VHS tape's recorded output would otherwise land inside the repo working tree.", "handling": "demo-check writes recordings to a temporary directory created outside the repo (e.g. via mktemp -d), so nothing shows in git status and nothing needs a .gitignore entry."}
+  ],
+  "definitionOfDone": [
+    "Every slice-1 acceptance criterion above is implemented and covered by a passing test.",
+    "git ls-files -s apps/saturday-go-cli shows no mode 160000 entry.",
+    "go test ./... and golangci-lint run pass in apps/saturday-go-cli; no test needs Node, Docker, or a network.",
+    "The saturday plugin add + saturday atlas --help smoke test passes and is recorded in qa-report.md.",
+    "Changed Go lines carry >=85% test coverage and every function stays under cyclomatic complexity 7.",
+    "packages/saturday-atlas's pnpm-lock.yaml is unchanged; no new dependency was added for the __metadata subcommand.",
+    "The go-cli CI job exists in .github/workflows/packages.yml, is pinned per iac-conventions.md, and is flagged in the PR as Approval Gate #7 awaiting Oscar's explicit approval.",
+    "DOMAIN_DICTIONARY.md carries the new Saturday CLI product-domain terms.",
+    "No doctor logic, run, TUI, --fix, network plugin install, or Windows support was added beyond the required stub — the slice-1/Out-of-Scope boundary is respected.",
+    "make demo-check passes when vhs is installed, and qa-report.md states clearly when it is skipped because vhs is missing.",
+    "No demo recording (GIF, cast, or otherwise) is committed to the repository."
+  ],
+  "openQuestions": [
+    "Should sat be installed as a symlink to saturday (Makefile ln -sf) or dispatched via a single binary reading argv[0]? The Makefile task already assumes symlink-at-install; architect should confirm before the developer finalizes it.",
+    "Should Go CLI VHS demo recording be folded into the existing record-demo skill, or stay a separate docs/recording-demos.md section? The skill file is not in this order's scope paths, so this is deferred to a follow-up order."
+  ]
+}

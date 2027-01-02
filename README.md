@@ -18,7 +18,7 @@ To bridge the gap between **functional testing** (Playwright/Cucumber), **perfor
 | **[Cartridge](./apps/cartridge)** | A dashboard UI for visualizing test results and real-time execution status. | Vue 3, Vite |
 | **[Mock API](./apps/mock-api)** | Lightweight Express.js server providing mock data for the demo application. | Node.js, Express |
 | **[Saturday Node CLI](./apps/saturday-node-cli)** | Internal CLI tool for managing Node.js-based tasks like the k6 exporter. | Node.js, TypeScript |
-| **[Saturday Go CLI](./apps/saturday-go-cli)** | (Planned) A comprehensive CLI for scaffolding and managing the Saturday framework. | Go |
+| **[Saturday Go CLI](./apps/saturday-go-cli)** | `saturday`/`sat` — a single static binary that dispatches to other Saturday tools (like `saturday-atlas`) as registered or `PATH` plugins, `git`-subcommand style. Slice 1: dispatch, plugin registry, `__metadata` handshake. | Go |
 
 ### 🛠️ Core Packages (`packages/*`)
 

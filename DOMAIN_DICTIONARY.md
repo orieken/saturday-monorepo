@@ -160,6 +160,20 @@ Layer" or "lint Layer" to say which one.
 | **Driver call** | A call whose receiver is `page`, `this.page`, `cy` or `browser`, or a bare `$`/`$$` call — the rule vocabulary `test-bypasses-model` and `assertion-in-model` match against. A call on `this.locator` or another element's locator is not a driver call. | `raw call`, `browser call` |
 | **Suppression** | One entry in ESLint's `eslint-suppressions.json` (bulk suppressions, ESLint 9.24+) recording a violation that existed before a `saturday/*` rule was turned on, so lint passes today and fails only on new violations. | `baseline`, `ignore list`, `exemption` |
 
+## 10. Product Domain: Saturday CLI (Plugin Runtime)
+
+Terms from slice 1 of `features/saturday-cli.md`. `saturday` (and its alias `sat`) is a Go
+dispatcher; these terms name its own domain, not a specific plugin's.
+
+| Term | Description | Synonyms to AVOID |
+|---|---|---|
+| **Plugin** | An executable named `saturday-<name>` that answers the `__metadata` handshake and that `saturday <name>` can dispatch to. | `extension`, `addon`, `subcommand` (a built-in is a subcommand; a Plugin is not) |
+| **Built-in command** | One of `saturday`'s own four commands — `help`, `version`, `plugin`, `doctor` — which a Plugin can never shadow. | `core command`, `native command` |
+| **Dispatch** | Running a Plugin in place of an unrecognized subcommand: stdio connected straight through, exit code (or `128 + signal`) mirrored back. | `delegate`, `forward`, `proxy` |
+| **Registry** | The persisted store of registered Plugins, `~/.saturday/plugins.json` (or `$SATURDAY_HOME/plugins.json`), written atomically with file mode `0600` in a directory with mode `0700`. | `config file`, `manifest` (too generic alone) |
+| **`__metadata` handshake** | The `<path> __metadata` call a Plugin answers with one JSON object (`schemaVersion`, `name`, `version`, `description`, optional `checks`) on stdout, which `saturday plugin add`, `plugin list`, and `help` use to register and describe it. Bounded to a 2-second timeout and a 64 KiB stdout cap — limits that apply only to this call, never to a Dispatched command. | `health check`, `ping` |
+| **Plugin status** | `saturday`'s classification of one Plugin in `plugin list`/`help`: `missing` (registry path no longer exists), `shadowed` (a `PATH` plugin shares a name with a registry entry), `no metadata` (didn't answer the handshake in time — still dispatches), `incompatible` (answered with an unsupported `schemaVersion` — still dispatches, but `plugin add` refuses it). | `state`, `health` |
+
 ---
 
 *When designing a new agent, skill, or rule: if a new business concept is introduced, add it to this dictionary before merging.*

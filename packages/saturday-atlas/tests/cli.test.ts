@@ -1,8 +1,42 @@
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { main } from '../src/cli';
+
+describe('cli main() __metadata subcommand', () => {
+  it('prints exactly one JSON object matching the plugin handshake schema and exits 0', () => {
+    const writes: string[] = [];
+    const spy = vi.spyOn(process.stdout, 'write').mockImplementation((chunk: unknown) => {
+      writes.push(String(chunk));
+      return true;
+    });
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const code = main(['__metadata']);
+
+    spy.mockRestore();
+    logSpy.mockRestore();
+    errorSpy.mockRestore();
+
+    expect(code).toBe(0);
+    expect(writes).toHaveLength(1);
+    expect(logSpy).not.toHaveBeenCalled();
+    expect(errorSpy).not.toHaveBeenCalled();
+
+    const metadata = JSON.parse(writes[0]);
+    expect(Object.keys(metadata).sort()).toEqual(['description', 'name', 'schemaVersion', 'version']);
+    expect(metadata.schemaVersion).toBe(1);
+    expect(metadata.name).toBe('atlas');
+    expect(typeof metadata.description).toBe('string');
+
+    const packageJsonPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'package.json');
+    const packageJson = JSON.parse(readFileSync(packageJsonPath, 'utf8'));
+    expect(metadata.version).toBe(packageJson.version);
+  });
+});
 
 describe('cli main()', () => {
   let dir: string;

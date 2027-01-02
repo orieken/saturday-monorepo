@@ -1,0 +1,555 @@
+{
+  "schemaVersion": 10,
+  "planName": "deliver-feature",
+  "createdBy": "executor",
+  "featureName": "saturday-cli-plugins",
+  "specPath": ".claude/factory/claims/saturday-cli-plugins.md",
+  "specSha256": "a4985101a2043f3787cb5de6c92702e5ad85666751422f5fe28edbbf63008d91",
+  "provider": "claude",
+  "startedAt": "2027-01-01T21:10:10.388862Z",
+  "startCommit": "b754d256c647bee700e73b43c44da8ef97abf31d",
+  "diffLines": {
+    "confirm-design": 14352,
+    "confirm-security": 14352,
+    "confirm-ship": 14352
+  },
+  "reviewedDigest": "07e7e6060c84362dd7887fd75aea3ea1ad891d43e19c7962b92d71b8cadb34ac",
+  "stages": {
+    "acceptance-scenarios": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T07:24:44.511729Z",
+      "finishedAt": "2027-01-02T07:27:15.994061Z",
+      "artifactPath": ".claude/feature-workspace/saturday-cli-plugins/state/acceptance-scenarios.json",
+      "artifactSha256": "c28c8030b05d7cb6682fd621c42fae094479c5d3a306cbbec45aaf28ad9e9c3b",
+      "sequence": 10,
+      "previousStatus": "COMPLETED",
+      "staleReason": "SPEC_CHANGED",
+      "foundSha256": "2b9e71e5c92c7a938fdc049392c8339f52135d31c813fe6a6ab6c7f94e9bb4b7",
+      "iteration": 1,
+      "stateKind": "scenarios",
+      "agent": "qa-engineer",
+      "viewPath": ".claude/feature-workspace/saturday-cli-plugins/acceptance-scenarios.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 8,
+        "outputTokens": 34978,
+        "cacheReadTokens": 204906,
+        "cacheCreationTokens": 137828,
+        "costUsd": 0.9431067000000001
+      }
+    },
+    "accessibility-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2027-01-02T07:19:36.871754Z",
+      "sequence": 5,
+      "skipReason": "the analysis declares no UI surface",
+      "iteration": 1
+    },
+    "analyst": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T07:12:39.178314Z",
+      "finishedAt": "2027-01-02T07:19:36.816523Z",
+      "artifactPath": ".claude/feature-workspace/saturday-cli-plugins/state/analyst.json",
+      "artifactSha256": "2af36b9a8c661b53d35c5e0983c9eaaa8c21dcf71ed90ac1b97e4952c75d9d31",
+      "sequence": 2,
+      "previousStatus": "COMPLETED",
+      "staleReason": "SPEC_CHANGED",
+      "foundSha256": "92310320bfba8ae6fffbc98c8783a05ad92acc876eef29d00450b1fc5b282224",
+      "iteration": 1,
+      "stateKind": "analysis",
+      "agent": "analyst",
+      "viewPath": ".claude/feature-workspace/saturday-cli-plugins/analysis.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 46,
+        "outputTokens": 55835,
+        "cacheReadTokens": 2155520,
+        "cacheCreationTokens": 208819,
+        "costUsd": 1.8289083000000002
+      }
+    },
+    "architect": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T07:19:36.872389Z",
+      "finishedAt": "2027-01-02T07:23:11.241506Z",
+      "artifactPath": ".claude/feature-workspace/saturday-cli-plugins/state/architect.json",
+      "artifactSha256": "a8f9a512b2b2009cec08afc9125712ddc8b30a3e2073a9164d712dc2ce4e56b7",
+      "sequence": 8,
+      "previousStatus": "COMPLETED",
+      "staleReason": "SPEC_CHANGED",
+      "foundSha256": "519786673c2732725c4d2eea59b5b80e321567906368c7ff43f182f6c032c92e",
+      "iteration": 1,
+      "stateKind": "architecture",
+      "agent": "architect",
+      "viewPath": ".claude/feature-workspace/saturday-cli-plugins/architecture-notes.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 44,
+        "outputTokens": 56826,
+        "cacheReadTokens": 2191471,
+        "cacheCreationTokens": 211469,
+        "costUsd": 1.8541986
+      }
+    },
+    "code-reviewer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T08:05:11.122945Z",
+      "finishedAt": "2027-01-02T08:07:28.619448Z",
+      "artifactPath": ".claude/feature-workspace/saturday-cli-plugins/state/code-reviewer.json",
+      "artifactSha256": "5fcb074f794fe2eaf72fe8f605f0eba1d8c14b498b03fc24d87cd3ae59b57e86",
+      "sequence": 12,
+      "iteration": 1,
+      "stateKind": "review",
+      "agent": "code-reviewer",
+      "viewPath": ".claude/feature-workspace/saturday-cli-plugins/code-review-report.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 28,
+        "outputTokens": 9717,
+        "cacheReadTokens": 1299874,
+        "cacheCreationTokens": 91027,
+        "costUsd": 0.7213087999999999
+      }
+    },
+    "context-engineer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T07:08:40.243469Z",
+      "finishedAt": "2027-01-02T07:12:39.177427Z",
+      "artifactPath": ".claude/feature-workspace/saturday-cli-plugins/state/context-engineer.json",
+      "artifactSha256": "efd5b2a16aee113c3e0265708efd88e746abdcca57e1280d42016427e386af89",
+      "sequence": 1,
+      "previousStatus": "COMPLETED",
+      "staleReason": "SPEC_CHANGED",
+      "foundSha256": "10e342ebd06956cfc197a6bb2c45be1ba7fdafc70c6c19dd55c423fe27d2f8ea",
+      "iteration": 1,
+      "stateKind": "context",
+      "agent": "context-engineer",
+      "viewPath": ".claude/feature-workspace/saturday-cli-plugins/context-manifest.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 114,
+        "outputTokens": 39622,
+        "cacheReadTokens": 5627183,
+        "cacheCreationTokens": 202453,
+        "costUsd": 2.3324420000000003
+      }
+    },
+    "data-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2027-01-02T07:19:36.871511Z",
+      "sequence": 4,
+      "skipReason": "no data-model change to sequence",
+      "iteration": 1
+    },
+    "developer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T07:59:25.673838Z",
+      "finishedAt": "2027-01-02T08:05:11.122143Z",
+      "artifactPath": ".claude/feature-workspace/saturday-cli-plugins/state/developer.json",
+      "artifactSha256": "0293f343cc67637db62d7d1161bd91fe1cc01db1a703bbbba85f9aee65c99501",
+      "gate": "confirm-design",
+      "sequence": 11,
+      "iteration": 1,
+      "stateKind": "implementation",
+      "agent": "developer",
+      "viewPath": ".claude/feature-workspace/saturday-cli-plugins/implementation-notes.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 444,
+        "outputTokens": 173653,
+        "cacheReadTokens": 37809737,
+        "cacheCreationTokens": 549770,
+        "costUsd": 11.4984454
+      }
+    },
+    "devops-engineer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T18:05:04.335168Z",
+      "finishedAt": "2027-01-02T18:16:42.920022Z",
+      "artifactPath": ".claude/feature-workspace/saturday-cli-plugins/devops-engineer.md",
+      "artifactSha256": "165fb4dafde0d020a56f2f4284e6f0b2efa2bdce88183cd6812be6a00ee9c7c3",
+      "gate": "confirm-ship",
+      "sequence": 17,
+      "editedAfterReview": true,
+      "iteration": 1,
+      "agent": "devops-engineer",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 150,
+        "outputTokens": 58862,
+        "cacheReadTokens": 10601242,
+        "cacheCreationTokens": 197823,
+        "costUsd": 3.5004603999999997
+      }
+    },
+    "performance-engineer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T07:23:11.242679Z",
+      "finishedAt": "2027-01-02T07:24:44.510689Z",
+      "artifactPath": ".claude/feature-workspace/saturday-cli-plugins/performance-engineer.md",
+      "artifactSha256": "3a935c96c66b8e40ca1bbfabf00078b6f74632f71c0baa31aaf04bec54ea22f1",
+      "sequence": 9,
+      "previousStatus": "COMPLETED",
+      "staleReason": "SPEC_CHANGED",
+      "foundSha256": "a726198fac841c84757c24c2d3014ab48b3ba0c1102cab115856da06d7dfa242",
+      "iteration": 1,
+      "agent": "performance-engineer",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 32,
+        "outputTokens": 18006,
+        "cacheReadTokens": 1275431,
+        "cacheCreationTokens": 176204,
+        "costUsd": 1.1403195
+      }
+    },
+    "pre-ship-checks": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T08:43:10.144222Z",
+      "finishedAt": "2027-01-02T08:50:58.417585Z",
+      "artifactPath": ".claude/feature-workspace/saturday-cli-plugins/pre-ship-checks.md",
+      "artifactSha256": "3c375c85aa25ea58da669fcf9a67131ddd08ff37a0cf7839bde1cdd720b346b2",
+      "sequence": 16,
+      "iteration": 1,
+      "agent": "pre-ship-checks"
+    },
+    "qa-engineer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T08:27:35.376017Z",
+      "finishedAt": "2027-01-02T08:36:53.975425Z",
+      "artifactPath": ".claude/feature-workspace/saturday-cli-plugins/state/qa-engineer.json",
+      "artifactSha256": "37ae6071bc62c1eee2bf92c3ac09c41968f7a49a63f6cf9c2990c3f7d6988131",
+      "gate": "confirm-security",
+      "sequence": 14,
+      "iteration": 1,
+      "stateKind": "qa",
+      "agent": "qa-engineer",
+      "viewPath": ".claude/feature-workspace/saturday-cli-plugins/qa-report.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 142,
+        "outputTokens": 42949,
+        "cacheReadTokens": 9428434,
+        "cacheCreationTokens": 153329,
+        "costUsd": 2.9287768000000005
+      }
+    },
+    "router": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T07:19:36.817403Z",
+      "finishedAt": "2027-01-02T07:19:36.8699Z",
+      "artifactPath": ".claude/feature-workspace/saturday-cli-plugins/state/router.json",
+      "artifactSha256": "aa1ef19b2b05191df9d819e3902c30896d8f3ec28dc3f8bffb3a62dab19c304a",
+      "sequence": 3,
+      "previousStatus": "COMPLETED",
+      "staleReason": "SPEC_CHANGED",
+      "foundSha256": "aa1ef19b2b05191df9d819e3902c30896d8f3ec28dc3f8bffb3a62dab19c304a",
+      "iteration": 1,
+      "stateKind": "route",
+      "agent": "router",
+      "viewPath": ".claude/feature-workspace/saturday-cli-plugins/route.md"
+    },
+    "security-reviewer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T08:07:28.620092Z",
+      "finishedAt": "2027-01-02T08:11:44.637887Z",
+      "artifactPath": ".claude/feature-workspace/saturday-cli-plugins/state/security-reviewer.json",
+      "artifactSha256": "536e23ad5912154b3405512d44dbed3093866d3efa375fc806cc2095cab59770",
+      "sequence": 13,
+      "iteration": 1,
+      "stateKind": "security",
+      "agent": "security-reviewer",
+      "viewPath": ".claude/feature-workspace/saturday-cli-plugins/security-report.md",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 58,
+        "outputTokens": 20700,
+        "cacheReadTokens": 3120000,
+        "cacheCreationTokens": 105695,
+        "costUsd": 1.253896
+      }
+    },
+    "sre-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2027-01-02T07:19:36.872149Z",
+      "sequence": 7,
+      "skipReason": "the analysis declares no served runtime surface, so no availability or latency SLI applies",
+      "iteration": 1
+    },
+    "tech-writer": {
+      "status": "COMPLETED",
+      "startedAt": "2027-01-02T08:36:53.976029Z",
+      "finishedAt": "2027-01-02T08:43:10.14352Z",
+      "artifactPath": ".claude/feature-workspace/saturday-cli-plugins/tech-writer.md",
+      "artifactSha256": "79ce70e34ec2f5f46aad92da780cd3dc0e729d43c8e4183f142f16847a6171f8",
+      "sequence": 15,
+      "editedAfterReview": true,
+      "iteration": 1,
+      "agent": "tech-writer",
+      "usage": {
+        "model": "claude-sonnet-5",
+        "inputTokens": 66,
+        "outputTokens": 32603,
+        "cacheReadTokens": 4059711,
+        "cacheCreationTokens": 143555,
+        "costUsd": 1.7123242000000003
+      }
+    },
+    "visual-qa-engineer": {
+      "status": "SKIPPED",
+      "startedAt": "0001-01-01T00:00:00Z",
+      "finishedAt": "2027-01-02T07:19:36.871959Z",
+      "sequence": 6,
+      "skipReason": "the analysis declares no UI surface, so there is nothing to look at",
+      "iteration": 1
+    }
+  },
+  "approvals": {
+    "confirm-design": {
+      "approvedAt": "2027-01-02T07:59:25.597951Z",
+      "method": "flag",
+      "approver": "oscarrieken",
+      "artifactDigests": {
+        "acceptance-scenarios": "c28c8030b05d7cb6682fd621c42fae094479c5d3a306cbbec45aaf28ad9e9c3b",
+        "analyst": "2af36b9a8c661b53d35c5e0983c9eaaa8c21dcf71ed90ac1b97e4952c75d9d31",
+        "architect": "a8f9a512b2b2009cec08afc9125712ddc8b30a3e2073a9164d712dc2ce4e56b7",
+        "context-engineer": "efd5b2a16aee113c3e0265708efd88e746abdcca57e1280d42016427e386af89",
+        "performance-engineer": "3a935c96c66b8e40ca1bbfabf00078b6f74632f71c0baa31aaf04bec54ea22f1",
+        "router": "aa1ef19b2b05191df9d819e3902c30896d8f3ec28dc3f8bffb3a62dab19c304a"
+      }
+    },
+    "confirm-security": {
+      "approvedAt": "2027-01-02T08:27:35.263731Z",
+      "method": "flag",
+      "approver": "oscarrieken",
+      "artifactDigests": {
+        "acceptance-scenarios": "c28c8030b05d7cb6682fd621c42fae094479c5d3a306cbbec45aaf28ad9e9c3b",
+        "analyst": "2af36b9a8c661b53d35c5e0983c9eaaa8c21dcf71ed90ac1b97e4952c75d9d31",
+        "architect": "a8f9a512b2b2009cec08afc9125712ddc8b30a3e2073a9164d712dc2ce4e56b7",
+        "code-reviewer": "5fcb074f794fe2eaf72fe8f605f0eba1d8c14b498b03fc24d87cd3ae59b57e86",
+        "context-engineer": "efd5b2a16aee113c3e0265708efd88e746abdcca57e1280d42016427e386af89",
+        "developer": "0293f343cc67637db62d7d1161bd91fe1cc01db1a703bbbba85f9aee65c99501",
+        "performance-engineer": "3a935c96c66b8e40ca1bbfabf00078b6f74632f71c0baa31aaf04bec54ea22f1",
+        "router": "aa1ef19b2b05191df9d819e3902c30896d8f3ec28dc3f8bffb3a62dab19c304a",
+        "security-reviewer": "536e23ad5912154b3405512d44dbed3093866d3efa375fc806cc2095cab59770"
+      }
+    },
+    "confirm-ship": {
+      "approvedAt": "2027-01-02T18:05:04.203052Z",
+      "method": "flag",
+      "approver": "oscarrieken",
+      "artifactDigests": {
+        "acceptance-scenarios": "c28c8030b05d7cb6682fd621c42fae094479c5d3a306cbbec45aaf28ad9e9c3b",
+        "analyst": "2af36b9a8c661b53d35c5e0983c9eaaa8c21dcf71ed90ac1b97e4952c75d9d31",
+        "architect": "a8f9a512b2b2009cec08afc9125712ddc8b30a3e2073a9164d712dc2ce4e56b7",
+        "code-reviewer": "5fcb074f794fe2eaf72fe8f605f0eba1d8c14b498b03fc24d87cd3ae59b57e86",
+        "context-engineer": "efd5b2a16aee113c3e0265708efd88e746abdcca57e1280d42016427e386af89",
+        "developer": "0293f343cc67637db62d7d1161bd91fe1cc01db1a703bbbba85f9aee65c99501",
+        "performance-engineer": "3a935c96c66b8e40ca1bbfabf00078b6f74632f71c0baa31aaf04bec54ea22f1",
+        "pre-ship-checks": "3c375c85aa25ea58da669fcf9a67131ddd08ff37a0cf7839bde1cdd720b346b2",
+        "qa-engineer": "37ae6071bc62c1eee2bf92c3ac09c41968f7a49a63f6cf9c2990c3f7d6988131",
+        "router": "aa1ef19b2b05191df9d819e3902c30896d8f3ec28dc3f8bffb3a62dab19c304a",
+        "security-reviewer": "536e23ad5912154b3405512d44dbed3093866d3efa375fc806cc2095cab59770",
+        "tech-writer": "79ce70e34ec2f5f46aad92da780cd3dc0e729d43c8e4183f142f16847a6171f8"
+      }
+    }
+  },
+  "baselines": {
+    "confirm-design": {
+      "at": "2027-01-02T07:59:25.597963Z",
+      "reason": "APPROVED",
+      "artifacts": {
+        "acceptance-scenarios": {
+          "stage": "acceptance-scenarios",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-design/acceptance-scenarios.md",
+          "sha256": "2757986937c53d80b9d848b83be13466dfda0c6c115f207083b40711f799a67b",
+          "at": "2027-01-02T07:59:25.598508Z"
+        },
+        "analyst": {
+          "stage": "analyst",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-design/analyst.md",
+          "sha256": "438eb3f0c10dfea88d54c8d321dadd04062f51a89cef494a351c92b603235bb1",
+          "at": "2027-01-02T07:59:25.598313Z"
+        },
+        "architect": {
+          "stage": "architect",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-design/architect.md",
+          "sha256": "4a9aadc358da87dc519e70be9aeff7c87dc9f45bb33d6c76b7ef186ddc96c03d",
+          "at": "2027-01-02T07:59:25.598417Z"
+        },
+        "context-engineer": {
+          "stage": "context-engineer",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-design/context-engineer.md",
+          "sha256": "0e8c43227c75ab0b86cda5db5007f5e5bf8e325e67b64412ead9fcef0643b79c",
+          "at": "2027-01-02T07:59:25.598606Z"
+        },
+        "performance-engineer": {
+          "stage": "performance-engineer",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-design/performance-engineer.md",
+          "sha256": "3a935c96c66b8e40ca1bbfabf00078b6f74632f71c0baa31aaf04bec54ea22f1",
+          "at": "2027-01-02T07:59:25.598131Z"
+        },
+        "router": {
+          "stage": "router",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-design/router.md",
+          "sha256": "25ae838014f4025fce148dc01fe15818e0901a142047e7f0eff6aa79c77deb6c",
+          "at": "2027-01-02T07:59:25.598696Z"
+        }
+      }
+    },
+    "confirm-security": {
+      "at": "2027-01-02T08:27:35.263746Z",
+      "reason": "APPROVED",
+      "artifacts": {
+        "acceptance-scenarios": {
+          "stage": "acceptance-scenarios",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-security/acceptance-scenarios.md",
+          "sha256": "2757986937c53d80b9d848b83be13466dfda0c6c115f207083b40711f799a67b",
+          "at": "2027-01-02T08:27:35.264994Z"
+        },
+        "analyst": {
+          "stage": "analyst",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-security/analyst.md",
+          "sha256": "438eb3f0c10dfea88d54c8d321dadd04062f51a89cef494a351c92b603235bb1",
+          "at": "2027-01-02T08:27:35.265423Z"
+        },
+        "architect": {
+          "stage": "architect",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-security/architect.md",
+          "sha256": "4a9aadc358da87dc519e70be9aeff7c87dc9f45bb33d6c76b7ef186ddc96c03d",
+          "at": "2027-01-02T08:27:35.264209Z"
+        },
+        "code-reviewer": {
+          "stage": "code-reviewer",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-security/code-reviewer.md",
+          "sha256": "357aa5ea192e1d594490373c5a66a0b5ba36820a02be5caf87c675fb171fddcc",
+          "at": "2027-01-02T08:27:35.264472Z"
+        },
+        "context-engineer": {
+          "stage": "context-engineer",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-security/context-engineer.md",
+          "sha256": "0e8c43227c75ab0b86cda5db5007f5e5bf8e325e67b64412ead9fcef0643b79c",
+          "at": "2027-01-02T08:27:35.264672Z"
+        },
+        "developer": {
+          "stage": "developer",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-security/developer.md",
+          "sha256": "39e48ede83e90ef52b73ee0fa0e74749774767da496700375fa120fe60e37f02",
+          "at": "2027-01-02T08:27:35.265544Z"
+        },
+        "performance-engineer": {
+          "stage": "performance-engineer",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-security/performance-engineer.md",
+          "sha256": "3a935c96c66b8e40ca1bbfabf00078b6f74632f71c0baa31aaf04bec54ea22f1",
+          "at": "2027-01-02T08:27:35.265161Z"
+        },
+        "router": {
+          "stage": "router",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-security/router.md",
+          "sha256": "25ae838014f4025fce148dc01fe15818e0901a142047e7f0eff6aa79c77deb6c",
+          "at": "2027-01-02T08:27:35.265644Z"
+        },
+        "security-reviewer": {
+          "stage": "security-reviewer",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-security/security-reviewer.md",
+          "sha256": "32a2705719a2c70755d202ec7f2303e856ebfe7b9f19fee01b22398f038e1b48",
+          "at": "2027-01-02T08:27:35.265289Z"
+        }
+      }
+    },
+    "confirm-ship": {
+      "at": "2027-01-02T18:05:04.203061Z",
+      "reason": "APPROVED",
+      "artifacts": {
+        "acceptance-scenarios": {
+          "stage": "acceptance-scenarios",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-ship/acceptance-scenarios.md",
+          "sha256": "2757986937c53d80b9d848b83be13466dfda0c6c115f207083b40711f799a67b",
+          "at": "2027-01-02T18:05:04.203891Z"
+        },
+        "analyst": {
+          "stage": "analyst",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-ship/analyst.md",
+          "sha256": "438eb3f0c10dfea88d54c8d321dadd04062f51a89cef494a351c92b603235bb1",
+          "at": "2027-01-02T18:05:04.203566Z"
+        },
+        "architect": {
+          "stage": "architect",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-ship/architect.md",
+          "sha256": "4a9aadc358da87dc519e70be9aeff7c87dc9f45bb33d6c76b7ef186ddc96c03d",
+          "at": "2027-01-02T18:05:04.203784Z"
+        },
+        "code-reviewer": {
+          "stage": "code-reviewer",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-ship/code-reviewer.md",
+          "sha256": "357aa5ea192e1d594490373c5a66a0b5ba36820a02be5caf87c675fb171fddcc",
+          "at": "2027-01-02T18:05:04.203986Z"
+        },
+        "context-engineer": {
+          "stage": "context-engineer",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-ship/context-engineer.md",
+          "sha256": "0e8c43227c75ab0b86cda5db5007f5e5bf8e325e67b64412ead9fcef0643b79c",
+          "at": "2027-01-02T18:05:04.203675Z"
+        },
+        "developer": {
+          "stage": "developer",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-ship/developer.md",
+          "sha256": "39e48ede83e90ef52b73ee0fa0e74749774767da496700375fa120fe60e37f02",
+          "at": "2027-01-02T18:05:04.203286Z"
+        },
+        "performance-engineer": {
+          "stage": "performance-engineer",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-ship/performance-engineer.md",
+          "sha256": "3a935c96c66b8e40ca1bbfabf00078b6f74632f71c0baa31aaf04bec54ea22f1",
+          "at": "2027-01-02T18:05:04.204377Z"
+        },
+        "pre-ship-checks": {
+          "stage": "pre-ship-checks",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-ship/pre-ship-checks.md",
+          "sha256": "3c375c85aa25ea58da669fcf9a67131ddd08ff37a0cf7839bde1cdd720b346b2",
+          "at": "2027-01-02T18:05:04.204175Z"
+        },
+        "qa-engineer": {
+          "stage": "qa-engineer",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-ship/qa-engineer.md",
+          "sha256": "31b98d137fa02d0a72e8ca29e3e75faa70a0605bd75e5f5dc17e51134f0a7576",
+          "at": "2027-01-02T18:05:04.204467Z"
+        },
+        "router": {
+          "stage": "router",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-ship/router.md",
+          "sha256": "25ae838014f4025fce148dc01fe15818e0901a142047e7f0eff6aa79c77deb6c",
+          "at": "2027-01-02T18:05:04.204252Z"
+        },
+        "security-reviewer": {
+          "stage": "security-reviewer",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-ship/security-reviewer.md",
+          "sha256": "32a2705719a2c70755d202ec7f2303e856ebfe7b9f19fee01b22398f038e1b48",
+          "at": "2027-01-02T18:05:04.204699Z"
+        },
+        "tech-writer": {
+          "stage": "tech-writer",
+          "path": ".claude/feature-workspace/saturday-cli-plugins/.approved/confirm-ship/tech-writer.md",
+          "sha256": "79ce70e34ec2f5f46aad92da780cd3dc0e729d43c8e4183f142f16847a6171f8",
+          "at": "2027-01-02T18:05:04.204819Z"
+        }
+      }
+    }
+  },
+  "spend": {
+    "model": "claude-sonnet-5",
+    "inputTokens": 1132,
+    "outputTokens": 543751,
+    "cacheReadTokens": 77773509,
+    "cacheCreationTokens": 2177972,
+    "costUsd": 29.7141867
+  },
+  "budget": {
+    "maxUsd": 40,
+    "maxHours": 3
+  },
+  "updatedAt": "2027-01-02T18:16:42.92006Z"
+}

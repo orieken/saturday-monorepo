@@ -21,6 +21,7 @@ import { runReview, RunReviewResult } from './review/run-review';
 const USAGE = 'Usage: saturday-atlas scan <dir> [--out atlas.html] [--json atlas.json] [--fail-on error|warning] [--preset name]\n' +
   '       saturday-atlas init <dir>\n' +
   '       saturday-atlas review <dir> [--out atlas.html] [--rules path]... [--include-source] [--dry-run] [--max-input-tokens n] [--provider anthropic|ollama] [--model name]';
+const METADATA_DESCRIPTION = "Maps a Saturday suite's site model (sites, flows, pages, elements, tests) and flags dependencies that point the wrong way.";
 const FAILING: Record<string, Severity[]> = { error: ['error'], warning: ['error', 'warning'] };
 
 function write(path: string, content: string): void {
@@ -32,7 +33,22 @@ function isDirectory(path: string): boolean {
   return existsSync(path) && statSync(path).isDirectory();
 }
 
+/**
+ * Answers the saturday CLI's plugin handshake: a saturday plugin is any
+ * executable that prints exactly this JSON shape for `<plugin> __metadata`.
+ * version is read from package.json so it never drifts from what's published.
+ */
+export function printMetadata(): number {
+  const packageJsonPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'package.json');
+  const { version } = JSON.parse(readFileSync(packageJsonPath, 'utf8')) as { version: string };
+  process.stdout.write(
+    `${JSON.stringify({ schemaVersion: 1, name: 'atlas', version, description: METADATA_DESCRIPTION })}\n`,
+  );
+  return 0;
+}
+
 export function main(argv: string[]): number | Promise<number> {
+  if (argv[0] === '__metadata') return printMetadata();
   const { values, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,
