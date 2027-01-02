@@ -1,6 +1,6 @@
 import ts from 'typescript';
-import { AtlasNode, NodeKind } from '../domain/model';
-import { LayerMap, ResolutionSubject } from '../config/layer-map';
+import { AtlasNode, isRanked, NodeKind } from '../domain/model';
+import { LayerMap, Resolution, ResolutionSubject } from '../config/layer-map';
 import { lineOf, SourceFile } from './source-files';
 
 export interface DeclaredClass {
@@ -35,10 +35,88 @@ export function extendsChainOf(name: string, byName: Map<string, DeclaredClass>,
   return [declared.extendsName, ...extendsChainOf(declared.extendsName, byName, seen)];
 }
 
+/** The id every test file's node carries — shared by ClassIndex's test-file redirect and the scanner's own test node, so the two never drift apart. */
+export function testNodeId(filePath: string): string {
+  return `test:${filePath}`;
+}
+
+/** Why a locally declared class gets no node of its own. */
+type Exclusion = 'test-file' | 'base-class';
+
+/**
+ * Resolves every declared class's layer, then decides which ones get folded out of the graph —
+ * a class declared inside a test file, or a base class that 2+ same-layer siblings directly
+ * extend. Split out of ClassIndex so that class's own body stays under the Sandi Metz line limit;
+ * ClassIndex queries this collaborator instead of holding the bookkeeping itself.
+ */
+class ClassExclusions {
+  private readonly excluded = new Map<DeclaredClass, Exclusion>();
+  readonly resolutions: Map<DeclaredClass, Resolution>;
+
+  constructor(
+    private readonly declared: Map<ts.ClassDeclaration, DeclaredClass>,
+    private readonly declaredByName: Map<string, DeclaredClass>,
+    private readonly layerMap: LayerMap,
+  ) {
+    this.resolutions = this.resolveLayers();
+    this.markTestFileExclusions();
+    this.markBaseClassExclusions();
+  }
+
+  has(declared: DeclaredClass): boolean {
+    return this.excluded.has(declared);
+  }
+
+  /** The excluded base class this declared class directly extends, named for the detail panel. */
+  excludedBaseNameOf(declared: DeclaredClass): string | undefined {
+    const base = declared.extendsName ? this.declaredByName.get(declared.extendsName) : undefined;
+    return base && this.excluded.get(base) === 'base-class' ? base.name : undefined;
+  }
+
+  /** Every declared class's layer, resolved up front — exclusion decisions below depend on it. */
+  private resolveLayers(): Map<DeclaredClass, Resolution> {
+    const resolutions = new Map<DeclaredClass, Resolution>();
+    this.declared.forEach((declared) => resolutions.set(declared, this.resolveLayer(declared)));
+    return resolutions;
+  }
+
+  private resolveLayer(declared: DeclaredClass): Resolution {
+    const subject: ResolutionSubject = { name: declared.name, path: declared.file.path, extendsChain: extendsChainOf(declared.name, this.declaredByName) };
+    return this.layerMap.resolve(subject);
+  }
+
+  /** A class declared inside a test file is folded into that file's test node, never its own. */
+  private markTestFileExclusions(): void {
+    this.declared.forEach((declared) => {
+      if (declared.file.isTest) this.excluded.set(declared, 'test-file');
+    });
+  }
+
+  /** A class that 2+ non-excluded, same-layer sibling classes directly extend gets no node of its own. */
+  private markBaseClassExclusions(): void {
+    this.declared.forEach((candidate) => {
+      if (this.excluded.has(candidate)) return;
+      if (this.hasTwoSameLayerSubclasses(candidate)) this.excluded.set(candidate, 'base-class');
+    });
+  }
+
+  /** Counts only ranked (mapped) siblings — two unmapped siblings sharing 'unmapped' must never count as "the same layer". */
+  private hasTwoSameLayerSubclasses(candidate: DeclaredClass): boolean {
+    const counts = new Map<NodeKind, number>();
+    this.declared.forEach((declared) => {
+      const layer = this.resolutions.get(declared)!.layer;
+      if (this.excluded.has(declared) || declared.extendsName !== candidate.name || !isRanked(layer)) return;
+      counts.set(layer, (counts.get(layer) ?? 0) + 1);
+    });
+    return [...counts.values()].some((count) => count >= 2);
+  }
+}
+
 /** Every class the suite declares, and the layer the active LayerMap assigns each one. */
 export class ClassIndex {
   private readonly declared = new Map<ts.ClassDeclaration, DeclaredClass>();
   private readonly declaredByName = new Map<string, DeclaredClass>();
+  private readonly exclusions: ClassExclusions;
   readonly nodes = new Map<string, AtlasNode>();
 
   constructor(
@@ -50,17 +128,23 @@ export class ClassIndex {
       this.declared.set(declared.declaration, declared);
       this.declaredByName.set(declared.name, declared);
     });
-    this.declared.forEach((declared) => this.addModelNode(declared));
+    this.exclusions = new ClassExclusions(this.declared, this.declaredByName, this.layerMap);
+    this.declared.forEach((declared) => {
+      if (!this.exclusions.has(declared)) this.addModelNode(declared, this.exclusions.resolutions.get(declared)!);
+    });
   }
 
   /**
    * The node id a reference node actually means: the checker's symbol at that location,
-   * following an import alias or barrel re-export to its declaring class. Falls back to the
-   * bare identifier text only for an external class, which has no declaration in the suite.
+   * following an import alias, a barrel re-export, or an instance export's `new` expression to
+   * the class it instantiates. A reference to a class declared inside a test file redirects to
+   * that file's test node, since such a class is never a node of its own. Falls back to the bare
+   * identifier text only for an external class, which has no declaration in the suite.
    */
   resolve(node: ts.Identifier): string | undefined {
     const declared = this.declaredClassAt(node);
-    return declared ? this.idOf(declared) : this.resolveExternal(node.text);
+    if (!declared) return this.resolveExternal(node.text);
+    return declared.file.isTest ? testNodeId(declared.file.path) : this.idOf(declared);
   }
 
   /** The node id for a class you already hold a declaration for — no checker lookup needed. */
@@ -68,7 +152,7 @@ export class ClassIndex {
     return declaredClassId(declared.file.path, declared.name);
   }
 
-  /** Every class the suite declares — each one always has a node now, mapped or unmapped. */
+  /** Every class the suite declares, including one excluded from the graph (no node of its own). */
   modelClasses(): DeclaredClass[] {
     return [...this.declared.values()];
   }
@@ -98,14 +182,19 @@ export class ClassIndex {
     const symbol = this.checker.getSymbolAtLocation(node);
     if (!symbol) return undefined;
     const resolved = hasAliasFlag(symbol) ? this.checker.getAliasedSymbol(symbol) : symbol;
-    const declaration = resolved.declarations?.find(ts.isClassDeclaration);
-    return declaration && this.declared.get(declaration);
+    const classDeclaration = resolved.declarations?.find(ts.isClassDeclaration);
+    if (classDeclaration) return this.declared.get(classDeclaration);
+    return this.instanceExportClassAt(resolved);
   }
 
-  private addModelNode(declared: DeclaredClass): void {
+  /** `export default new X()` or `export const x = new X()`: resolves to X, not the export itself. */
+  private instanceExportClassAt(symbol: ts.Symbol): DeclaredClass | undefined {
+    const classIdentifier = symbol.declarations?.map(instanceExpressionOf).find((expression): expression is ts.Identifier => expression !== undefined);
+    return classIdentifier && this.declaredClassAt(classIdentifier);
+  }
+
+  private addModelNode(declared: DeclaredClass, resolution: Resolution): void {
     const { declaration, file, name } = declared;
-    const subject: ResolutionSubject = { name, path: file.path, extendsChain: extendsChainOf(name, this.declaredByName) };
-    const resolution = this.layerMap.resolve(subject);
     const start = lineOf(file, declaration);
     const end = file.ast.getLineAndCharacterOfPosition(declaration.getEnd()).line + 1;
     const id = this.idOf(declared);
@@ -120,6 +209,7 @@ export class ClassIndex {
       lineCount: end - start + 1,
       publicMemberCount: countPublicMembers(declaration),
       placedBy: resolution.placedBy,
+      extends: this.exclusions.excludedBaseNameOf(declared),
     });
   }
 }
@@ -151,6 +241,18 @@ function extendsNameOf(declaration: ts.ClassDeclaration): string | undefined {
   const clause = declaration.heritageClauses?.find((heritage) => heritage.token === ts.SyntaxKind.ExtendsKeyword);
   const expression = clause?.types[0]?.expression;
   return expression && ts.isIdentifier(expression) ? expression.text : undefined;
+}
+
+/** The class identifier inside a `new X()` initializer, for an `export default new X()` or `export const x = new X()` declaration. */
+function instanceExpressionOf(declaration: ts.Declaration): ts.Identifier | undefined {
+  const initializer = initializerOf(declaration);
+  return initializer && ts.isNewExpression(initializer) && ts.isIdentifier(initializer.expression) ? initializer.expression : undefined;
+}
+
+function initializerOf(declaration: ts.Declaration): ts.Expression | undefined {
+  if (ts.isExportAssignment(declaration)) return declaration.expression;
+  if (ts.isVariableDeclaration(declaration)) return declaration.initializer;
+  return undefined;
 }
 
 const HIDDEN_MODIFIERS = new Set([ts.SyntaxKind.PrivateKeyword, ts.SyntaxKind.ProtectedKeyword]);

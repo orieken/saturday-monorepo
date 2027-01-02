@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "feature": "atlas-suite-files",
+  "testFilesCreated": [],
+  "testFilesModified": [
+    "packages/saturday-atlas/tests/page.spec.ts"
+  ],
+  "testFilesDeleted": [],
+  "coverage": {
+    "acceptanceCriteriaCovered": 16,
+    "acceptanceCriteriaTotal": 16,
+    "newTests": 1,
+    "statements": [
+      { "unit": "packages/saturday-atlas/src/scan/class-index.ts", "percent": 99.15 },
+      { "unit": "packages/saturday-atlas/src/scan/source-files.ts", "percent": 100 },
+      { "unit": "packages/saturday-atlas/src/scan/program.ts", "percent": 100 },
+      { "unit": "packages/saturday-atlas/src/scan/scanner.ts", "percent": 98.63 },
+      { "unit": "packages/saturday-atlas/src/domain/model.ts", "percent": 100 },
+      { "unit": "packages/saturday-atlas/src/domain/rules.ts", "percent": 100 },
+      { "unit": "packages/saturday-atlas/src/report/template.ts", "percent": 100 }
+    ]
+  },
+  "testResults": {
+    "passed": 364,
+    "failed": 0,
+    "skipped": 0,
+    "skipReasons": []
+  },
+  "accessibilityCheck": [
+    "No new interactive elements introduced — the new 'Extends: <name>' detail-panel line is a static <p>, matching the existing 'Placed by:' line's pattern. No keyboard, label, or color-only-state concerns apply."
+  ],
+  "bugsFound": [],
+  "knownGaps": [],
+  "notesForTechWriter": [
+    "README.md has not been updated to describe the widened file-type scope (.js/.mjs/.cjs, .d.ts skip) or the broadened TEST_FILE_PATTERN (.cy., .e2e., cypress/e2e/) — analysis.md's definition of done requires README.md's test-file description and scanned-file-type scope to match the new behavior. No README.md change exists in git history for this feature yet."
+  ],
+  "retrieval": {
+    "domainTerms": ["Base class", "Instance export", "Layer", "mapped", "Unmapped node"],
+    "issueRefs": [".claude/factory/claims/atlas-suite-files.md (intake 1)"],
+    "linkedAdrs": [],
+    "linkedKis": []
+  }
+}

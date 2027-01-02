@@ -1,6 +1,6 @@
 ---
 type: feature
-status: draft
+status: ready
 created: 2027-01-01
 requested-by: oscar
 ---
@@ -45,7 +45,7 @@ later slices, built on the same plugin and check registry.
 
 | Slice | Covers |
 |---|---|
-| 1. `saturday-cli-plugins` | The binary, `sat`, plugin discovery, the registry, `plugin add/list/remove`, metadata, `help`, `version`, and the `__metadata` handshake in `saturday-atlas`. |
+| 1. `saturday-cli-plugins` | Replace the empty `apps/saturday-go-cli` pointer with the Go module. The binary, `sat`, plugin discovery, the registry, `plugin add/list/remove`, metadata, `help`, `version`, the `__metadata` handshake in `saturday-atlas`, Distribution, and a demo tape per command. |
 | 2. `saturday-doctor` | `doctor`, the core checks, and plugin-declared checks, with Atlas declaring its own. |
 | Later | `run` and the TUI, ending with a recorded demo of the CLI and TUI (terminal recording and GIF, made with Charm's VHS tape files and the repo's `record-demo` skill, no credential in the output). |
 
@@ -60,29 +60,85 @@ later slices, built on the same plugin and check registry.
 - [ ] Given no plugin for `<name>`, then exit 2 and print the installed plugins and
       `saturday plugin add`.
 - [ ] A plugin MUST NOT replace a built-in command (`help`, `version`, `plugin`, `doctor`, later
-      `run`). Warn once when one tries.
+      `run`). Given a plugin named like a built-in, run the built-in and print one warning to
+      stderr per invocation.
+- [ ] In slice 1, `saturday doctor` MUST print `doctor is not available yet` and exit 2.
+- [ ] Given a plugin killed by a signal, exit 128 + the signal number.
 - [ ] Installing the binary as `sat` MUST behave exactly as `saturday`.
+- [ ] `saturday version` prints `saturday <semver> (<commit>)`. `--json` prints the same fields as
+      JSON.
 
 ### Registry
 
 - [ ] `saturday plugin add <path>` runs `<path> __metadata`, validates it, and writes an entry
       `{name, path, version, addedAt}` to `~/.saturday/plugins.json`. `SATURDAY_HOME` overrides
       `~/.saturday`.
-- [ ] Given a path that is not executable, or metadata that is missing or invalid, then exit 2 and
-      write nothing.
+- [ ] Take the name from the metadata `name`. It MUST match `^[a-z][a-z0-9-]{0,31}$`. Store `path`
+      as an absolute path with links resolved. Given a name already in the registry, exit 2 unless
+      `--force` is passed.
+- [ ] Given a path that is not executable, metadata that is missing or invalid, or a
+      `schemaVersion` other than 1, then exit 2 and write nothing.
+- [ ] Write the registry atomically (temp file and rename), file mode 0600, in a directory with
+      mode 0700.
+- [ ] Given a `plugins.json` that is not valid JSON, print its path and exit 2. Never overwrite it.
 - [ ] `saturday plugin list` prints every plugin with its source (`registry` or `PATH`), version and
       description. `--json` prints the same as JSON.
 - [ ] `saturday plugin remove <name>` removes the registry entry only.
 - [ ] Given a registry entry whose path no longer exists, then `plugin list` marks it `missing` and
       dispatch exits 2 with that message.
+- [ ] Given one name in the registry and on PATH, then `plugin list` shows both and marks the PATH
+      one `shadowed`.
 
 ### Metadata
 
 - [ ] A plugin answers `saturday-<name> __metadata` with JSON: `schemaVersion` (1), `name`,
       `version`, `description`, and optional `checks` (see Plugin checks).
+- [ ] Every `__metadata` call MUST time out after 2 s and read at most 64 KiB of stdout. With
+      `schemaVersion` 1, reject unknown top-level keys.
 - [ ] `saturday help` lists built-in commands and every plugin's description. A plugin that does
-      not answer `__metadata` within 2 s is listed as `no metadata` and still dispatches.
-- [ ] `saturday-atlas` answers `__metadata` with its name, version and description.
+      not answer `__metadata` within 2 s is listed as `no metadata` and still dispatches. A PATH
+      plugin with an unknown `schemaVersion` is listed as `incompatible` and still dispatches.
+- [ ] `saturday-atlas __metadata` MUST print exactly one JSON object on stdout, with `version`
+      read from its `package.json`, print nothing else, and exit 0. A vitest test covers it. The
+      README says how to register it: `pnpm --filter @orieken/saturday-atlas build`, then
+      `saturday plugin add packages/saturday-atlas/dist/cli.js`.
+
+### Safety (slice 1)
+
+- [ ] `saturday` runs only plugins on PATH or in the registry. It never scans other folders.
+- [ ] Nothing prints, logs or writes a credential's value.
+- [ ] Every external command that `saturday` starts for itself (metadata) has a timeout of at most
+      2 s. A dispatched plugin runs without a timeout.
+
+### Module and distribution (slice 1)
+
+- [ ] Remove the gitlink: `git ls-files -s apps/saturday-go-cli` shows no mode `160000` entry. The
+      module has no `package.json`, so the `apps/*` pnpm workspace ignores it.
+- [ ] `go.mod` declares `go 1.26`, the minimum that the pinned Charm v2 modules need
+      (`charm.land/fang/v2`, `charm.land/lipgloss/v2`).
+- [ ] `make build` writes `dist/saturday-{darwin-arm64,darwin-amd64,linux-amd64}` with
+      `CGO_ENABLED=0`. `make install PREFIX=$(go env GOPATH)` copies `saturday` to `$PREFIX/bin`
+      and links `sat` to it.
+- [ ] Add job `go-cli` to `.github/workflows/packages.yml`: `working-directory:
+      apps/saturday-go-cli`, `setup-go` and `golangci-lint` pinned by version, actions pinned by
+      SHA (`iac-conventions.md`), `permissions: contents: read`. It runs `go test ./...` and
+      `golangci-lint run`. This job is approval gate #7: the delivered PR asks Oscar to approve it.
+
+### Demos (slice 1)
+
+- [ ] Add one VHS tape (VHS 2; 2.0.1 on the factory Mac, from Homebrew) per command in `apps/saturday-go-cli/demo/`: `help`,
+      `version`, `plugin-add`, `plugin-list`, `plugin-remove`, `sat` (the alias), and `atlas`
+      (dispatch: `saturday atlas init` and `saturday atlas scan` on `apps/ye-olde-magic-shop`).
+      `saturday atlas review` is out: it already has a demo in `docs/recording-demos.md`.
+- [ ] Each tape quotes its `Output` path (VHS 2 rejects an unquoted absolute path), sets a
+      temporary `SATURDAY_HOME`, uses only the demo shop or fixtures, and types
+      no credential.
+- [ ] `make demo` runs every tape and writes `demo/out/<name>.gif`. Given no `vhs` on PATH, it
+      exits 2 and prints the install command. `make demo-check` runs `vhs validate` on every tape.
+      Neither target runs in CI.
+- [ ] `docs/recording-demos.md` gets a section on the CLI demos: tools, commands, output files.
+- [ ] The README of `apps/saturday-go-cli` lists each command with the name of its GIF. GIFs are
+      committed only after a person reviews them.
 
 ## Acceptance Criteria: doctor (slice 2)
 
@@ -96,7 +152,7 @@ later slices, built on the same plugin and check registry.
 | `playwright-browsers` | the Chromium build that `PLAYWRIGHT_VERSION` needs is in the Playwright cache | suite | `pnpm exec playwright install chromium` |
 | `docker` | the `docker` CLI exists and `docker info` answers within 5 s | ui-suite | start Docker Desktop, or install it |
 | `disk` | at least 10 GB free on the checkout's volume | ui-suite | free space; names the Playwright cache and Docker as the usual causes |
-| `go` | `go` 1.22 or later | factory | install Go from go.dev |
+| `go` | `go` 1.26 or later | factory | install Go from go.dev |
 | `loom` | `loom` is on PATH and answers `loom --version`; the minimum version is an open question | factory | `go install ./cmd/loom` in the loom checkout |
 
 
@@ -127,34 +183,29 @@ later slices, built on the same plugin and check registry.
 - [ ] Find the checkout root by walking up to the `pnpm-workspace.yaml` that holds
       `packages/saturday-core`. Outside a checkout, run only the checks that need none.
 
-### Safety
+### Safety (slice 2)
 
-- [ ] `saturday` runs only plugins on PATH or in the registry. It never scans other folders.
 - [ ] `doctor` MUST NOT install, start or change anything. It prints fixes only.
 - [ ] Nothing prints, logs or writes a credential's value.
 - [ ] Every external command and network call has a timeout of at most 5 s. The only network calls
       are to `localhost`.
 
-### Distribution
-
-- [ ] Build one static binary for macOS arm64, macOS amd64 and Linux amd64. `make install` puts
-      `saturday` on PATH and a `sat` link beside it.
-- [ ] Add a CI job that runs `go test ./...` and `golangci-lint`.
-
 ## Edge Cases
 
 - Two plugins with one name, in the registry and on PATH: the registry wins, and `plugin list`
-  shows both.
-- A plugin prints metadata with an unknown `schemaVersion`: list it as `incompatible`; it still
-  dispatches.
+  shows both (the PATH one `shadowed`).
+- A PATH plugin prints metadata with an unknown `schemaVersion`: list it as `incompatible`; it
+  still dispatches. `plugin add` rejects it.
+- `apps/saturday-node-cli` installs `saturday-k6`; on PATH it shows as plugin `k6` with
+  `no metadata`.
 - Several Node versions on PATH: report the first, as the shell would use it.
 - `PLAYWRIGHT_BROWSERS_PATH` set: check that path.
 - Docker installed but the daemon stopped: `not-running`, not `missing`.
 
 ## Non-Functional Requirements
 
-- Dispatch MUST add less than 50 ms before the plugin starts. It reads metadata only for `help`,
-  `plugin` and `doctor`.
+- Dispatch MUST add less than 50 ms before the plugin starts; a Go benchmark with a no-op fake
+  plugin shows it. It reads metadata only for `help`, `plugin` and `doctor`.
 - `saturday doctor` MUST finish in under 10 s.
 - The CLI uses the Charm stack, v2 module paths, pinned in `go.mod`: `fang` (over Cobra) for
   commands, help and errors; `lipgloss` for `doctor` and `plugin list` output, with plain text when
@@ -165,8 +216,15 @@ later slices, built on the same plugin and check registry.
   tests with `testify`, `golangci-lint` clean. Each check and the dispatcher are tested with fakes;
   no test needs Docker, Node or a network.
 
+## Test Approach
+
+Go unit tests (table-driven, `testify`, fake plugins built in the test, a temporary
+`SATURDAY_HOME`), plus a vitest test for the Atlas `__metadata` output. No Saturday or Sunday suite
+is involved.
+
 ## Out of Scope
 
+- `__metadata` for `saturday-k6` in slice 1.
 - `saturday run` and the TUI.
 - `--fix` that runs the fixes.
 - Installing or updating plugins from a network source.
@@ -176,8 +234,8 @@ later slices, built on the same plugin and check registry.
 ## Hypothesis and Target Metric
 
 We believe one entry point that plugins extend gives Saturday one place to run, check and later
-browse its tools. We will know when no factory order parks on a tool that `saturday doctor --for
-factory` or `--for ui-suite` reports missing.
+browse its tools. We will know when, by 2027-03-31, no factory order parks on a tool that
+`saturday doctor --for factory` or `--for ui-suite` reports missing.
 
 ## Trust Boundaries
 
@@ -197,10 +255,12 @@ No env vars except the optional `SATURDAY_HOME`. No secrets or migrations. The G
 - The Go CLI uses the Charm stack (Oscar, 2027-01-01).
 - Plugins are separate `saturday-<name>` binaries found on PATH or in `~/.saturday/plugins.json`,
   and `sat` is an alias (Oscar, 2027-01-01).
+- Replace the empty `apps/saturday-go-cli` submodule pointer (commit `c127b15`, no `.gitmodules`
+  entry) with an in-repo Go module. Remove the gitlink in the same change that adds the module
+  (Oscar, 2027-01-01: "replace the empty cli folder with the saturday wrapper cli with the
+  functionality to register and find staturday cli binaries").
 
 ## Open Questions
 
-- `apps/saturday-go-cli` is a submodule pointer (commit `c127b15`) with no `.gitmodules` entry, so
-  its code is not in this repo. Replace it with an in-repo module, or point it at a repository?
-- The minimum `loom` version, and where it is pinned. `.loom-manifest.json` holds the framework
+- Slice 2 only: the minimum `loom` version, and where it is pinned. `.loom-manifest.json` holds the framework
   files' version (`v3.7.0`), not the binary's.
